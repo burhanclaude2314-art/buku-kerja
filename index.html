@@ -217,6 +217,7 @@ dialog.surat::before{background:var(--kertas);border-radius:4px}
 .surat .teks-pesan{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/26px var(--huruf);user-select:text}
 .surat .kaki{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 0 0;font-size:13px;color:var(--pudar)}
 .surat .kaki button{min-height:44px;padding:0 10px;border-radius:6px;font-size:14px;font-weight:500;color:var(--tinta)}
+.surat .izin{margin:8px 12px 0 0;padding:4px 4px 4px 12px;border:1px solid var(--tepi);border-radius:6px;color:var(--tinta)}
 .surat .kaki .bahaya{color:#a12c28}
 .surat form{padding-right:12px}
 #pesan{pointer-events:none;position:fixed;z-index:9;left:50%;bottom:72px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:8px;background:#0c1a1d;color:#fff;font-size:14px;line-height:20px;visibility:hidden}
@@ -1234,6 +1235,8 @@ const kepalaSurat = (judul, ket) => h('div', {}, h('h3', { textContent: judul, t
 function gambarMasuk() { // daftar pesan
   const n = belumDibaca();
   kertasSurat([kepalaSurat('Pesan masuk', n ? `${n} belum dibaca` : '')],
+    ...(window.Android?.popupAktif && !window.Android.popupAktif() ? [h('div', { className: 'kaki izin' }, h('span', { textContent: 'Munculkan laporan baru di atas semua aplikasi?' }),
+      h('button', { textContent: 'Aktifkan', onclick: () => window.Android.izinPopup() }))] : []),
     h('div', { className: 'isisurat' }, ...(kotak.pesan.length ? kotak.pesan.map(p => {
       const t = h('button', { className: 'barispesan' + (p.dibaca ? '' : ' baru'), onclick: () => bukaPesan(p) },
         h('div', {}, h('b', { textContent: p.judul }), h('time', { textContent: waktuPesan(p.waktu) })),

@@ -2,8 +2,6 @@ package id.bukukerja.app;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
@@ -55,8 +53,6 @@ public class MainActivity extends Activity {
     private static final String RILIS = "https://github.com/burhanclaude2314-art/buku-kerja/releases/";
     private static final int PILIH_FILE = 1, SIMPAN_FILE = 2, IZIN_PASANG = 3;
 
-    static final String SALURAN_PESAN = "pesan";   // sama dengan channel_id di alat/kirim-laporan.mjs
-
     static volatile MainActivity aktif;
 
     private final ExecutorService kerja = Executors.newSingleThreadExecutor();
@@ -71,8 +67,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle simpanan) {
         super.onCreate(simpanan);
         aktif = this;
-        NotificationChannel saluran = new NotificationChannel(SALURAN_PESAN, "Pesan masuk", NotificationManager.IMPORTANCE_HIGH);
-        getSystemService(NotificationManager.class).createNotificationChannel(saluran);
+        PesanMasuk.siapkanSaluran(this);
         if (simpanan == null) pesanDibuka = getIntent().getStringExtra("pesan");
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.meja));
@@ -397,6 +392,24 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            });
+        }
+
+        /** Apakah pop-up di atas aplikasi lain sudah diizinkan. */
+        @JavascriptInterface
+        public boolean popupAktif() {
+            return Settings.canDrawOverlays(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void izinPopup() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    Log.e(TAG, "Setelan pop-up tidak bisa dibuka", e);
+                    Toast.makeText(MainActivity.this, "Buka Setelan HP, lalu izinkan Buku Kerja tampil di atas aplikasi lain.", Toast.LENGTH_LONG).show();
+                }
             });
         }
 

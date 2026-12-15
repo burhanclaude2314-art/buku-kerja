@@ -43,12 +43,12 @@ const { name: id } = await minta('Menyimpan laporan', `${DB}/kotak/${kode}/pesan
 console.log('Laporan tersimpan di kotak pesan.');
 
 const topic = 'kotak-' + createHash('sha256').update(kode).digest('hex').slice(0, 40);
-const ringkas = isi.replace(/\s+/g, ' ').trim();
+const ringkas = isi.replace(/[^\S\n]+/g, ' ').trim();
+const potong = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t; // batas Google 4 KB
 try {
   await minta('Notifikasi', `https://fcm.googleapis.com/v1/projects/${kunci.project_id}/messages:send`, { method: 'POST', headers,
-    body: JSON.stringify({ message: { topic, data: { pesan: id },
-      notification: { title: judul.trim().slice(0, 100), body: ringkas.length > 200 ? ringkas.slice(0, 199) + '…' : ringkas },
-      android: { priority: 'HIGH', notification: { channel_id: 'pesan', tag: id } } } }) });
+    body: JSON.stringify({ message: { topic, android: { priority: 'HIGH' }, // hanya "data": aplikasi sendiri yang menampilkan pop-up dan notifikasinya
+      data: { pesan: id, judul: potong(judul.trim(), 150), isi: potong(ringkas, 500), pengirim: potong(pengirim, 80) } } }) });
   console.log('Notifikasi terkirim.');
 } catch (e) { // laporannya sudah aman; muncul saat aplikasi dibuka
   console.error(String(e.message)); process.exitCode = 1;

@@ -1,3 +1,2 @@
-- Ikon Pesan masuk di sebelah titik tiga: laporan yang dikirim ke aplikasi muncul di sini.
-- Notifikasi di HP saat ada laporan baru.
-- Masukkan kode kotak pesan sekali saja untuk menyambungkan.
+- Laporan baru muncul sebagai pop-up di atas semua aplikasi.
+- Aktifkan sekali: buka Pesan masuk, ketuk Aktifkan, lalu izinkan Buku Kerja.
