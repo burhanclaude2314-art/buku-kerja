@@ -1,1 +1,1 @@
-- Widget Work Task: logo dan kolom Tambah work task pindah ke bawah.
+- Widget Work Task: judul dan hitungan selesai di atas, logo dan kolom Tambah work task di bawah.

@@ -132,8 +132,7 @@ public class WidgetTugas extends AppWidgetProvider {
         for (int i = 0; i < d.length(); i++) if (selesai(d, i)) n++;
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_tugas);
-        v.setTextViewText(R.id.widget_hitung, d.length() == 0 ? "" : n + "/" + d.length());
-        v.setContentDescription(R.id.widget_hitung, n + " dari " + d.length() + " selesai, buka Work Task");
+        v.setTextViewText(R.id.widget_hitung, d.length() == 0 ? "" : n + " dari " + d.length() + " selesai");
         v.setTextViewText(R.id.widget_kosong, baca(c) == null ? "Ketuk untuk memuat task" : "Belum ada task. Ketuk kolom di bawah.");
         v.setRemoteAdapter(R.id.widget_daftar, new Intent(c, Baris.class));
         v.setEmptyView(R.id.widget_daftar, R.id.widget_kosong);
