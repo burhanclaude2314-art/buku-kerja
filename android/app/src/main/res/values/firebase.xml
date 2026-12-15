@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Penanda proyek Firebase untuk notifikasi. Bukan rahasia: isinya memang ikut di setiap APK.
+     Yang rahasia (kunci pengirim dan kode kotak) tidak pernah disimpan di repo ini. -->
+<resources>
+    <string name="google_app_id" translatable="false">1:527684351464:android:3ce9aa68d6ce513f03605d</string>
+    <string name="gcm_defaultSenderId" translatable="false">527684351464</string>
+    <string name="project_id" translatable="false">buku-kerja</string>
+    <string name="google_api_key" translatable="false">AIzaSyBLr2XCco5PCcfFdSRgjHpONpXD2ggx9tg</string>
+</resources>

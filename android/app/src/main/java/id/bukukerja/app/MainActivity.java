@@ -1,9 +1,13 @@
 package id.bukukerja.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,6 +24,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONObject;
 
@@ -49,6 +55,8 @@ public class MainActivity extends Activity {
     private static final String RILIS = "https://github.com/burhanclaude2314-art/buku-kerja/releases/";
     private static final int PILIH_FILE = 1, SIMPAN_FILE = 2, IZIN_PASANG = 3;
 
+    static final String SALURAN_PESAN = "pesan";   // sama dengan channel_id di alat/kirim-laporan.mjs
+
     static volatile MainActivity aktif;
 
     private final ExecutorService kerja = Executors.newSingleThreadExecutor();
@@ -57,11 +65,15 @@ public class MainActivity extends Activity {
     private String isiCadangan;
     private volatile JSONObject rilisBaru;
     private volatile boolean sedangUpdate;
+    private volatile String pesanDibuka;   // id pesan dari notifikasi yang diketuk saat aplikasi baru dibuka
 
     @Override
     protected void onCreate(Bundle simpanan) {
         super.onCreate(simpanan);
         aktif = this;
+        NotificationChannel saluran = new NotificationChannel(SALURAN_PESAN, "Pesan masuk", NotificationManager.IMPORTANCE_HIGH);
+        getSystemService(NotificationManager.class).createNotificationChannel(saluran);
+        if (simpanan == null) pesanDibuka = getIntent().getStringExtra("pesan");
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.meja));
         setContentView(web);
@@ -103,6 +115,21 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl(HALAMAN);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String id = intent.getStringExtra("pesan");
+        if (id != null) adaPesan(id);
+    }
+
+    /** Memberi tahu halaman ada pesan baru; id diisi bila notifikasinya diketuk. */
+    void adaPesan(String id) {
+        runOnUiThread(() -> {
+            if (!isDestroyed()) web.evaluateJavascript(
+                    "window.pesanBaru && void pesanBaru(" + (id == null ? "" : JSONObject.quote(id)) + ")", null);
+        });
     }
 
     private boolean bukaAtauBatal(Intent i, int kode) {
@@ -315,8 +342,12 @@ public class MainActivity extends Activity {
             byte[] b = new byte[65536];
             for (int n; (n = in.read(b)) > 0; ) d.update(b, 0, n);
         }
+        return heks(d.digest());
+    }
+
+    private static String heks(byte[] b) {
         StringBuilder t = new StringBuilder();
-        for (byte x : d.digest()) t.append(String.format("%02x", x));
+        for (byte x : b) t.append(String.format("%02x", x));
         return t.toString();
     }
 
@@ -339,6 +370,40 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void pasangUpdate() {
             runOnUiThread(MainActivity.this::mulaiUpdate);
+        }
+
+        /** Berlangganan (atau berhenti) pemberitahuan kotak pesan. Nama topiknya sidik jari kode, jadi tidak bisa ditebak. */
+        @JavascriptInterface
+        public void sambungPesan(String kode, boolean ya) {
+            try {
+                String topik = "kotak-" + heks(MessageDigest.getInstance("SHA-256")
+                        .digest(kode.getBytes(StandardCharsets.UTF_8))).substring(0, 40);
+                FirebaseMessaging fm = FirebaseMessaging.getInstance();
+                if (ya) fm.setAutoInitEnabled(true);
+                (ya ? fm.subscribeToTopic(topik) : fm.unsubscribeFromTopic(topik)).addOnCompleteListener(t -> {
+                    if (!t.isSuccessful()) Log.w(TAG, "Langganan pesan gagal", t.getException());
+                    else Log.i(TAG, "Langganan pesan " + (ya ? "aktif" : "berhenti"));
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Pemberitahuan pesan tidak tersedia", e);   // pesan tetap bisa diambil saat aplikasi dibuka
+            }
+        }
+
+        @JavascriptInterface
+        public void izinNotifikasi() {
+            if (Build.VERSION.SDK_INT < 33) return;
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            });
+        }
+
+        /** Id pesan dari notifikasi yang membuka aplikasi; hanya diberikan sekali. */
+        @JavascriptInterface
+        public String pesanDibuka() {
+            String id = pesanDibuka;
+            pesanDibuka = null;
+            return id == null ? "" : id;
         }
 
         /** Link di dalam catatan. Hanya http/https, dan selalu ke browser (bukan aplikasi lain yang mengaku bisa membukanya). */

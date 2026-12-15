@@ -45,6 +45,10 @@ android {
     sourceSets.main.assets.srcDirs = ["$buildDir/aset"]
 }
 
+dependencies {
+    implementation 'com.google.firebase:firebase-messaging:24.0.3'   // notifikasi pesan masuk
+}
+
 // index.html di akar repo adalah satu-satunya sumber tampilan aplikasi
 tasks.register('salinAset', Copy) {
     from(rootProject.file('../index.html'))
