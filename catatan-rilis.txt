@@ -1,2 +1,4 @@
-- Di halaman isi, judul buku tampil di atas judul bab, dan keduanya lebih ke kiri.
-- Ikon home di kiri atas: dari halaman isi kembali ke daftar isi, dari daftar isi untuk memilih buku.
+- Logo WorkBook di daftar isi: ketuk untuk memilih buku.
+- Tombol bulat + di kanan bawah untuk menambah bab.
+- Di halaman isi, geser ke kanan untuk kembali ke daftar isi.
+- Tombol kembali ditekan 2x untuk keluar.

@@ -87,7 +87,7 @@ def kembali_ke_daftar():
         sh("input keyevent BACK")
         time.sleep(1.5)
     sh("input keyevent BACK")
-    tunggu(r"^\+ Bab$")
+    tunggu(r"^(\+ Bab|Tambah bab)$")
 
 
 def kotak_isi():
@@ -174,7 +174,7 @@ if not kandidat:
 if cari(r"^Nanti$") is not None:
     foto("pemberitahuan")
     ketuk(tunggu(r"^Nanti$"))
-ketuk(tunggu(r"^\+ Bab$"))
+ketuk(tunggu(r"^(\+ Bab|Tambah bab)$"))
 sh("input text RapatUji")
 ketuk(tunggu(r"^Tambah$"))
 if cari(r"^\+ Sub bab$") is not None:  # hanya ada di versi lama: uji penggabungan
@@ -341,3 +341,32 @@ foto("pulihkan")
 ketuk(tunggu("^Pulihkan$"))
 tunggu("RapatUji")
 print("OK cadangan dipulihkan")
+
+DAFTAR_ISI = "^Tambah bab$"
+ketuk(tunggu("RapatUji"))
+time.sleep(1)
+sh("input swipe 800 1200 250 1200 200")
+time.sleep(2)
+if cari(DAFTAR_ISI) is not None:
+    gagal("geser ke kiri memindahkan halaman")
+sh("input swipe 250 1200 850 1200 200")
+tunggu(DAFTAR_ISI, 10)
+print("OK geser ke kanan kembali ke daftar isi")
+
+
+def di_depan():
+    return PAKET in sh("dumpsys activity activities | grep -m1 -i topResumedActivity")
+
+
+sh("input keyevent BACK")
+time.sleep(3)  # lewat 2 detik: hitungan mulai lagi
+if not di_depan():
+    gagal("sekali tekan kembali sudah keluar")
+sh("input keyevent BACK")
+foto("tekan-sekali-lagi")
+time.sleep(.2)
+sh("input keyevent BACK")
+time.sleep(2)
+if di_depan():
+    gagal("tekan kembali 2x tidak keluar")
+print("OK kembali 2x untuk keluar")

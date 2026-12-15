@@ -35,7 +35,12 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 [hidden]{display:none!important}
 #atas button{flex:none}
 #atas #home{padding:0;display:grid;place-items:center}
-#home svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#home svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+#home .rumah{width:24px;height:24px;stroke-width:2}
+#home .logo{width:134px;height:28px;stroke-width:2.4}
+#home .logo .work{stroke:#93a5a9;stroke-width:1.8}
+#atas #home.daftar-isi{padding:0 8px}
+.daftar-isi .rumah,#home:not(.daftar-isi) .logo{display:none}
 #home[aria-expanded=true]{background:#ffffff1c}
 #atas #menu{margin-left:auto;padding:0;display:grid;place-items:center}
 #menu svg{width:24px;height:24px;fill:currentColor}
@@ -122,7 +127,7 @@ progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--
 .daftar{display:flex;flex-direction:column;padding:18px 18px 0 24px}
 .judulbuku{width:100%;border:0;border-bottom:1px solid transparent;background:none;text-align:center;font:700 20px/32px var(--huruf);border-radius:0;margin-bottom:10px}
 .judulbuku:hover,.judulbuku:focus{border-color:var(--pudar);outline:0}
-.isi{flex:1;overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px}
+.isi{flex:1;overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px 60px} /* bawah: ruang agar baris terakhir tidak tertutup tombol bulat */
 .baris{display:flex;align-items:baseline;width:100%;min-height:30px;padding:4px 0;text-align:left;font:14px/22px var(--huruf)}
 button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
 .baris.bab{font-weight:700;margin-top:3px}
@@ -132,12 +137,9 @@ button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
 .titik{flex:1;min-width:18px;margin:0 6px;border-bottom:2px dotted #a7a08d;transform:translateY(-4px)}
 .hlm{font-variant-numeric:tabular-nums}
 .kosong{padding:70px 22px 0;text-align:center;font:14px/24px var(--huruf);color:var(--pudar)}
-.aksi{display:flex;gap:8px;padding-top:10px}
-.aksi button{flex:1;min-height:44px;padding:0 6px;border:1px solid #8fa7b1;border-radius:6px;font-size:14px;font-weight:500}
-.aksi button:hover{background:#00000009}
-.aksi button:disabled{opacity:.4}
-.aksi .utama{background:var(--tinta);border-color:var(--tinta);color:#fff}
-.aksi .utama:hover{background:#2c3f61}
+.tambah{position:absolute;right:16px;bottom:22px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:#fff;box-shadow:0 4px 12px #0006}
+.tambah:hover{background:#2c3f61}
+.tambah svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 
 /* Dialog */
 dialog{margin:auto;width:min(340px,calc(100vw - 32px));border:0;border-radius:10px;padding:20px;background:#fffdf7;color:var(--tinta);box-shadow:0 16px 50px #0008}
@@ -176,7 +178,12 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 </head>
 <body>
 <header class="bilah" id="atas">
-  <button id="home" aria-controls="daftarBuku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg></button>
+  <button id="home" aria-controls="daftarBuku"><svg class="rumah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>
+    <svg class="logo" viewBox="0 0 134 28" aria-hidden="true">
+      <g class="work"><path d="M2 5l5 19 5.5-15.5L18 24l5-19M42 24V11.5M42 17.5c0-4 2.4-6.2 6-6.2M53 3v21M61.5 11.3L53 18.8M56.2 16l6 8"/><circle cx="32" cy="17.6" r="6.4"/></g>
+      <path d="M69.5 10.5V24h7.4a5.3 5.3 0 0 0 0-10.6h-7.4M76 4h.7a4.7 4.7 0 0 1 0 9.4M122.8 3v21M131.4 11.3l-8.6 7.5M126.1 16l6 8"/><circle cx="94" cy="17.6" r="6.4"/><circle cx="110.8" cy="17.6" r="6.4"/>
+      <path stroke-width="1.5" d="M69.5 9.9L75.4 4v5.9z"/>
+    </svg></button>
   <button id="adaUpdate" hidden>Update tersedia</button>
   <button id="menu" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="daftarMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 </header>
@@ -761,7 +768,7 @@ function bangunDaftar() {
   judul.setAttribute('aria-label', 'Nama buku');
   judul.oninput = () => { data.judul = judul.value; simpanNanti(); };
 
-  if (!data.bagian.length) isi.append(h('p', { className: 'kosong', textContent: 'Buku masih kosong. Tambahkan bab pertama untuk mulai mencatat.' }));
+  if (!data.bagian.length) isi.append(h('p', { className: 'kosong', textContent: 'Buku masih kosong. Ketuk tombol + untuk menambah bab pertama.' }));
   const baris = (jenis, label, teks, hal, aksi) => isi.append(h('button', { className: 'baris ' + jenis, onclick: aksi },
     h('span', { className: 'no', textContent: label }), h('span', { className: 'teks', textContent: teks }),
     h('span', { className: 'titik' }), h('span', { className: 'hlm', textContent: hal })));
@@ -770,8 +777,8 @@ function bangunDaftar() {
     subTampil(b).forEach((s, n) => baris('sub', `${i + 1}.${n + 1}`, namaSub(b, s), i + 2, () => buka(i + 1, s.id)));
   });
   return h('section', { className: 'hal daftar' }, judul, isi,
-    h('div', { className: 'aksi' }, h('button', { className: 'utama', textContent: '+ Bab', onclick: dialogTambah })),
-    h('div', { className: 'nomor', textContent: '1' }));
+    h('div', { className: 'nomor', textContent: '1' }),
+    tombolAlat('tambah', 'Tambah bab', '<path d="M12 5v14M5 12h14"/>', dialogTambah));
 }
 
 /* ---------- Urutan & hapus bab (lewat Menu saat bab dibuka) ---------- */
@@ -833,7 +840,7 @@ function tampil(i) {
 }
 function perbaruiBilah() {
   const nama = kini ? 'Ke daftar isi' : 'Pilih buku';
-  $('home').setAttribute('aria-label', nama); $('home').title = nama;
+  $('home').setAttribute('aria-label', nama); $('home').title = nama; $('home').classList.toggle('daftar-isi', !kini);
 }
 function mulaiBalik(ke) {
   selesaikanBalik(); tutupDaftar();
@@ -885,7 +892,8 @@ bukuEl.addEventListener('touchmove', e => {
     if (Math.abs(dx) < 12) return;
     const ta = halEl.catatan?.ta; // tekan lama atau sedang memblok tulisan: bukan membalik halaman
     if (performance.now() - sentuh.w > 450 || (ta && ta === document.activeElement && ta.selectionStart !== ta.selectionEnd)) { sentuh = null; return; }
-    if (!mulaiBalik(kini + (dx < 0 ? 1 : -1))) { sentuh = null; return; }
+    if (dx < 0 || !mulaiBalik(0)) { // hanya geser ke kanan: kembali ke daftar isi
+      sentuh = null; return; }
     sentuh.geser = true;
   }
   if (e.cancelable) e.preventDefault();
@@ -905,8 +913,7 @@ bukuEl.addEventListener('touchcancel', akhirSentuh);
 
 addEventListener('keydown', e => {
   if ($('dialog').open || e.target.matches('input,textarea,select')) return;
-  if (e.key === 'ArrowRight') buka(kini + 1);
-  if (e.key === 'ArrowLeft') buka(kini - 1);
+  if (e.key === 'ArrowLeft') buka(0);
 });
 
 /* ---------- Beberapa buku ---------- */
@@ -1049,13 +1056,14 @@ $('berkas').onchange = async e => {
 };
 
 /* ---------- Aplikasi Android: update & tombol kembali ---------- */
-let update = null, cekTerakhir = 0;
+let update = null, cekTerakhir = 0, kembaliTerakhir = 0;
 const tombolKembali = () => { // true = sudah ditangani halaman
   selesaikanBalik();
   if ($('dialog').open) tutup();
   else if (!$('daftarBuku').hidden || !$('daftarMenu').hidden) tutupDaftar();
   else if (kini) buka(0);
-  else return false;
+  else if (Date.now() - kembaliTerakhir < 2000) { kembaliTerakhir = 0; return false; } // tekan kedua: keluar
+  else { kembaliTerakhir = Date.now(); pesan('Tekan kembali sekali lagi untuk keluar.', 2000); }
   return true;
 };
 function dialogUpdate() {
