@@ -1,2 +1,1 @@
-- Widget Work Task 4x2 untuk layar utama HP: centang task langsung dari widget.
-- Ketuk kolom Tambah work task di widget untuk menambah task lewat pop-up.
+- Widget Work Task: logo dan kolom Tambah work task pindah ke bawah.
