@@ -128,11 +128,11 @@ lama = versi()
 print("terpasang", lama)
 buka()
 time.sleep(5)
+if not kandidat:
+    tunggu(r"^Nanti$")  # pemberitahuan wajib muncul
 if cari(r"^Nanti$") is not None:
     foto("pemberitahuan")
     ketuk(tunggu(r"^Nanti$"))
-elif not kandidat:
-    tunggu(r"Versi .* tersedia")
 ketuk(tunggu(r"^\+ Bab$"))
 sh("input text RapatUji")
 ketuk(tunggu(r"^Tambah$"))
