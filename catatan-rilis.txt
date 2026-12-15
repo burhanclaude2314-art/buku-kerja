@@ -1,2 +1,1 @@
-- Task harian: ikon daftar centang di sebelah amplop. Tekan lama untuk mengubah urutan, geser ke kiri untuk menghapus.
-- Tombol Update merah dihilangkan, huruf pop-up update lebih kecil.
+- Judul Task harian sekarang Work Task, bergaya sama dengan logo.

@@ -223,7 +223,9 @@ dialog.surat::before{background:var(--kertas);border-radius:4px}
 .surat .izin{margin:8px 12px 0 0;padding:4px 4px 4px 12px;border:1px solid var(--tepi);border-radius:6px;color:var(--tinta)}
 .surat .kaki .bahaya{color:#a12c28}
 .surat form{padding-right:12px}
-/* Task harian: ketuk = centang, tekan lama = pindah urutan, geser ke kiri = hapus */
+/* Work Task: ketuk = centang, tekan lama = pindah urutan, geser ke kiri = hapus */
+#dialog .logotugas{display:block;width:128px;height:28px;fill:none;stroke:var(--tinta);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.logotugas .tipis{stroke:#7d8b93;stroke-width:1.8}
 .daftartugas{list-style:none;margin:0;padding:0}
 .daftartugas li{position:relative;overflow:hidden;border-bottom:1px solid var(--tepi)}
 .daftartugas .tugas{position:relative;display:flex;gap:12px;align-items:flex-start;width:100%;min-height:48px;padding:11px 8px 11px 2px;background:var(--kertas);text-align:left;font:16px/26px var(--huruf);
@@ -1337,17 +1339,20 @@ async function pesanBaru(id) { // dari MainActivity: ada pesan baru, atau notifi
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) segarkan(); });
 
-/* ---------- Task harian ----------
+/* ---------- Work Task (task harian) ----------
    Satu daftar untuk seluruh aplikasi: [{ id, teks, selesai }], urutannya sesuai susunan. Tetap ada sampai dihapus. */
 const KUNCI_TUGAS = 'buku-kerja-tugas', LEBAR_HAPUS = 88, TEKAN_LAMA = 400;
 const tugasSah = d => Array.isArray(d) ? d.filter(t => t && typeof t.id === 'string' && typeof t.teks === 'string')
   .map(t => ({ id: t.id, teks: t.teks, selesai: t.selesai === true })) : [];
 let tugas = [];
 try { tugas = tugasSah(JSON.parse(localStorage.getItem(KUNCI_TUGAS))); } catch (e) { console.error(e); }
+// Digambar segaya logo Work Book: "Work" tipis abu-abu, "Task" tebal
+const LOGO_TUGAS = '<svg class="logotugas" viewBox="0 0 128 28" aria-hidden="true"><use class="tipis" href="#logoWork"/>' +
+  '<path d="M66.5 4.5h15M74 4.5V24M96.4 11.3V24M109.6 13.3c-1-1.4-2.5-2.1-4.3-2.1-2.4 0-4.2 1.2-4.2 3.1 0 4.3 9 2.2 9 6.5 0 2-1.9 3.3-4.6 3.3-2.2 0-4-.9-5-2.6M116.5 3v21M125.1 11.3l-8.6 7.5M119.8 16l6 8"/><circle cx="90" cy="17.6" r="6.4"/></svg>';
 const ketTugas = () => tugas.length ? `${tugas.filter(t => t.selesai).length} dari ${tugas.length} selesai` : '';
 function simpanTugas() { tulis(KUNCI_TUGAS, tugas); aturTugas(); }
 function aturTugas() {
-  const nama = ['Task harian', ketTugas()].filter(Boolean).join(', ');
+  const nama = ['Work Task', ketTugas()].filter(Boolean).join(', ');
   $('tugas').setAttribute('aria-label', nama); $('tugas').title = nama;
 }
 $('tugas').onclick = () => {
@@ -1368,7 +1373,8 @@ $('tugas').onclick = () => {
   };
   daftar.append(...tugas.map(t => barisTugas(t, segar)));
   aturGerakTugas(daftar, gulung);
-  const kepala = kepalaSurat('Task harian'); kepala.append(ket);
+  const kepala = kepalaSurat(''); kepala.append(ket);
+  kepala.firstChild.innerHTML = LOGO_TUGAS; kepala.firstChild.setAttribute('aria-label', 'Work Task');
   segar(); kertasSurat([kepala], gulung, f);
   if (!tugas.length) tulisan.focus();
 };
