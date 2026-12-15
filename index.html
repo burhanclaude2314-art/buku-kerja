@@ -42,11 +42,16 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 #atas #home.daftar-isi{padding:0 8px}
 .daftar-isi .rumah,#home:not(.daftar-isi) .logo{display:none}
 #home[aria-expanded=true]{background:#ffffff1c}
-#atas #menu{margin-left:auto;padding:0;display:grid;place-items:center}
+#atas #home{margin-right:auto}
+#atas #menu,#atas #lampu{padding:0;display:grid;place-items:center}
 #menu svg{width:24px;height:24px;fill:currentColor}
 #menu[aria-expanded=true]{background:#ffffff1c}
-#atas #adaUpdate{margin-left:auto;padding:0 12px;font-size:14px}
-#adaUpdate:not([hidden]) + #menu{margin-left:0}
+#atas #adaUpdate{padding:0 12px;font-size:14px}
+#lampu svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lampu .sinar{visibility:hidden}
+#lampu.nyala{color:#ffd54a}
+#lampu.nyala .sinar{visibility:visible}
+#lampu.nyala .bohlam{fill:#ffd54a59}
 #daftarBuku,#daftarMenu{position:fixed;z-index:6;top:46px;width:min(280px,calc(100vw - 16px));max-height:min(60vh,420px);overflow-y:auto;padding:6px;
   border-radius:10px;background:#fffdf7;box-shadow:0 12px 36px #0007}
 #daftarBuku{left:8px}
@@ -127,7 +132,7 @@ progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--
 .daftar{display:flex;flex-direction:column;padding:18px 18px 0 24px}
 .judulbuku{width:100%;border:0;border-bottom:1px solid transparent;background:none;text-align:center;font:700 20px/32px var(--huruf);border-radius:0;margin-bottom:10px}
 .judulbuku:hover,.judulbuku:focus{border-color:var(--pudar);outline:0}
-.isi{flex:1;overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px 60px} /* bawah: ruang agar baris terakhir tidak tertutup tombol bulat */
+.isi{flex:1;overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px 48px} /* bawah: ruang agar baris terakhir tidak tertutup tombol bulat */
 .baris{display:flex;align-items:baseline;width:100%;min-height:30px;padding:4px 0;text-align:left;font:14px/22px var(--huruf)}
 button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
 .baris.bab{font-weight:700;margin-top:3px}
@@ -137,9 +142,9 @@ button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
 .titik{flex:1;min-width:18px;margin:0 6px;border-bottom:2px dotted #a7a08d;transform:translateY(-4px)}
 .hlm{font-variant-numeric:tabular-nums}
 .kosong{padding:70px 22px 0;text-align:center;font:14px/24px var(--huruf);color:var(--pudar)}
-.tambah{position:absolute;right:16px;bottom:22px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:#fff;box-shadow:0 4px 12px #0006}
+.tambah{position:absolute;right:16px;bottom:22px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:#fff;box-shadow:0 4px 12px #0006}
 .tambah:hover{background:#2c3f61}
-.tambah svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.tambah svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 
 /* Dialog */
 dialog{margin:auto;width:min(340px,calc(100vw - 32px));border:0;border-radius:10px;padding:20px;background:#fffdf7;color:var(--tinta);box-shadow:0 16px 50px #0008}
@@ -153,6 +158,16 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 .tombol .ya{background:var(--tinta);color:#fff}
 .tombol button:disabled{opacity:.45;cursor:default}
 .tombol .bahaya{background:#a12c28;color:#fff}
+/* Catatan bebas: kertas tempel. Hanya kertasnya yang miring, tulisannya tetap lurus */
+dialog.tempel{margin:60px auto 0;width:min(420px,calc(100vw - 28px));max-width:none;height:min(600px,calc(var(--terlihat,100vh) - 76px));max-height:none;padding:8px 6px 14px 18px;overflow:visible;background:none;box-shadow:none}
+dialog.tempel[open]{display:flex;flex-direction:column}
+dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background:#ffe98a;border-radius:2px 2px 18px 2px;box-shadow:0 14px 36px #0007;transform:rotate(-1.2deg)}
+.tempel .judultempel{display:flex;align-items:center;justify-content:space-between;flex:none}
+.tempel h3{margin:0;outline:0}
+.tempel .judultempel button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.tempel .judultempel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tempel textarea{flex:1;min-height:0;width:100%;padding:4px 12px 4px 0;border:0;outline:0;resize:none;background:none;font:16px/26px var(--huruf);overscroll-behavior:contain}
+.tempel textarea::placeholder{color:#6d5c1c}
 #pesan{pointer-events:none;position:fixed;z-index:9;left:50%;bottom:72px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:8px;background:#0c1a1d;color:#fff;font-size:14px;line-height:20px;visibility:hidden}
 #pesan.tampil{visibility:visible}
 
@@ -184,7 +199,8 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
       <path d="M69.5 10.5V24h7.4a5.3 5.3 0 0 0 0-10.6h-7.4M76 4h.7a4.7 4.7 0 0 1 0 9.4M122.8 3v21M131.4 11.3l-8.6 7.5M126.1 16l6 8"/><circle cx="94" cy="17.6" r="6.4"/><circle cx="110.8" cy="17.6" r="6.4"/>
       <path stroke-width="1.5" d="M69.5 9.9L75.4 4v5.9z"/>
     </svg></button>
-  <button id="adaUpdate" hidden>Update tersedia</button>
+  <button id="adaUpdate" aria-label="Update tersedia" hidden>Update</button>
+  <button id="lampu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sinar" d="M12 1.2v1.6M4.4 4.4l1.2 1.2M19.6 4.4l-1.2 1.2M1.8 11.5h1.6M20.6 11.5h1.6"/><path class="bohlam" d="M9.3 17.5v-1.6a5.6 5.6 0 1 1 5.4 0v1.6z"/><path d="M9.8 20.2h4.4M11 22.6h2"/></svg></button>
   <button id="menu" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="daftarMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 </header>
 <div id="daftarBuku" aria-label="Pilih buku" hidden></div>
@@ -212,6 +228,7 @@ function h(tag, props = {}, ...anak) {
 /* ---------- Data ----------
    bagian = daftar bab berurutan; tiap bab = satu halaman yang bisa digulir.
    bab.sub = penanda sub bab di dalam bab.isi: huruf ke-m sampai sebelum huruf ke-e.
+   bebas = catatan bebas buku ini (tombol lampu); boleh tidak ada.
    Nomor bab, sub bab, dan halaman selalu dihitung, tidak disimpan. */
 const JUDUL_AWAL = 'Buku Kerja';
 const bukuKosong = (judul = JUDUL_AWAL) => ({ versi: 3, judul, bagian: [] });
@@ -364,23 +381,29 @@ function blokGaya({ ta }) { // tulisan yang diblok, tanpa spasi di ujung
   return m < e ? { m, e } : null;
 }
 const bergaya = (b, j, p) => b.gaya.some(s => s.j === j && s.m <= p.m && s.e >= p.e);
-function pakaiGaya(c, j) {
-  const p = blokGaya(c), { b } = c;
-  if (!p) return pesan('Blok dulu tulisannya, lalu pilih gayanya.');
-  const ada = bergaya(b, j, p), buang = k => k === j || (j in WARNA && k in WARNA); // satu tulisan, satu warna stabilo
-  let hasil = b.gaya.flatMap(s => !buang(s.j) || s.e <= p.m || s.m >= p.e ? [s]
+function hapusGaya(b, j, p) { // juga warna stabilo lain bila j warna: satu tulisan, satu warna
+  const buang = k => k === j || (j in WARNA && k in WARNA);
+  b.gaya = b.gaya.flatMap(s => !buang(s.j) || s.e <= p.m || s.m >= p.e ? [s]
     : [{ ...s, e: Math.min(s.e, p.m) }, { ...s, m: Math.max(s.m, p.e) }].filter(x => x.m < x.e));
-  if (!ada) {
-    const baru = { ...p, j };
-    hasil = hasil.filter(s => { // sambung dengan gaya sama yang menempel
-      if (s.j !== j || s.e < baru.m || s.m > baru.e) return true;
-      baru.m = Math.min(baru.m, s.m); baru.e = Math.max(baru.e, s.e);
-      return false;
-    });
-    hasil.push(baru);
-  }
-  b.gaya = hasil;
+}
+function beriGaya(b, j, p) {
+  hapusGaya(b, j, p);
+  const baru = { m: p.m, e: p.e, j };
+  b.gaya = b.gaya.filter(s => { // sambung dengan gaya sama yang menempel
+    if (s.j !== j || s.e < baru.m || s.m > baru.e) return true;
+    baru.m = Math.min(baru.m, s.m); baru.e = Math.max(baru.e, s.e);
+    return false;
+  }).concat(baru);
+}
+function pakaiGaya(c, j) {
+  const p = blokGaya(c);
+  if (!p) return pesan('Blok dulu tulisannya, lalu pilih gayanya.');
+  (bergaya(c.b, j, p) ? hapusGaya : beriGaya)(c.b, j, p);
   gambarSub(c); simpanNanti(); rekam(c); aturAlat();
+}
+function gayaSubBab(b, s) { // gaya awal sub bab: miring + stabilo kuning; warna pilihan pengguna dibiarkan
+  beriGaya(b, 'miring', s);
+  if (!b.gaya.some(x => x.j in WARNA && x.j !== 'kuning' && x.m < s.e && x.e > s.m)) beriGaya(b, 'kuning', s);
 }
 /* Huruf miring aslinya lebih sempit. Jaraknya diatur per kata supaya lebarnya sama dengan huruf tegak di kolom tulis. */
 const pena = document.createElement('canvas').getContext('2d'), jarakMiring = new Map();
@@ -423,8 +446,13 @@ function tandaDi(t, awal) {
 
 let menata = false; // true selama aplikasi sendiri yang mengubah tulisan
 function catat({ b, ta }) {
+  const penuh = b.sub.map(s => [s.id, Object.keys(GAYA).filter(j => s.m < s.e && bergaya(b, j, s))]);
   b.sub = geserSub(b.sub, b.isi, ta.value, ta.selectionEnd);
   b.gaya = geserGaya(b.gaya, b.isi, ta.value, ta.selectionEnd);
+  for (const [id, gaya] of penuh) { // nama sub bab yang diperpanjang tetap bergaya sampai ujung
+    const s = b.sub.find(s => s.id === id);
+    if (s && s.m < s.e) for (const j of gaya) if (!bergaya(b, j, s)) beriGaya(b, j, s);
+  }
   b.isi = ta.value;
 }
 function ganti(c, m, e, teks) {
@@ -576,6 +604,7 @@ function tombolAlat(className, nama, ikon, onclick) {
 function bangunCatatan(i) {
   const b = data.bagian[i - 1];
   b.sub = subTampil(b); b.gaya = gayaSah(b);
+  if (!b.subBergaya) { for (const s of b.sub) gayaSubBab(b, s); b.subBergaya = true; } // sub bab dari versi lama, sekali saja
   const ta = h('textarea', { value: b.isi, placeholder: 'Ketuk 2x untuk menulis…', spellcheck: false, readOnly: true });
   ta.setAttribute('aria-label', 'Isi bab');
   const judul = h('input', { className: 'judulbab', value: b.judul, maxLength: 80, spellcheck: false, readOnly: true });
@@ -747,8 +776,11 @@ $('jadikanSub').onclick = () => {
   const p = pilihan();
   if (!p) return;
   const { b, ta } = p.c;
-  if (p.ada.length) b.sub = b.sub.filter(s => !p.ada.includes(s));
-  else b.sub = [...subTampil(b), { id: idBaru(), m: p.m, e: p.e }].sort((x, y) => x.m - y.m);
+  if (p.ada.length) {
+    b.sub = b.sub.filter(s => !p.ada.includes(s));
+    for (const s of p.ada) { hapusGaya(b, 'miring', s); if (bergaya(b, 'kuning', s)) hapusGaya(b, 'kuning', s); }
+  } else b.sub = [...subTampil(b), { id: idBaru(), m: p.m, e: p.e }].sort((x, y) => x.m - y.m);
+  if (!p.ada.length) gayaSubBab(b, p);
   ta.setSelectionRange(p.e, p.e);
   gambarSub(p.c); simpan(); rekam(p.c); aturTombolSub();
   pesan(p.ada.length ? 'Sub bab dibatalkan. Tulisannya tetap ada.' : 'Sub bab masuk ke daftar isi.');
@@ -798,10 +830,31 @@ function hapusBab() {
 /* ---------- Dialog ---------- */
 function bukaDialog(...isi) {
   const d = $('dialog');
-  d.replaceChildren(...isi);
+  d.className = ''; d.replaceChildren(...isi);
   if (!d.open) d.showModal();
 }
 const tutup = () => $('dialog').close();
+const bebas = () => typeof data.bebas === 'string' ? data.bebas : ''; // catatan bebas, satu untuk tiap buku
+function aturLampu() { // menyala bila ada isinya
+  const ada = !!bebas().trim(), nama = 'Catatan bebas' + (ada ? '' : ' (kosong)');
+  $('lampu').classList.toggle('nyala', ada);
+  $('lampu').setAttribute('aria-label', nama); $('lampu').title = nama;
+}
+$('lampu').onclick = () => {
+  selesaikanBalik(); tutupDaftar();
+  const ta = h('textarea', { value: bebas(), placeholder: 'Tulis apa saja di sini…', oninput: () => { data.bebas = ta.value; aturLampu(); simpanNanti(); } });
+  ta.setAttribute('aria-label', 'Catatan bebas');
+  bukaDialog(h('div', { className: 'judultempel' }, h('h3', { textContent: 'Catatan bebas', tabIndex: -1 }),
+    tombolAlat('', 'Tutup', '<path d="M6 6l12 12M18 6L6 18"/>', tutup)), ta);
+  $('dialog').className = 'tempel';
+  (ta.value ? $('dialog').querySelector('h3') : ta).focus(); // sudah ada isinya: dibaca dulu, keyboard tidak langsung muncul
+};
+$('dialog').addEventListener('close', simpanSegera);
+$('dialog').addEventListener('pointerdown', e => { // ketuk di luar kertas
+  const k = $('dialog').getBoundingClientRect();
+  if (e.target === $('dialog') && $('dialog').className === 'tempel' &&
+    (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom)) { e.preventDefault(); tutup(); }
+});
 const batal = () => h('button', { type: 'button', textContent: 'Batal', onclick: tutup });
 
 function dialogTambah() {
@@ -829,8 +882,19 @@ function pesan(t, ms = 3500) {
 
 /* ---------- Tampil & balik halaman ---------- */
 let balik = null;
+let terakhir = null; // halaman isi yang terakhir dibuka: { b, gulir }
+function ingatHalaman() {
+  const c = halEl?.catatan;
+  if (c) terakhir = { b: c.b, gulir: c.gulung.scrollTop };
+}
+function mulaiKeTerakhir() { // dari daftar isi; bab yang sudah dihapus atau milik buku lain diabaikan
+  const i = terakhir ? data.bagian.indexOf(terakhir.b) : -1;
+  if (kini || i < 0 || !mulaiBalik(i + 1)) return false;
+  balik.baru.catatan.gulung.scrollTop = terakhir.gulir;
+  return true;
+}
 function tampil(i) {
-  selesaikanBalik(); tutupDaftar();
+  selesaikanBalik(); tutupDaftar(); ingatHalaman();
   const lama = halEl;
   kini = Math.max(0, Math.min(i, jumlahHal() - 1));
   halEl = bangun(kini);
@@ -841,10 +905,12 @@ function tampil(i) {
 function perbaruiBilah() {
   const nama = kini ? 'Ke daftar isi' : 'Pilih buku';
   $('home').setAttribute('aria-label', nama); $('home').title = nama; $('home').classList.toggle('daftar-isi', !kini);
+  aturLampu();
 }
 function mulaiBalik(ke) {
   selesaikanBalik(); tutupDaftar();
   if (ke < 0 || ke >= jumlahHal() || ke === kini) return false;
+  ingatHalaman();
   document.activeElement?.blur();
   const arah = ke > kini ? 1 : -1, baru = bangun(ke);
   if (arah > 0) bukuEl.insertBefore(baru, halEl); else bukuEl.append(baru);
@@ -892,8 +958,8 @@ bukuEl.addEventListener('touchmove', e => {
     if (Math.abs(dx) < 12) return;
     const ta = halEl.catatan?.ta; // tekan lama atau sedang memblok tulisan: bukan membalik halaman
     if (performance.now() - sentuh.w > 450 || (ta && ta === document.activeElement && ta.selectionStart !== ta.selectionEnd)) { sentuh = null; return; }
-    if (dx < 0 || !mulaiBalik(0)) { // hanya geser ke kanan: kembali ke daftar isi
-      sentuh = null; return; }
+    // Halaman isi: geser ke kanan = daftar isi. Daftar isi: geser ke kiri = halaman yang tadi dibuka.
+    if (!(kini ? dx > 0 && mulaiBalik(0) : dx < 0 && mulaiKeTerakhir())) { sentuh = null; return; }
     sentuh.geser = true;
   }
   if (e.cancelable) e.preventDefault();
@@ -914,6 +980,7 @@ bukuEl.addEventListener('touchcancel', akhirSentuh);
 addEventListener('keydown', e => {
   if ($('dialog').open || e.target.matches('input,textarea,select')) return;
   if (e.key === 'ArrowLeft') buka(0);
+  if (e.key === 'ArrowRight' && mulaiKeTerakhir()) lepas(true);
 });
 
 /* ---------- Beberapa buku ---------- */
@@ -980,7 +1047,7 @@ function buangBuku(id) {
 }
 function hapusBuku() {
   const id = rak.aktif, n = data.bagian.length;
-  konfirmasi(`Hapus buku "${data.judul.trim() || 'Tanpa judul'}"?`, n ? `${n} bab beserta semua tulisannya akan hilang.` : 'Buku ini masih kosong.',
+  konfirmasi(`Hapus buku "${data.judul.trim() || 'Tanpa judul'}"?`, (n ? `${n} bab beserta semua tulisannya` : bebas().trim() ? 'Catatan bebas di buku ini' : '') + (n && bebas().trim() ? ' dan catatan bebasnya' : '') + (n || bebas().trim() ? ' akan hilang.' : 'Buku ini masih kosong.'),
     'Hapus buku', () => buangBuku(id));
 }
 
@@ -1045,7 +1112,7 @@ $('berkas').onchange = async e => {
   if (!buku?.length || !buku.every(sah)) return pesan('Berkas ini bukan cadangan Buku Kerja.');
   konfirmasi('Pulihkan cadangan?', `${buku.length} buku akan ditambahkan: ${buku.map(b => b.judul).join(', ')}. Buku yang ada sekarang tidak diubah.`,
     'Pulihkan', () => {
-      const lama = rak.aktif, kosong = !data.bagian.length && data.judul === JUDUL_AWAL;
+      const lama = rak.aktif, kosong = !data.bagian.length && !bebas().trim() && data.judul === JUDUL_AWAL;
       let pertama = null, n = 0;
       for (const b of buku) { if (!tambahBuku(b)) break; pertama ??= tambahBuku.id; n++; }
       if (!n) return;
@@ -1123,6 +1190,7 @@ function aturTinggi() { // halaman memendek saat keyboard muncul
   const terlihat = window.visualViewport?.height || tinggiPenuh;
   const adaKeyboard = terlihat < tinggiPenuh - 120;
   document.body.classList.toggle('mengetik', adaKeyboard);
+  document.documentElement.style.setProperty('--terlihat', terlihat + 'px');
   const tinggi = ((adaKeyboard ? terlihat : tinggiPenuh) - ATAS_BUKU) / skala;
   bukuEl.style.height = Math.max(160, tinggi) + 'px';
   if (adaKeyboard) lihatKursor();

@@ -1,4 +1,4 @@
-- Logo WorkBook di daftar isi: ketuk untuk memilih buku.
-- Tombol bulat + di kanan bawah untuk menambah bab.
-- Di halaman isi, geser ke kanan untuk kembali ke daftar isi.
-- Tombol kembali ditekan 2x untuk keluar.
+- Tombol lampu di kanan atas: catatan bebas untuk tiap buku.
+- Sub bab otomatis miring dan berstabilo kuning.
+- Di daftar isi, geser ke kiri untuk membuka lagi halaman terakhir.
+- Tombol tambah bab lebih kecil.
