@@ -232,7 +232,7 @@ tunggu("^Simpan dan selesai mengedit$")
 foto("mode-edit")
 print("OK ketuk 2x untuk mengedit")
 
-ENTER, BARIS, KIRI = "input keyevent 66", 68, 128  # tinggi baris dan letak kotak centang di layar pixel_6
+ENTER, BARIS, KIRI = "input keyevent 66", 68, 104  # tinggi baris dan letak kotak centang di layar pixel_6
 sh(ENTER)
 ketuk(tunggu("^Centang, titik, angka$"))
 foto("pilihan-daftar")
@@ -308,12 +308,12 @@ print("OK cetak PDF", nama, len(pdf))
 tunggu("CatatanPenting123")
 kembali_ke_daftar()
 
-ketuk(tunggu("^Buku Kerja$", kelas="Button"))
+ketuk(tunggu("^Pilih buku$"))
 ketuk(tunggu("Buku baru"))
 sh("input text BukuDua")
 ketuk(tunggu("^Buat$"))
 tunggu("Buku masih kosong")
-ketuk(tunggu("^BukuDua$", kelas="Button"))
+ketuk(tunggu("^Pilih buku$"))
 foto("pilih-buku")
 ketuk(tunggu("^Buku Kerja$", kelas="Button"))
 tunggu("RapatUji")

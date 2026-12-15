@@ -1,5 +1,2 @@
-- Ketuk 2x di halaman untuk mulai menulis. Centang merah di kanan bawah untuk menyimpan.
-- Daftar centang, titik, dan angka. Enter otomatis melanjutkan; ketuk kotaknya untuk mencentang.
-- Gaya huruf: blok tulisan, ketuk Aa, lalu pilih tebal, miring, atau stabilo.
-- Tombol undo dan redo.
-- Cetak PDF halaman yang sedang terbuka, lewat ikon titik tiga di kanan atas.
+- Ikon home di kiri atas: dari halaman isi kembali ke daftar isi, dari daftar isi untuk memilih buku.
+- Tulisan di halaman isi sedikit lebih ke kiri, jadi tiap baris muat lebih banyak.
