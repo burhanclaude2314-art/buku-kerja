@@ -50,7 +50,8 @@ def tunggu(pola, detik=40, kelas=None):
         time.sleep(1)
     foto("GAGAL")
     print([(n.get("class"), n.get("text"), n.get("content-desc")) for n in simpul() if n.get("text") or n.get("content-desc")])
-    print(adb("logcat", "-d", "-s", "BukuKerja", "AndroidRuntime", "chromium").decode("utf-8", "replace")[-6000:])
+    print("--- CRASH\n" + adb("logcat", "-d", "-b", "crash").decode("utf-8", "replace")[-4000:])
+    print("--- LOG\n" + adb("logcat", "-d", "-s", "BukuKerja", "chromium", "ActivityTaskManager:I").decode("utf-8", "replace")[-5000:])
     sys.exit(f"GAGAL: tidak menemukan {pola!r}")
 
 
@@ -65,7 +66,7 @@ def versi():
 
 
 def buka():
-    sh(f"am start -W -n {PAKET}/.MainActivity")
+    print("buka:", " ".join(sh(f"am start -W -n {PAKET}/.MainActivity").split()))
     time.sleep(4)
 
 
