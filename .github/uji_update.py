@@ -1,7 +1,7 @@
 """Uji update dan fitur utama di emulator. Dijalankan oleh uji-update.yml.
 
 Kandidat.apk ada: ditimpakan lewat adb. Tidak ada: update lewat tombol di aplikasi."""
-import os, re, subprocess, sys, time
+import atexit, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 PAKET = "id.bukukerja.app"
@@ -15,6 +15,15 @@ def adb(*a):
 
 def sh(p):
     return adb("shell", p).decode("utf-8", "replace")
+
+
+def simpan_log():
+    with open("layar/logcat.txt", "wb") as f:
+        f.write(adb("logcat", "-d", "-b", "main,system,crash,events,kernel"))
+
+
+adb("logcat", "-G", "16M")
+atexit.register(simpan_log)
 
 
 def foto(nama):
