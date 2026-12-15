@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Paint;
 import android.os.Build;
 import android.util.Log;
@@ -18,27 +19,81 @@ import org.json.JSONObject;
 
 /**
  * Widget Work Task di layar utama. Daftar aslinya ada di localStorage halaman; setiap berubah, halaman mengirim salinannya
- * ke sini lewat Android.simpanTugas. Widget hanya menampilkan: ketukan membuka aplikasi.
+ * ke sini lewat Android.simpanTugas.
+ * Centang dan task baru dari widget langsung tampil di salinan, dan dicatat di antrean UBAHAN sampai halaman menerimanya:
+ * {id, selesai} = centang, {id, teks} = task baru.
  */
 public class WidgetTugas extends AppWidgetProvider {
-    private static final String SIMPANAN = "widget", KUNCI = "tugas";
+    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan";
+    private static final String CENTANG = "id.bukukerja.app.CENTANG";
 
     /** Salinan baru dari halaman: [{id, teks, selesai}]. */
-    static void simpan(Context c, String json) {
-        if (json.equals(baca(c))) return;
-        c.getSharedPreferences(SIMPANAN, Context.MODE_PRIVATE).edit().putString(KUNCI, json).commit();
+    static synchronized void simpan(Context c, String json) throws JSONException {
+        JSONArray d = new JSONArray(json), u = larik(c, UBAHAN);
+        for (int i = 0; i < u.length(); i++) terapkan(d, u.getJSONObject(i));   // yang belum diterima halaman jangan hilang
+        String isi = d.toString();
+        if (isi.equals(baca(c))) return;
+        simpanan(c).edit().putString(KUNCI, isi).commit();
+        gambarUlang(c);
+    }
+
+    static void tambah(Context c, String teks) {
+        String id = Long.toString(System.currentTimeMillis(), 36) + Long.toString((long) (Math.random() * 60466176), 36);
+        try {
+            ubah(c, new JSONObject().put("id", id).put("teks", teks));
+        } catch (JSONException e) {
+            Log.e("BukuKerja", "Task tidak tersimpan", e);
+        }
+    }
+
+    /** Antrean perubahan dari widget, untuk halaman. */
+    static synchronized String ubahan(Context c) {
+        return larik(c, UBAHAN).toString();
+    }
+
+    /** Halaman sudah menyimpan n perubahan pertama. */
+    static synchronized void diterima(Context c, int n) {
+        JSONArray u = larik(c, UBAHAN), sisa = new JSONArray();
+        for (int i = n; i < u.length(); i++) sisa.put(u.opt(i));
+        simpanan(c).edit().putString(UBAHAN, sisa.toString()).commit();
+    }
+
+    private static synchronized void ubah(Context c, JSONObject x) throws JSONException {
+        JSONArray d = larik(c, KUNCI);
+        terapkan(d, x);
+        simpanan(c).edit().putString(KUNCI, d.toString()).putString(UBAHAN, larik(c, UBAHAN).put(x).toString()).commit();
+        gambarUlang(c);
+        MainActivity layar = MainActivity.aktif;
+        if (layar != null) layar.adaUbahanTugas();
+    }
+
+    private static void terapkan(JSONArray d, JSONObject x) throws JSONException {
+        String id = x.getString("id");
+        JSONObject t = null;
+        for (int i = 0; i < d.length() && t == null; i++)
+            if (id.equals(d.getJSONObject(i).optString("id"))) t = d.getJSONObject(i);
+        if (x.has("teks")) {
+            if (t == null) d.put(new JSONObject().put("id", id).put("teks", x.getString("teks")).put("selesai", false));
+        } else if (t != null) t.put("selesai", x.getBoolean("selesai"));
+    }
+
+    private static void gambarUlang(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] id = m.getAppWidgetIds(new ComponentName(c, WidgetTugas.class));
         if (id.length > 0) perbarui(c, m, id);
     }
 
     private static String baca(Context c) {
-        return c.getSharedPreferences(SIMPANAN, Context.MODE_PRIVATE).getString(KUNCI, null);
+        return simpanan(c).getString(KUNCI, null);
     }
 
-    private static JSONArray daftar(Context c) {
+    private static SharedPreferences simpanan(Context c) {
+        return c.getSharedPreferences(SIMPANAN, Context.MODE_PRIVATE);
+    }
+
+    private static JSONArray larik(Context c, String kunci) {
         try {
-            String s = baca(c);
+            String s = simpanan(c).getString(kunci, null);
             return s == null ? new JSONArray() : new JSONArray(s);
         } catch (JSONException e) {
             Log.e("BukuKerja", "Daftar widget tidak terbaca", e);
@@ -52,18 +107,34 @@ public class WidgetTugas extends AppWidgetProvider {
     }
 
     @Override
+    public void onReceive(Context c, Intent i) {
+        if (!CENTANG.equals(i.getAction())) {
+            super.onReceive(c, i);
+            return;
+        }
+        String id = i.getStringExtra("id");
+        if (id == null) return;
+        try {
+            ubah(c.getApplicationContext(), new JSONObject().put("id", id).put("selesai", i.getBooleanExtra("selesai", true)));
+        } catch (JSONException e) {
+            Log.e("BukuKerja", "Centang tidak tersimpan", e);
+        }
+    }
+
+    @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] id) {
         perbarui(c, m, id);
     }
 
     private static void perbarui(Context c, AppWidgetManager m, int[] id) {
-        JSONArray d = daftar(c);
+        JSONArray d = larik(c, KUNCI);
         int n = 0;
         for (int i = 0; i < d.length(); i++) if (selesai(d, i)) n++;
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_tugas);
-        v.setTextViewText(R.id.widget_hitung, d.length() == 0 ? "" : n + " dari " + d.length() + " selesai");
-        v.setTextViewText(R.id.widget_kosong, baca(c) == null ? "Ketuk untuk memuat task" : "Belum ada task");
+        v.setTextViewText(R.id.widget_hitung, d.length() == 0 ? "" : n + "/" + d.length());
+        v.setContentDescription(R.id.widget_hitung, n + " dari " + d.length() + " selesai, buka Work Task");
+        v.setTextViewText(R.id.widget_kosong, baca(c) == null ? "Ketuk untuk memuat task" : "Belum ada task. Ketuk kolom di atas.");
         v.setRemoteAdapter(R.id.widget_daftar, new Intent(c, Baris.class));
         v.setEmptyView(R.id.widget_daftar, R.id.widget_kosong);
 
@@ -72,8 +143,10 @@ public class WidgetTugas extends AppWidgetProvider {
         int bendera = PendingIntent.FLAG_UPDATE_CURRENT;
         v.setOnClickPendingIntent(R.id.widget_logo, PendingIntent.getActivity(c, 10, buka, bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_akar, PendingIntent.getActivity(c, 11, tugas, bendera | PendingIntent.FLAG_IMMUTABLE));
-        // Baris daftar hanya bisa diketuk lewat template, dan template harus bisa diubah sistem
-        v.setPendingIntentTemplate(R.id.widget_daftar, PendingIntent.getActivity(c, 12, tugas,
+        v.setOnClickPendingIntent(R.id.widget_tambah, PendingIntent.getActivity(c, 13, new Intent(c, TambahTugas.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), bendera | PendingIntent.FLAG_IMMUTABLE));
+        // Baris diketuk = centang. Id task-nya diisi sistem ke template ini, jadi template harus bisa diubah
+        v.setPendingIntentTemplate(R.id.widget_daftar, PendingIntent.getBroadcast(c, 12, new Intent(c, WidgetTugas.class).setAction(CENTANG),
                 bendera | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)));
         m.updateAppWidget(id, v);
         m.notifyAppWidgetViewDataChanged(id, R.id.widget_daftar);
@@ -88,7 +161,7 @@ public class WidgetTugas extends AppWidgetProvider {
                 private JSONArray d = new JSONArray();
 
                 @Override public void onCreate() { }
-                @Override public void onDataSetChanged() { d = daftar(c); }
+                @Override public void onDataSetChanged() { d = larik(c, KUNCI); }
                 @Override public void onDestroy() { }
                 @Override public int getCount() { return d.length(); }
                 @Override public RemoteViews getLoadingView() { return null; }
@@ -106,7 +179,8 @@ public class WidgetTugas extends AppWidgetProvider {
                     v.setInt(R.id.widget_teks, "setPaintFlags", Paint.ANTI_ALIAS_FLAG | (beres ? Paint.STRIKE_THRU_TEXT_FLAG : 0));
                     v.setImageViewResource(R.id.widget_centang, beres ? R.drawable.tugas_selesai : R.drawable.tugas_belum);
                     v.setContentDescription(R.id.widget_baris, (beres ? "Selesai: " : "Belum: ") + (t == null ? "" : t.optString("teks")));
-                    v.setOnClickFillInIntent(R.id.widget_baris, new Intent());
+                    v.setOnClickFillInIntent(R.id.widget_baris, new Intent()
+                            .putExtra("id", t == null ? null : t.optString("id")).putExtra("selesai", !beres));
                     return v;
                 }
             };

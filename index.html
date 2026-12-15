@@ -1356,6 +1356,21 @@ function aturTugas() {
   $('tugas').setAttribute('aria-label', nama); $('tugas').title = nama;
   window.Android?.simpanTugas?.(JSON.stringify(tugas)); // salinan untuk widget di layar utama
 }
+let gambarTugas = null; // menggambar ulang daftar yang sedang terbuka
+function terimaUbahanTugas() { // centang dan task baru dari widget
+  let ubahan = [];
+  try { ubahan = JSON.parse(window.Android?.ubahanTugas?.() || '[]'); } catch (e) { console.error(e); }
+  if (!ubahan.length) return;
+  for (const x of ubahan) {
+    const t = tugas.find(t => t.id === x.id);
+    if (typeof x.teks !== 'string') { if (t) t.selesai = x.selesai === true; }
+    else if (!t) tugas.push({ id: x.id, teks: x.teks, selesai: false });
+  }
+  if (!tulis(KUNCI_TUGAS, tugas)) return; // gagal disimpan: tetap di antrean widget
+  Android.ubahanTugasDiterima(ubahan.length);
+  aturTugas(); gambarTugas?.();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) terimaUbahanTugas(); });
 function bukaTugasWidget() { // daftar di widget diketuk
   if (window.Android?.tugasDiminta?.() && !($('dialog').open && $('dialog').querySelector('.daftartugas'))) $('tugas').click();
 }
@@ -1375,11 +1390,11 @@ $('tugas').onclick = () => {
     tugas.push(t); simpanTugas(); daftar.append(barisTugas(t, segar)); segar();
     gulung.scrollTop = gulung.scrollHeight;
   };
-  daftar.append(...tugas.map(t => barisTugas(t, segar)));
+  gambarTugas = () => { if (daftar.isConnected) { daftar.replaceChildren(...tugas.map(t => barisTugas(t, segar))); segar(); } };
   aturGerakTugas(daftar, gulung);
   const kepala = kepalaSurat(''); kepala.append(ket);
   kepala.firstChild.innerHTML = LOGO_TUGAS; kepala.firstChild.setAttribute('aria-label', 'Work Task');
-  segar(); kertasSurat([kepala], gulung, f);
+  kertasSurat([kepala], gulung, f); gambarTugas();
   if (!tugas.length) tulisan.focus();
 };
 function barisTugas(t, segar) {
@@ -1589,7 +1604,7 @@ function cekBerkala() {
   cekTerakhir = Date.now(); Android.cekUpdate(false);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cekBerkala(); });
-Object.assign(window, { tombolKembali, infoUpdate, pesanBaru, bukaTugasWidget, simpanSekarang: simpanSegera });
+Object.assign(window, { tombolKembali, infoUpdate, pesanBaru, bukaTugasWidget, terimaUbahanTugas, simpanSekarang: simpanSegera });
 
 /* ---------- Ukuran layar & keyboard ---------- */
 let lebar = 0, tinggiPenuh = 0, skala = 1;
@@ -1633,7 +1648,7 @@ tataLetak();
 tampil(0);
 $('pembuka').onanimationend = e => { if (e.target === e.currentTarget) e.target.remove(); };
 cekBerkala();
-aturMasuk(); aturTugas();
+aturMasuk(); terimaUbahanTugas(); aturTugas();
 if (kotak.kode) {
   window.Android?.sambungPesan(kotak.kode, true);
   pesanBaru(window.Android?.pesanDibuka());

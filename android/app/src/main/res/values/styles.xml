@@ -9,5 +9,9 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
     <style name="Tema" parent="Dasar" />
+    <style name="PopupTugas" parent="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar.MinWidth">
+        <item name="android:windowBackground">@drawable/widget_kertas</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+    </style>
     <color name="meja">#20373D</color>
 </resources>

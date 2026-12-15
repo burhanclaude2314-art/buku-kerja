@@ -129,6 +129,13 @@ public class MainActivity extends Activity {
         adaPesan();
     }
 
+    /** Widget dicentang atau ditambah saat aplikasi masih hidup. */
+    void adaUbahanTugas() {
+        runOnUiThread(() -> {
+            if (!isDestroyed()) web.evaluateJavascript("window.terimaUbahanTugas && terimaUbahanTugas()", null);
+        });
+    }
+
     /** Memberi tahu halaman ada pesan baru, sekaligus membuka pesan yang notifikasinya diketuk. */
     void adaPesan() {
         runOnUiThread(() -> {
@@ -426,9 +433,20 @@ public class MainActivity extends Activity {
         public void simpanTugas(String json) {
             try {
                 WidgetTugas.simpan(getApplicationContext(), json);
-            } catch (RuntimeException e) {
+            } catch (Exception e) {
                 Log.e(TAG, "Widget tidak bisa diperbarui", e);   // daftar aslinya tetap aman di halaman
             }
+        }
+
+        /** Centang dan task baru dari widget yang belum masuk ke halaman. */
+        @JavascriptInterface
+        public String ubahanTugas() {
+            return WidgetTugas.ubahan(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public void ubahanTugasDiterima(int n) {
+            WidgetTugas.diterima(getApplicationContext(), n);
         }
 
         /** Apakah aplikasi dibuka dari daftar di widget; hanya benar sekali. */

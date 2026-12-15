@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="18dp">
+    <ImageView android:layout_width="128dp" android:layout_height="28dp" android:src="@drawable/tulisan_work_task" android:contentDescription="@string/widget_tugas" />
+    <EditText android:id="@+id/tambah_teks"
+        android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="12dp"
+        android:background="@drawable/widget_kolom" android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:hint="@string/task_baru" android:textColorHint="#667085" android:textColor="#1F2D47" android:textSize="16sp"
+        android:inputType="textCapSentences" android:imeOptions="actionDone" android:maxLength="200" android:importantForAutofill="no" />
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:gravity="end" android:orientation="horizontal">
+        <Button android:id="@+id/tambah_batal" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="48dp" android:text="@string/batal"
+            android:textAllCaps="false" android:textColor="#1F2D47" android:textSize="15sp" />
+        <Button android:id="@+id/tambah_ya" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="8dp"
+            android:background="@drawable/tombol_tinta" android:paddingStart="18dp" android:paddingEnd="18dp" android:text="@string/tambah"
+            android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="15sp" />
+    </LinearLayout>
+</LinearLayout>

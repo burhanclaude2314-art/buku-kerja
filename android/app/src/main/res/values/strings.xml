@@ -4,7 +4,11 @@
     <string name="widget_tugas">Work Task</string>
     <string name="widget_tugas_ket">Daftar task harian di layar utama</string>
     <string name="widget_buka">Buka Work Book</string>
-    <string name="widget_contoh_hitung">1 dari 2 selesai</string>
+    <string name="widget_contoh_hitung">1/2</string>
     <string name="widget_contoh_1">Cek stok barang</string>
     <string name="widget_contoh_2">Kirim laporan harian</string>
+    <string name="widget_tambah">Tambah work task</string>
+    <string name="task_baru">Task baru</string>
+    <string name="tambah">Tambah</string>
+    <string name="batal">Batal</string>
 </resources>
