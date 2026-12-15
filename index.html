@@ -1298,7 +1298,7 @@ function dialogKode() {
 }
 async function pesanBaru(id) { // dari MainActivity: ada pesan baru, atau notifikasinya diketuk (id)
   await (sedangAmbil || null); await segarkan();
-  if (typeof id !== 'string' || !kotak.kode) return;
+  if (!id || !kotak.kode) return;
   const p = kotak.pesan.find(p => p.id === id);
   selesaikanBalik(); tutupDaftar();
   if (p) bukaPesan(p); else bukaMasuk();
@@ -1468,7 +1468,7 @@ cekBerkala();
 aturMasuk();
 if (kotak.kode) {
   window.Android?.sambungPesan(kotak.kode, true);
-  pesanBaru(window.Android?.pesanDibuka() || undefined);
+  pesanBaru(window.Android?.pesanDibuka());
 }
 </script>
 </body>

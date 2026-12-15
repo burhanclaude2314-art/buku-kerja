@@ -121,14 +121,16 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         String id = intent.getStringExtra("pesan");
-        if (id != null) adaPesan(id);
+        if (id == null) return;
+        pesanDibuka = id;   // diambil halaman sekarang, atau nanti bila halamannya masih dimuat
+        adaPesan();
     }
 
-    /** Memberi tahu halaman ada pesan baru; id diisi bila notifikasinya diketuk. */
-    void adaPesan(String id) {
+    /** Memberi tahu halaman ada pesan baru, sekaligus membuka pesan yang notifikasinya diketuk. */
+    void adaPesan() {
         runOnUiThread(() -> {
             if (!isDestroyed()) web.evaluateJavascript(
-                    "window.pesanBaru && void pesanBaru(" + (id == null ? "" : JSONObject.quote(id)) + ")", null);
+                    "window.pesanBaru && void pesanBaru(Android.pesanDibuka())", null);
         });
     }
 

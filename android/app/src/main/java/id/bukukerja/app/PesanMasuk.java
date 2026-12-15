@@ -8,6 +8,6 @@ public class PesanMasuk extends FirebaseMessagingService {
     @Override
     public void onMessageReceived(RemoteMessage pesan) {
         MainActivity layar = MainActivity.aktif;
-        if (layar != null) layar.adaPesan(null);
+        if (layar != null) layar.adaPesan();
     }
 }
