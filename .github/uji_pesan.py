@@ -171,6 +171,10 @@ def hidup(langkah):
     print("OK", langkah)
 
 
+sh("settings put global hide_error_dialogs 1")  # "Pixel Launcher isn't responding" menutupi layar
+sh("am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS")
+
+
 def gms():
     return sh("pidof com.google.android.gms.persistent").strip()
 
