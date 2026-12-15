@@ -1,1 +1,5 @@
-Uji coba update lewat aplikasi.
+- Sub bab: blok tulisan di halaman, lalu ketuk "Jadikan sub bab". Ketuk di daftar isi untuk langsung ke barisnya.
+- Sub bab lama digabung ke halaman babnya.
+- Bisa punya beberapa buku: ketuk judul di kiri atas.
+- Nama bab diganti di halamannya. Pindah dan hapus bab ada di Menu.
+- Daftar isi lebih rapat dan pinggir bawah layar hitam.

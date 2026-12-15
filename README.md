@@ -3,7 +3,7 @@
 Buku catatan kerja untuk HP Android: daftar isi dengan bab dan sub bab, lalu satu halaman gulir per bab.
 
 - **Unduh APK**: https://github.com/burhanclaude2314-art/buku-kerja/releases/latest/download/BukuKerja.apk
-- Aplikasi bekerja tanpa internet. Catatan hanya tersimpan di HP; gunakan **Menu → Cadangkan buku** untuk menyimpan salinan.
+- Aplikasi bekerja tanpa internet. Catatan hanya tersimpan di HP; gunakan **Menu → Cadangkan semua buku** untuk menyimpan salinan.
 - Butuh Android 8 atau lebih baru.
 
 ## Merilis update

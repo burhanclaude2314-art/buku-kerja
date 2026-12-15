@@ -1,12 +1,18 @@
 name: Uji update di Android virtual
 
-# Pasang versi lama, tulis catatan, perbarui lewat aplikasi, lalu pastikan catatan masih ada.
+# Pasang versi lama, tulis catatan, perbarui, lalu pastikan catatan masih ada dan fitur utama berjalan.
+# kandidat = true : menguji kode di cabang ini SEBELUM dirilis (dipasang lewat adb).
+# kandidat = false: menguji rilis terbaru lewat tombol Perbarui di dalam aplikasi.
 on:
   workflow_dispatch:
     inputs:
       lama:
         description: Versi lama yang dipasang lebih dulu
         required: true
+      kandidat:
+        description: Uji kode cabang ini sebelum dirilis
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -26,6 +32,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           LAMA: ${{ inputs.lama }}
+      - if: inputs.kandidat
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - if: inputs.kandidat
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build kandidat
+        if: inputs.kandidat
+        env:
+          KS_BASE64: ${{ secrets.KS_BASE64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_PATH: ${{ runner.temp }}/kunci.p12
+          VERSION_CODE: '99999'
+          VERSION_NAME: 9.9.9
+        run: |
+          echo "$KS_BASE64" | base64 -d > "$KS_PATH"
+          gradle -p android assembleRelease --no-daemon
+          rm "$KS_PATH"
+          cp android/app/build/outputs/apk/release/app-release.apk Kandidat.apk
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

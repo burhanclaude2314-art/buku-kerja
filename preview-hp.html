@@ -19,6 +19,9 @@ body{display:grid;place-items:center;background:#d5dad8}
 #status::before{content:"";position:absolute;left:50%;top:11px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#000}
 #status svg{display:block}
 iframe{flex:1;width:100%;border:0}
+/* sama dengan bilah navigasi Android di APK: hitam (styles.xml) */
+#navigasi{flex:none;height:24px;display:grid;place-items:center;background:#000}
+#navigasi::before{content:"";width:104px;height:4px;border-radius:2px;background:#fffc}
 </style>
 </head>
 <body>
@@ -27,6 +30,7 @@ iframe{flex:1;width:100%;border:0}
     <svg width="46" height="14" fill="#fff" aria-hidden="true"><path d="M0 13 14 1v12z"/><rect x="21" y="2" width="21" height="10" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="23" y="4" width="14" height="6" rx="1"/><rect x="43" y="5" width="2" height="4" rx="1"/></svg>
   </div>
   <iframe src="index.html" title="Aplikasi Buku Kerja"></iframe>
+  <div id="navigasi"></div>
 </div></div>
 <script>
 const hp = document.getElementById('hp'), jam = document.getElementById('jam');

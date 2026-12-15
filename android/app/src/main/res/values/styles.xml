@@ -3,10 +3,9 @@
     <style name="Tema" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:windowBackground">@color/meja</item>
         <item name="android:statusBarColor">@color/meja</item>
-        <item name="android:navigationBarColor">@color/kertas</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
     <color name="meja">#20373D</color>
-    <color name="kertas">#F8F2E2</color>
 </resources>

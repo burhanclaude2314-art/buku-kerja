@@ -31,6 +31,23 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 #adaUpdate{background:var(--pita);border-radius:22px}
 #atas #adaUpdate:hover{background:#c5453f}
 [hidden]{display:none!important}
+#atas button{flex:none}
+#atas #namaBuku{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600}
+#namaBuku span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#namaBuku::after{content:"";flex:none;width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#namaBuku[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
+#atas #menu{margin-left:auto}
+#atas #adaUpdate{margin-left:auto;padding:0 12px;font-size:14px}
+#adaUpdate:not([hidden]) + #menu{margin-left:0}
+#daftarBuku{position:fixed;z-index:6;top:46px;left:8px;width:min(280px,calc(100vw - 16px));max-height:min(60vh,420px);overflow-y:auto;padding:6px;
+  border-radius:10px;background:#fffdf7;box-shadow:0 12px 36px #0007}
+#daftarBuku button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px;border-radius:6px;text-align:left;font-size:15px;line-height:20px;overflow-wrap:anywhere}
+#daftarBuku button:hover{background:#0000000a}
+#daftarBuku button::before{content:"";flex:none;width:18px}
+#daftarBuku [aria-current]{font-weight:700}
+#daftarBuku [aria-current]::before{content:"✓";color:var(--pita)}
+#daftarBuku .baru{margin-top:6px;border-top:1px solid var(--tepi);border-radius:0 0 6px 6px;font-weight:500}
+#daftarBuku .baru::before{content:"+";font-size:19px}
 .catatanrilis{white-space:pre-line;margin-top:8px;overflow-wrap:anywhere}
 progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--pita)}
 
@@ -47,38 +64,39 @@ progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--
 
 /* Halaman catatan */
 .catatan{display:flex;flex-direction:column}
-.kepala{flex:none;height:62px;padding:14px 16px 0 26px;border-bottom:1px solid var(--garis)}
+.kepala{flex:none;height:62px;padding:14px 16px 0 38px;border-bottom:1px solid var(--garis)}
 .kepala small{display:block;font-size:11px;color:var(--pudar);height:15px}
-.kepala h2{font:700 16px/24px var(--huruf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hal textarea,#ukur{display:block;width:100%;border:0;resize:none;outline:0;border-radius:0;
-  padding:0 14px 0 26px;font:14px/24px var(--huruf);white-space:pre-wrap;overflow-wrap:break-word;caret-color:var(--pita)}
-/* attachment:local membuat garis kertas ikut bergulir bersama tulisan */
-.hal textarea{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b9b09a transparent;
-  background:repeating-linear-gradient(transparent 0 22px,var(--garis) 23.2px 24px) local;touch-action:pan-y}
+.judulbab{display:block;width:100%;padding:0;border:0;border-radius:0;background:none;outline:0;font:700 16px/24px var(--huruf);text-overflow:ellipsis}
+.judulbab:focus{box-shadow:0 1px var(--pita)}
+.gulung{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b9b09a transparent}
+/* .lapis (di bawah) menentukan tinggi dan menggambar sub bab; textarea (di atas) untuk mengetik.
+   Keduanya wajib punya huruf, jarak, dan lebar yang persis sama. */
+.lembar{display:grid;min-height:100%;position:relative;background:repeating-linear-gradient(transparent 0 22px,var(--garis) 23.2px 24px)}
+.lapis,.hal textarea{grid-area:1/1;display:block;width:100%;min-width:0;margin:0;border:0;padding:0 14px 0 38px;
+  font:14px/24px var(--huruf);letter-spacing:normal;text-align:left;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;tab-size:8}
+.hal textarea{resize:none;outline:0;overflow:hidden;border-radius:0;background:none;caret-color:var(--pita);touch-action:pan-y}
 .hal textarea::placeholder{color:#6f757d;opacity:1}
+.lapis{color:transparent;pointer-events:none;user-select:none}
+.lapis b{font-weight:inherit;color:var(--tinta);-webkit-text-stroke:.6px var(--tinta)} /* tebal tanpa mengubah lebar huruf */
+.lapis b::before{content:attr(data-no);position:absolute;left:0;width:33px;text-align:right;font-size:12px;-webkit-text-stroke:.5px var(--tinta)}
+.lapis b.tuju{animation:tuju 1.8s ease-out}
+@keyframes tuju{0%,40%{background:#f3cf6b}100%{background:transparent}}
+#jadikanSub{position:fixed;z-index:7;min-height:40px;padding:0 14px;border-radius:8px;background:var(--tinta);color:#fff;font-size:14px;font-weight:500;box-shadow:0 4px 14px #0006;white-space:nowrap}
 .nomor{flex:none;height:28px;text-align:center;font:12px/27px var(--huruf);color:var(--pudar)}
-#ukur{position:absolute;top:0;left:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
 
 /* Daftar isi */
 .daftar{display:flex;flex-direction:column;padding:18px 18px 0 24px}
-.judulbuku{width:100%;border:0;border-bottom:1px solid transparent;background:none;text-align:center;font:13px/22px var(--huruf);color:var(--pudar);border-radius:0}
+.judulbuku{width:100%;border:0;border-bottom:1px solid transparent;background:none;text-align:center;font:700 20px/32px var(--huruf);border-radius:0;margin-bottom:10px}
 .judulbuku:hover,.judulbuku:focus{border-color:var(--pudar);outline:0}
-.daftar h1{font:700 20px/30px var(--huruf);text-align:center;margin-bottom:12px}
 .isi{flex:1;overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px}
-.baris{display:flex;align-items:baseline;width:100%;min-height:42px;padding:9px 0;text-align:left;font:14px/22px var(--huruf)}
+.baris{display:flex;align-items:baseline;width:100%;min-height:30px;padding:4px 0;text-align:left;font:14px/22px var(--huruf)}
 button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
-.baris.bab{font-weight:700;margin-top:4px}
+.baris.bab{font-weight:700;margin-top:3px}
 .baris.sub{padding-left:24px}
 .no{flex:none;min-width:24px;padding-right:8px;font-variant-numeric:tabular-nums}
-.teks{overflow-wrap:anywhere}
+.teks{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .titik{flex:1;min-width:18px;margin:0 6px;border-bottom:2px dotted #a7a08d;transform:translateY(-4px)}
 .hlm{font-variant-numeric:tabular-nums}
-.baris.atur{align-items:center;padding-top:2px;padding-bottom:2px;min-height:44px}
-.atur input{flex:1;min-width:0;height:36px;padding:0 6px;border:1px solid var(--garis);border-radius:4px;background:#fffaf0;font-weight:inherit}
-.atur button{flex:none;width:34px;height:40px;padding:0;font:18px var(--ui);border-radius:4px}
-.atur button:hover{background:#0000000f}
-.atur button:disabled{opacity:.25}
-.atur .hapus{color:#a12c28}
 .kosong{padding:70px 22px 0;text-align:center;font:14px/24px var(--huruf);color:var(--pudar)}
 .aksi{display:flex;gap:8px;padding-top:10px}
 .aksi button{flex:1;min-height:44px;padding:0 6px;border:1px solid #8fa7b1;border-radius:6px;font-size:14px;font-weight:500}
@@ -102,26 +120,28 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 .menu button{display:block;width:100%;text-align:left;padding:0 8px}
 .menu button:hover{background:#00000009}
 .menu button:disabled{opacity:.4}
-#pesan{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:8px;background:#0c1a1d;color:#fff;font-size:14px;line-height:20px;visibility:hidden}
+#pesan{pointer-events:none;position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:8px;background:#0c1a1d;color:#fff;font-size:14px;line-height:20px;visibility:hidden}
 #pesan.tampil{visibility:visible}
-@media (prefers-reduced-motion:reduce){.hal.luncur{transition:none}}
+@media (prefers-reduced-motion:reduce){.hal.luncur{transition:none}.lapis b.tuju{animation:none}}
 </style>
 </head>
 <body>
 <header class="bilah" id="atas">
+  <button id="namaBuku" aria-haspopup="true" aria-expanded="false" aria-controls="daftarBuku"><span></span></button>
   <button id="keDaftar">Daftar isi</button>
   <button id="adaUpdate" hidden>Update tersedia</button>
   <button id="menu" aria-label="Menu lainnya">Menu</button>
 </header>
+<div id="daftarBuku" aria-label="Pilih buku" hidden></div>
 <main id="meja"><div id="buku"><div id="sampul"></div><div id="tumpukan"></div></div></main>
-<textarea id="ukur" tabindex="-1" aria-hidden="true"></textarea>
+<button id="jadikanSub" hidden></button>
 <div id="pesan" role="status"></div>
 <dialog id="dialog"></dialog>
 <input type="file" id="berkas" accept=".json,application/json" hidden>
 
 <script>
 'use strict';
-const KUNCI = 'buku-kerja-v1', TINGGI_BARIS = 24;
+const KUNCI = 'buku-kerja-v1';
 const $ = id => document.getElementById(id);
 const bukuEl = $('buku');
 const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -133,32 +153,68 @@ function h(tag, props = {}, ...anak) {
 }
 
 /* ---------- Data ----------
-   bagian = daftar berurutan; sub bab milik bab terdekat di atasnya.
-   Tiap bab/sub bab = satu halaman yang bisa digulir.
-   Nomor bab & halaman selalu dihitung dari urutan, tidak disimpan. */
-const bukuKosong = () => ({ versi: 2, judul: 'Buku Kerja', bagian: [] });
+   bagian = daftar bab berurutan; tiap bab = satu halaman yang bisa digulir.
+   bab.sub = penanda sub bab di dalam bab.isi: huruf ke-m sampai sebelum huruf ke-e.
+   Nomor bab, sub bab, dan halaman selalu dihitung, tidak disimpan. */
+const JUDUL_AWAL = 'Buku Kerja';
+const bukuKosong = (judul = JUDUL_AWAL) => ({ versi: 3, judul, bagian: [] });
 
 function sah(d) {
   return !!d && typeof d.judul === 'string' && Array.isArray(d.bagian) &&
-    d.bagian.every((b, i) => b && (b.jenis === 'bab' || (b.jenis === 'sub' && i > 0)) &&
-      typeof b.judul === 'string' && typeof b.isi === 'string');
+    d.bagian.every(b => b && typeof b.judul === 'string' && typeof b.isi === 'string' && Array.isArray(b.sub) &&
+      b.sub.every(s => s && Number.isInteger(s.m) && Number.isInteger(s.e) && s.m >= 0 && s.m <= s.e && s.e <= b.isi.length));
 }
 
-// Versi 1 menyimpan beberapa halaman per bab; gabungkan menjadi satu tulisan.
+// Versi 1: beberapa halaman per bab. Versi 2: sub bab punya halaman sendiri. Gabungkan ke halaman babnya.
 function perbarui(d) {
-  if (d?.versi !== 1 || !Array.isArray(d.bagian)) return d;
-  return { ...d, versi: 2, bagian: d.bagian.map(b => {
-    if (!Array.isArray(b?.halaman)) return b;
-    const { halaman, ...sisa } = b;
-    return { ...sisa, isi: halaman.reduce((a, t) => a + (a && t && !/\s$/.test(a) ? '\n' : '') + t, '') };
-  }) };
+  if (!Array.isArray(d?.bagian) || !(d.versi < 3)) return d;
+  const bagian = [];
+  for (const b of d.bagian) {
+    const isi = Array.isArray(b?.halaman)
+      ? b.halaman.reduce((a, t) => a + (a && t && !/\s$/.test(a) ? '\n' : '') + t, '') : b?.isi;
+    if (typeof isi !== 'string' || typeof b.judul !== 'string') return null;
+    const bab = bagian[bagian.length - 1];
+    if (b.jenis !== 'sub' || !bab) { bagian.push({ id: b.id, judul: b.judul, isi, sub: [] }); continue; }
+    if (bab.isi) bab.isi += bab.isi.endsWith('\n') ? '\n' : '\n\n';
+    const m = bab.isi.length;
+    bab.isi += b.judul + '\n' + isi;
+    bab.sub.push({ id: b.id, m, e: m + b.judul.length });
+  }
+  return { versi: 3, judul: d.judul, bagian };
 }
 
-function muat() {
+/* Rak = daftar buku + buku yang sedang dibuka. Isi tiap buku disimpan terpisah.
+   Buku pertama ("utama") memakai kunci asli, jadi catatan dari versi lama langsung terbaca. */
+const KUNCI_RAK = 'buku-kerja-rak', AWALAN = KUNCI + '-buku-';
+const kunciBuku = id => id === 'utama' ? KUNCI : AWALAN + id;
+
+function muatRak() {
+  try {
+    const r = JSON.parse(localStorage.getItem(KUNCI_RAK));
+    if (Array.isArray(r?.buku) && r.buku.length && r.buku.every(b => typeof b?.id === 'string' && typeof b.judul === 'string') &&
+      r.buku.some(b => b.id === r.aktif)) return r;
+  } catch (e) { console.error(e); }
+  // Belum ada atau rusak: susun ulang dari buku yang benar-benar tersimpan.
+  const buku = [];
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (k !== KUNCI && !k.startsWith(AWALAN)) continue;
+      let judul = JUDUL_AWAL;
+      try { judul = JSON.parse(localStorage.getItem(k)).judul || judul; } catch (e) { console.error(e); }
+      buku.push({ id: k === KUNCI ? 'utama' : k.slice(AWALAN.length), judul });
+    }
+  } catch (e) { console.error(e); }
+  if (!buku.length) buku.push({ id: 'utama', judul: JUDUL_AWAL });
+  buku.sort((a, b) => (b.id === 'utama') - (a.id === 'utama'));
+  return { aktif: buku[0].id, buku };
+}
+
+function muat(id) {
+  const kosong = () => bukuKosong(rak.buku.find(b => b.id === id)?.judul);
   let mentah = null;
   try {
-    mentah = localStorage.getItem(KUNCI);
-    if (!mentah) return bukuKosong();
+    mentah = localStorage.getItem(kunciBuku(id));
+    if (!mentah) return kosong();
     const d = perbarui(JSON.parse(mentah));
     if (sah(d)) return d;
   } catch (e) { console.error(e); }
@@ -167,30 +223,64 @@ function muat() {
     try { localStorage.setItem(KUNCI + '-rusak-' + Date.now(), mentah); } catch (e) { console.error(e); }
     setTimeout(() => pesan('Data lama tidak terbaca. Salinannya tetap disimpan.'), 0);
   }
-  return bukuKosong();
+  return kosong();
 }
 
-let data = muat(), kini = 0, modeAtur = false, halEl = null, timerSimpan = 0;
+const rak = muatRak();
+let data = muat(rak.aktif), kini = 0, halEl = null, timerSimpan = 0;
 
+function tulis(kunci, isi) {
+  try { localStorage.setItem(kunci, JSON.stringify(isi)); return true; }
+  catch (e) { console.error(e); pesan('Gagal menyimpan. Cadangkan buku lewat Menu sekarang.', 8000); return false; }
+}
 function simpan() {
   clearTimeout(timerSimpan); timerSimpan = 0;
-  try { localStorage.setItem(KUNCI, JSON.stringify(data)); }
-  catch (e) { console.error(e); pesan('Gagal menyimpan. Cadangkan buku lewat Menu sekarang.', 8000); }
+  const b = rak.buku.find(b => b.id === rak.aktif);
+  if (b.judul !== data.judul) { b.judul = data.judul; tulis(KUNCI_RAK, rak); }
+  return tulis(kunciBuku(rak.aktif), data);
 }
 function simpanNanti() { clearTimeout(timerSimpan); timerSimpan = setTimeout(simpan, 300); }
 const simpanSegera = () => { if (timerSimpan) simpan(); };
 addEventListener('pagehide', simpanSegera);
 document.addEventListener('visibilitychange', () => { if (document.hidden) simpanSegera(); });
 
-function susunan() {
-  let bab = 0, sub = 0;
-  return data.bagian.map((b, i) => {
-    if (b.jenis === 'bab') { bab++; sub = 0; } else sub++;
-    return { b, label: b.jenis === 'bab' ? `${bab}` : `${bab}.${sub}`, hal: i + 2 };
-  });
-}
 const jumlahHal = () => 1 + data.bagian.length;
-const cari = i => susunan()[i - 1]; // indeks 0 = daftar isi
+const namaSub = (b, s) => b.isi.slice(s.m, s.e).trim();
+const subTampil = b => b.sub.filter(s => namaSub(b, s)); // sub yang tulisannya sedang kosong tidak ditampilkan
+
+/* Geser penanda sub bab mengikuti suntingan: lama[p..lama.length-q) diganti dengan baru[p..baru.length-q). */
+function geserSub(sub, lama, baru, kursor) {
+  let q = baru.length - kursor;
+  if (q > lama.length || lama.slice(lama.length - q) !== baru.slice(kursor)) { // kursor tidak di ujung suntingan
+    q = 0;
+    const n = Math.min(lama.length, baru.length);
+    while (q < n && lama[lama.length - 1 - q] === baru[baru.length - 1 - q]) q++;
+  }
+  const maks = Math.min(lama.length, baru.length) - q;
+  let p = 0;
+  while (p < maks && lama[p] === baru[p]) p++;
+  const akhir = lama.length - q, masuk = baru.slice(p, baru.length - q), geser = baru.length - lama.length;
+  const sisip = p === akhir, sebaris = !masuk.includes('\n');
+  const hasil = [];
+  for (const s of sub) {
+    let { m, e } = s;
+    const awalBaris = m === 0 || lama[m - 1] === '\n', akhirBaris = e === lama.length || lama[e] === '\n';
+    if (sisip && p === m && p === e) { if (!sebaris) continue; e += geser; }          // diketik ulang setelah dikosongkan
+    else if (sisip && p === m) { if (!(sebaris && awalBaris)) m += geser; e += geser; } // tepat di depan
+    else if (sisip && p === e) { if (sebaris && akhirBaris) e += geser; }               // tepat di belakang
+    else if (akhir <= m) { m += geser; e += geser; }
+    else if (p < e) {
+      if (p < m && akhir >= e) continue;                                              // ikut terhapus
+      if (p < m) m = p + masuk.length;
+      e = akhir <= e ? e + geser : p + masuk.length;
+    }
+    while (m < e && baru[m] === '\n') m++;
+    const baris = baru.slice(m, e).indexOf('\n');
+    if (baris >= 0) e = m + baris;
+    hasil.push({ ...s, m, e });
+  }
+  return hasil;
+}
 
 /* ---------- Membangun halaman ---------- */
 function bangun(i) {
@@ -198,90 +288,133 @@ function bangun(i) {
 }
 
 function bangunCatatan(i) {
-  const { b, label } = cari(i);
+  const b = data.bagian[i - 1];
+  b.sub = subTampil(b);
   const ta = h('textarea', { value: b.isi, placeholder: 'Tulis di sini…', spellcheck: false });
-  ta.setAttribute('aria-label', `Isi ${b.judul}`);
-  ta.addEventListener('input', () => { b.isi = ta.value; simpanNanti(); });
-  return h('section', { className: 'hal catatan' },
-    h('div', { className: 'kepala' },
-      h('small', { textContent: (b.jenis === 'bab' ? 'Bab ' : 'Sub bab ') + label }),
-      h('h2', { textContent: b.judul })),
-    ta, h('div', { className: 'nomor', textContent: i + 1 }));
+  ta.setAttribute('aria-label', 'Isi bab');
+  const judul = h('input', { className: 'judulbab', value: b.judul, maxLength: 80, spellcheck: false });
+  judul.setAttribute('aria-label', 'Nama bab');
+  judul.oninput = () => { b.judul = judul.value.trim() || 'Tanpa judul'; simpanNanti(); };
+  judul.onblur = () => { judul.value = b.judul; };
+  judul.onkeydown = e => { if (e.key === 'Enter') judul.blur(); };
+  const lapis = h('div', { className: 'lapis' });
+  lapis.setAttribute('aria-hidden', 'true');
+  const gulung = h('div', { className: 'gulung' }, h('div', { className: 'lembar' }, lapis, ta));
+  const el = h('section', { className: 'hal catatan' },
+    h('div', { className: 'kepala' }, h('small', { textContent: 'Bab ' + i }), judul),
+    gulung, h('div', { className: 'nomor', textContent: i + 1 }));
+  el.catatan = { b, no: i, ta, lapis, gulung };
+  ta.addEventListener('input', () => {
+    b.sub = geserSub(b.sub, b.isi, ta.value, ta.selectionEnd);
+    b.isi = ta.value;
+    gambarSub(el.catatan); simpanNanti(); lihatKursor();
+  });
+  ta.addEventListener('select', aturTombolSub);
+  gulung.addEventListener('scroll', aturTombolSub, { passive: true });
+  gambarSub(el.catatan);
+  return el;
+}
+function gambarSub({ b, no, lapis }) {
+  let pos = 0;
+  const isi = [];
+  subTampil(b).forEach((s, n) => {
+    const t = h('b', { textContent: b.isi.slice(s.m, s.e) });
+    t.dataset.no = `${no}.${n + 1}`; t.dataset.id = s.id;
+    isi.push(b.isi.slice(pos, s.m), t);
+    pos = s.e;
+  });
+  lapis.replaceChildren(...isi, b.isi.slice(pos) + '\u200b'); // huruf kosong: baris terakhir tetap punya tinggi
+}
+function kotakHuruf(lapis, ke) { // letak huruf ke-n di layar
+  const jalan = document.createTreeWalker(lapis, NodeFilter.SHOW_TEXT);
+  for (let n; (n = jalan.nextNode());) {
+    if (ke < n.length) {
+      const r = document.createRange(); r.setStart(n, ke); r.setEnd(n, ke + 1);
+      const k = r.getClientRects();
+      return k[k.length - 1] || r.getBoundingClientRect();
+    }
+    ke -= n.length;
+  }
+  return lapis.getBoundingClientRect();
+}
+
+/* ---------- Blok tulisan -> sub bab ---------- */
+function pilihan() { // bagian yang diblok: baris pertamanya, tanpa spasi di ujung
+  const c = halEl?.catatan;
+  if (!c || balik || c.ta.selectionStart === c.ta.selectionEnd) return null;
+  let m = c.ta.selectionStart, e = c.ta.selectionEnd;
+  const t = c.b.isi;
+  while (m < e && /\s/.test(t[m])) m++;
+  const baris = t.slice(m, e).indexOf('\n');
+  if (baris >= 0) e = m + baris;
+  while (e > m && /\s/.test(t[e - 1])) e--;
+  return m < e ? { c, m, e, ada: c.b.sub.filter(s => s.m < e && s.e > m) } : null;
+}
+function aturTombolSub() {
+  const p = document.activeElement?.matches('.hal textarea') ? pilihan() : null, t = $('jadikanSub');
+  t.hidden = !p;
+  if (!p) return;
+  t.textContent = p.ada.length ? 'Batalkan sub bab' : 'Jadikan sub bab';
+  const a = kotakHuruf(p.c.lapis, p.m), z = kotakHuruf(p.c.lapis, p.e - 1), g = p.c.gulung.getBoundingClientRect();
+  if (z.bottom < g.top || a.top > g.bottom) { t.hidden = true; return; }
+  // Di layar sentuh, beri ruang untuk gagang blok (bawah) dan menu salin Android (atas).
+  const sentuhan = matchMedia('(pointer:coarse)').matches;
+  let y = z.bottom + (sentuhan ? 30 : 6);
+  if (y + 40 > g.bottom) y = Math.max(g.top, a.top - 46 - (sentuhan ? 60 : 0));
+  t.style.top = y + 'px';
+  t.style.left = Math.max(8, Math.min(a.left, document.documentElement.clientWidth - t.offsetWidth - 8)) + 'px';
+}
+$('jadikanSub').onmousedown = e => e.preventDefault(); // blok dan keyboard jangan hilang
+$('jadikanSub').onclick = () => {
+  const p = pilihan();
+  if (!p) return;
+  const { b, ta } = p.c;
+  if (p.ada.length) b.sub = b.sub.filter(s => !p.ada.includes(s));
+  else b.sub = [...subTampil(b), { id: idBaru(), m: p.m, e: p.e }].sort((x, y) => x.m - y.m);
+  ta.setSelectionRange(p.e, p.e);
+  gambarSub(p.c); simpan(); aturTombolSub();
+  pesan(p.ada.length ? 'Sub bab dibatalkan. Tulisannya tetap ada.' : 'Sub bab masuk ke daftar isi.');
+};
+document.addEventListener('selectionchange', aturTombolSub);
+function keSub(c, id) {
+  const t = [...c.lapis.querySelectorAll('b')].find(t => t.dataset.id === id);
+  if (!t) return;
+  const geser = t.getClientRects()[0].top - c.gulung.getBoundingClientRect().top;
+  c.gulung.scrollTop += geser / skala - 24; // sisakan satu baris di atasnya
+  t.classList.add('tuju');
 }
 
 function bangunDaftar() {
-  const s = susunan(), isi = h('div', { className: 'isi' });
-  const judul = h('input', { className: 'judulbuku', value: data.judul, maxLength: 40 });
+  const isi = h('div', { className: 'isi' });
+  const judul = h('input', { className: 'judulbuku', value: data.judul, maxLength: 40, placeholder: 'Judul buku' });
   judul.setAttribute('aria-label', 'Nama buku');
-  judul.oninput = () => { data.judul = judul.value; simpanNanti(); };
+  judul.oninput = () => { data.judul = judul.value; simpanNanti(); perbaruiBilah(); };
 
-  if (!s.length) isi.append(h('p', { className: 'kosong', textContent: 'Buku masih kosong. Tambahkan bab pertama untuk mulai mencatat.' }));
-  s.forEach(({ b, label, hal }, i) => {
-    if (!modeAtur) {
-      isi.append(h('button', { className: 'baris ' + b.jenis, onclick: () => buka(hal - 1) },
-        h('span', { className: 'no', textContent: label }), h('span', { className: 'teks', textContent: b.judul }),
-        h('span', { className: 'titik' }), h('span', { className: 'hlm', textContent: hal })));
-      return;
-    }
-    const inp = h('input', { value: b.judul, maxLength: 80 });
-    inp.setAttribute('aria-label', 'Judul ' + label);
-    inp.oninput = () => { b.judul = inp.value.trim() || 'Tanpa judul'; simpanNanti(); };
-    const tbl = (teks, nama, aksi, mati, kelas = '') => {
-      const t = h('button', { textContent: teks, onclick: aksi, disabled: mati, className: kelas });
-      t.setAttribute('aria-label', `${nama} ${label} ${b.judul}`); return t;
-    };
-    isi.append(h('div', { className: 'baris atur ' + b.jenis },
-      h('span', { className: 'no', textContent: label }), inp,
-      tbl('↑', 'Naikkan', () => pindah(i, -1), !bisaPindah(i, -1)),
-      tbl('↓', 'Turunkan', () => pindah(i, 1), !bisaPindah(i, 1)),
-      tbl('×', 'Hapus', () => hapusBagian(i), false, 'hapus')));
+  if (!data.bagian.length) isi.append(h('p', { className: 'kosong', textContent: 'Buku masih kosong. Tambahkan bab pertama untuk mulai mencatat.' }));
+  const baris = (jenis, label, teks, hal, aksi) => isi.append(h('button', { className: 'baris ' + jenis, onclick: aksi },
+    h('span', { className: 'no', textContent: label }), h('span', { className: 'teks', textContent: teks }),
+    h('span', { className: 'titik' }), h('span', { className: 'hlm', textContent: hal })));
+  data.bagian.forEach((b, i) => {
+    baris('bab', i + 1, b.judul, i + 2, () => buka(i + 1));
+    subTampil(b).forEach((s, n) => baris('sub', `${i + 1}.${n + 1}`, namaSub(b, s), i + 2, () => buka(i + 1, s.id)));
   });
-
-  const aksi = h('div', { className: 'aksi' });
-  if (modeAtur) aksi.append(h('button', { className: 'utama', textContent: 'Selesai', onclick: () => aturMode(false) }));
-  else aksi.append(
-    h('button', { className: 'utama', textContent: '+ Bab', onclick: () => dialogTambah('bab') }),
-    h('button', { textContent: '+ Sub bab', disabled: !s.length, onclick: () => dialogTambah('sub') }),
-    h('button', { textContent: 'Atur', disabled: !s.length, onclick: () => aturMode(true) }));
-  return h('section', { className: 'hal daftar' }, judul, h('h1', { textContent: 'Daftar Isi' }), isi, aksi,
+  return h('section', { className: 'hal daftar' }, judul, isi,
+    h('div', { className: 'aksi' }, h('button', { className: 'utama', textContent: '+ Bab', onclick: dialogTambah })),
     h('div', { className: 'nomor', textContent: '1' }));
 }
 
-function aturMode(v) { modeAtur = v; segarkanDaftar(); }
-function segarkanDaftar() {
-  const y = halEl.querySelector('.isi')?.scrollTop || 0;
-  tampil(0);
-  halEl.querySelector('.isi').scrollTop = y;
+/* ---------- Urutan & hapus bab (lewat Menu saat bab dibuka) ---------- */
+function pindahBab(arah) {
+  const [b] = data.bagian.splice(kini - 1, 1);
+  data.bagian.splice(kini - 1 + arah, 0, b);
+  simpan(); tampil(kini + arah);
+  pesan(`Sekarang menjadi Bab ${kini}.`);
 }
-
-/* ---------- Mengubah susunan ---------- */
-const ujungBlok = i => { // akhir blok bab beserta sub babnya
-  let j = i + 1;
-  if (data.bagian[i].jenis === 'bab') while (j < data.bagian.length && data.bagian[j].jenis === 'sub') j++;
-  return j;
-};
-function bisaPindah(i, arah) {
-  if (arah > 0) return ujungBlok(i) < data.bagian.length;
-  return data.bagian[i].jenis === 'bab' ? i > 0 : i > 1; // indeks 0 harus selalu bab
-}
-function pindah(i, arah) {
-  const blok = data.bagian.splice(i, ujungBlok(i) - i);
-  let ke;
-  if (blok[0].jenis === 'sub') ke = i + arah;
-  else if (arah > 0) ke = ujungBlok(i);
-  else { ke = i - 1; while (data.bagian[ke].jenis === 'sub') ke--; }
-  data.bagian.splice(ke, 0, ...blok);
-  simpan(); segarkanDaftar();
-}
-function hapusBagian(i) {
-  const n = ujungBlok(i) - i, blok = data.bagian.slice(i, i + n);
-  konfirmasi(`Hapus "${blok[0].judul}"?`,
-    (n > 1 ? `${n - 1} sub bab di dalamnya ikut terhapus. ` : '') + 'Semua tulisannya akan hilang.',
-    'Hapus', () => {
-      data.bagian.splice(i, n);
-      if (!data.bagian.length) modeAtur = false;
-      simpan(); segarkanDaftar();
-    });
+function hapusBab() {
+  const b = data.bagian[kini - 1];
+  konfirmasi(`Hapus bab "${b.judul}"?`, b.isi.trim() ? 'Semua tulisan dan sub bab di dalamnya akan hilang.' : 'Bab ini masih kosong.', 'Hapus bab', () => {
+    data.bagian.splice(kini - 1, 1); simpan(); tampil(0);
+  });
 }
 
 /* ---------- Dialog ---------- */
@@ -293,28 +426,23 @@ function bukaDialog(...isi) {
 const tutup = () => $('dialog').close();
 const batal = () => h('button', { type: 'button', textContent: 'Batal', onclick: tutup });
 
-function dialogTambah(jenis) {
+function dialogTambah() {
   const judul = h('input', { required: true, maxLength: 80, autocomplete: 'off' });
-  const bab = susunan().filter(s => s.b.jenis === 'bab');
-  const pilih = h('select', {}, ...bab.map(s => h('option', { value: data.bagian.indexOf(s.b), textContent: `${s.label}. ${s.b.judul}` })));
-  pilih.selectedIndex = bab.length - 1;
-  const f = h('form', {}, h('h3', { textContent: jenis === 'bab' ? 'Tambah bab' : 'Tambah sub bab' }),
-    jenis === 'sub' ? h('label', {}, 'Di dalam bab', pilih) : null,
-    h('label', {}, 'Judul', judul),
+  const f = h('form', {}, h('h3', { textContent: 'Tambah bab' }), h('label', {}, 'Judul', judul),
     h('div', { className: 'tombol' }, batal(), h('button', { className: 'ya', textContent: 'Tambah' })));
   f.onsubmit = e => {
     e.preventDefault();
     if (!judul.value.trim()) { judul.value = ''; return judul.reportValidity(); }
-    const baru = { id: idBaru(), jenis, judul: judul.value.trim(), isi: '' };
-    data.bagian.splice(jenis === 'bab' ? data.bagian.length : ujungBlok(+pilih.value), 0, baru);
-    simpan(); tutup(); segarkanDaftar();
+    data.bagian.push({ id: idBaru(), judul: judul.value.trim(), isi: '', sub: [] });
+    simpan(); tutup(); tampil(0);
+    const isi = halEl.querySelector('.isi'); isi.scrollTop = isi.scrollHeight;
   };
   bukaDialog(f); judul.focus();
 }
-function konfirmasi(judul, teks, tombol, aksi) {
+function konfirmasi(judul, teks, tombol, aksi, kelas = 'bahaya') {
   bukaDialog(h('h3', { textContent: judul }), h('p', { textContent: teks }),
     h('div', { className: 'tombol' }, batal(),
-      h('button', { className: 'bahaya', textContent: tombol, onclick: () => { tutup(); aksi(); } })));
+      h('button', { className: kelas, textContent: tombol, onclick: () => { tutup(); aksi(); } })));
 }
 function pesan(t, ms = 3500) {
   const p = $('pesan'); p.textContent = t; p.classList.add('tampil');
@@ -324,28 +452,29 @@ function pesan(t, ms = 3500) {
 /* ---------- Tampil & balik halaman ---------- */
 let balik = null;
 function tampil(i) {
-  selesaikanBalik();
+  selesaikanBalik(); tutupDaftarBuku();
   const lama = halEl;
   kini = Math.max(0, Math.min(i, jumlahHal() - 1));
   halEl = bangun(kini);
   bukuEl.append(halEl);
   lama?.remove();
-  perbaruiBilah();
+  perbaruiBilah(); aturTombolSub();
 }
 function perbaruiBilah() {
-  $('keDaftar').style.visibility = kini ? '' : 'hidden';
+  $('keDaftar').hidden = !kini;
+  $('namaBuku').hidden = !!kini;
+  $('namaBuku').firstElementChild.textContent = data.judul.trim() || 'Tanpa judul';
 }
 function mulaiBalik(ke) {
-  selesaikanBalik();
+  selesaikanBalik(); tutupDaftarBuku();
   if (ke < 0 || ke >= jumlahHal() || ke === kini) return false;
   document.activeElement?.blur();
-  if (ke === 0) modeAtur = false;
   const arah = ke > kini ? 1 : -1, baru = bangun(ke);
   if (arah > 0) bukuEl.insertBefore(baru, halEl); else bukuEl.append(baru);
   const lembar = arah > 0 ? halEl : baru;
   lembar.classList.add('balik');
   balik = { ke, arah, baru, lembar, t: 0 };
-  putar(0);
+  putar(0); aturTombolSub();
   return true;
 }
 function putar(p) { // p: 0 belum dibalik, 1 selesai
@@ -364,14 +493,19 @@ function selesaikanBalik() {
   if (!balik) return;
   const b = balik; balik = null;
   clearTimeout(b.t);
-  if (b.jadi) { halEl.remove(); halEl = b.baru; kini = b.ke; tampil(kini); }
-  else { b.baru.remove(); halEl.classList.remove('balik', 'luncur'); halEl.style.transform = ''; }
+  if (b.jadi) { halEl.remove(); halEl = b.baru; kini = b.ke; } else b.baru.remove();
+  halEl.classList.remove('balik', 'luncur'); halEl.style.transform = '';
+  perbaruiBilah();
 }
-function buka(ke) { if (mulaiBalik(ke)) lepas(true); }
+function buka(ke, idSub) {
+  if (!mulaiBalik(ke)) return;
+  if (idSub) keSub(balik.baru.catatan, idSub);
+  lepas(true);
+}
 
 let sentuh = null;
 bukuEl.addEventListener('touchstart', e => {
-  sentuh = e.touches.length === 1 && !modeAtur ? { x: e.touches[0].clientX, y: e.touches[0].clientY, w: performance.now() } : null;
+  sentuh = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, w: performance.now() } : null;
 }, { passive: true });
 bukuEl.addEventListener('touchmove', e => {
   if (!sentuh) return;
@@ -379,6 +513,8 @@ bukuEl.addEventListener('touchmove', e => {
   if (!sentuh.geser) {
     if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sentuh = null; return; }
     if (Math.abs(dx) < 12) return;
+    const ta = halEl.catatan?.ta; // tekan lama atau sedang memblok tulisan: bukan membalik halaman
+    if (performance.now() - sentuh.w > 450 || (ta && ta === document.activeElement && ta.selectionStart !== ta.selectionEnd)) { sentuh = null; return; }
     if (!mulaiBalik(kini + (dx < 0 ? 1 : -1))) { sentuh = null; return; }
     sentuh.geser = true;
   }
@@ -404,13 +540,83 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') buka(kini - 1);
 });
 
+/* ---------- Beberapa buku ---------- */
+function tutupDaftarBuku() {
+  $('daftarBuku').hidden = true;
+  $('namaBuku').setAttribute('aria-expanded', 'false');
+}
+$('namaBuku').onclick = () => {
+  if (!$('daftarBuku').hidden) return tutupDaftarBuku();
+  simpanSegera(); // judul yang baru diketik ikut tampil
+  $('daftarBuku').replaceChildren(
+    ...rak.buku.map(b => {
+      const t = h('button', { textContent: b.judul.trim() || 'Tanpa judul', onclick: () => bukaBuku(b.id) });
+      if (b.id === rak.aktif) t.setAttribute('aria-current', 'true');
+      return t;
+    }),
+    h('button', { className: 'baru', textContent: 'Buku baru', onclick: dialogBukuBaru }));
+  $('daftarBuku').hidden = false;
+  $('namaBuku').setAttribute('aria-expanded', 'true');
+};
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#daftarBuku,#namaBuku')) tutupDaftarBuku(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupDaftarBuku(); });
+
+function bukaBuku(id) {
+  if (id !== rak.aktif) {
+    if (!simpan()) return; // jangan tinggalkan buku yang belum tersimpan
+    rak.aktif = id; data = muat(id);
+    tulis(KUNCI_RAK, rak);
+  }
+  tampil(0);
+}
+function tambahBuku(isi) { // true bila tersimpan
+  const id = idBaru();
+  if (!tulis(kunciBuku(id), isi)) return false;
+  rak.buku.push({ id, judul: isi.judul });
+  if (tulis(KUNCI_RAK, rak)) { tambahBuku.id = id; return true; }
+  rak.buku.pop(); localStorage.removeItem(kunciBuku(id));
+  return false;
+}
+function dialogBukuBaru() {
+  tutupDaftarBuku();
+  const judul = h('input', { required: true, maxLength: 40, autocomplete: 'off' });
+  const f = h('form', {}, h('h3', { textContent: 'Buku baru' }), h('label', {}, 'Judul buku', judul),
+    h('div', { className: 'tombol' }, batal(), h('button', { className: 'ya', textContent: 'Buat' })));
+  f.onsubmit = e => {
+    e.preventDefault();
+    if (!judul.value.trim()) { judul.value = ''; return judul.reportValidity(); }
+    tutup();
+    if (tambahBuku(bukuKosong(judul.value.trim()))) bukaBuku(tambahBuku.id);
+  };
+  bukaDialog(f); judul.focus();
+}
+function buangBuku(id) {
+  const i = rak.buku.findIndex(b => b.id === id);
+  rak.buku.splice(i, 1);
+  if (rak.aktif === id) {
+    clearTimeout(timerSimpan); timerSimpan = 0;
+    rak.aktif = rak.buku[Math.max(0, i - 1)].id; data = muat(rak.aktif);
+  }
+  if (tulis(KUNCI_RAK, rak)) localStorage.removeItem(kunciBuku(id));
+  tampil(0);
+}
+function hapusBuku() {
+  const id = rak.aktif, n = data.bagian.length;
+  konfirmasi(`Hapus buku "${data.judul.trim() || 'Tanpa judul'}"?`, n ? `${n} bab beserta semua tulisannya akan hilang.` : 'Buku ini masih kosong.',
+    'Hapus buku', () => buangBuku(id));
+}
+
 /* ---------- Menu: cadangan ---------- */
 $('menu').onclick = () => {
   selesaikanBalik(); simpanSegera();
-  const item = (teks, aksi) => h('button', { textContent: teks, onclick: () => { tutup(); aksi(); } });
+  const n = data.bagian.length, item = (teks, aksi) => h('button', { textContent: teks, onclick: () => { tutup(); aksi(); } });
   bukaDialog(h('div', { className: 'menu' },
-    item('Cadangkan buku', cadangkan),
+    kini > 1 ? item('Pindahkan bab ini ke atas', () => pindahBab(-1)) : null,
+    kini && kini < n ? item('Pindahkan bab ini ke bawah', () => pindahBab(1)) : null,
+    kini ? item('Hapus bab ini', hapusBab) : null,
+    item('Cadangkan semua buku', cadangkan),
     item('Pulihkan dari cadangan', () => $('berkas').click()),
+    !kini && rak.buku.length > 1 ? item('Hapus buku ini', hapusBuku) : null,
     window.Android ? item(`Cek update (versi ${Android.versi()})`, () => { pesan('Memeriksa update…'); Android.cekUpdate(true); }) : null),
     h('div', { className: 'tombol' }, h('button', { textContent: 'Tutup', onclick: tutup })));
 };
@@ -418,22 +624,35 @@ function namaCadangan() {
   const t = new Date(), dua = n => String(n).padStart(2, '0');
   return `buku-kerja-${t.getFullYear()}-${dua(t.getMonth() + 1)}-${dua(t.getDate())}.json`;
 }
+const isiCadangan = () => JSON.stringify({ jenis: 'rak', versi: 1,
+  buku: rak.buku.map(b => b.id === rak.aktif ? data : muat(b.id)) }, null, 1);
 function cadangkan() {
-  if (window.Android) return Android.simpanFile(JSON.stringify(data, null, 1), namaCadangan());
+  if (window.Android) return Android.simpanFile(isiCadangan(), namaCadangan());
   // Link preview berjalan di dalam bingkai yang memblokir unduhan
   if (window.self !== window.top && location.hostname !== 'localhost') return pesan('Cadangkan belum bisa dipakai di link preview ini.');
-  const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })),
+  const a = h('a', { href: URL.createObjectURL(new Blob([isiCadangan()], { type: 'application/json' })),
     download: namaCadangan() });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 $('berkas').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  let d = null;
-  try { d = perbarui(JSON.parse(await f.text())); } catch (x) { console.error(x); }
+  let buku = null;
+  try {
+    const d = JSON.parse(await f.text()); // satu buku (cadangan lama) atau seluruh rak
+    buku = (d?.jenis === 'rak' && Array.isArray(d.buku) ? d.buku : [d]).map(perbarui);
+  } catch (x) { console.error(x); }
   e.target.value = '';
-  if (!sah(d)) return pesan('Berkas ini bukan cadangan Buku Kerja.');
-  konfirmasi('Ganti isi buku?', `Isi buku sekarang akan diganti dengan cadangan "${d.judul}" (${d.bagian.length} bab dan sub bab).`,
-    'Ganti', () => { data = d; modeAtur = false; simpan(); tampil(0); pesan('Buku sudah dipulihkan.'); });
+  if (!buku?.length || !buku.every(sah)) return pesan('Berkas ini bukan cadangan Buku Kerja.');
+  konfirmasi('Pulihkan cadangan?', `${buku.length} buku akan ditambahkan: ${buku.map(b => b.judul).join(', ')}. Buku yang ada sekarang tidak diubah.`,
+    'Pulihkan', () => {
+      const lama = rak.aktif, kosong = !data.bagian.length && data.judul === JUDUL_AWAL;
+      let pertama = null, n = 0;
+      for (const b of buku) { if (!tambahBuku(b)) break; pertama ??= tambahBuku.id; n++; }
+      if (!n) return;
+      bukaBuku(pertama);
+      if (kosong && rak.aktif === pertama) { buangBuku(lama); bukaBuku(pertama); } // buku awal yang masih kosong
+      if (n === buku.length) pesan(`${n} buku sudah dipulihkan.`);
+    }, 'ya');
 };
 
 /* ---------- Aplikasi Android: update & tombol kembali ---------- */
@@ -441,7 +660,7 @@ let update = null, cekTerakhir = 0;
 const tombolKembali = () => { // true = sudah ditangani halaman
   selesaikanBalik();
   if ($('dialog').open) tutup();
-  else if (modeAtur) aturMode(false);
+  else if (!$('daftarBuku').hidden) tutupDaftarBuku();
   else if (kini) buka(0);
   else return false;
   return true;
@@ -493,7 +712,7 @@ function tataLetak() {
   skala = Math.max(.5, Math.min((lebar - 24) / 360, 1.35));
   // Kertas yang melebar sampai tepi layar, bukan hurufnya yang membesar
   const lebarKertas = Math.min(lebar / skala - PUNGGUNG, 380);
-  bukuEl.style.width = $('ukur').style.width = lebarKertas + 'px';
+  bukuEl.style.width = lebarKertas + 'px';
   bukuEl.style.left = (lebar - (lebarKertas + PUNGGUNG) * skala) / 2 + PUNGGUNG * skala + 'px';
   bukuEl.style.top = ATAS_BUKU + 'px';
   bukuEl.style.transform = `scale(${skala})`;
@@ -508,12 +727,11 @@ function aturTinggi() { // halaman memendek saat keyboard muncul
   if (adaKeyboard) lihatKursor();
 }
 function lihatKursor() {
-  const ta = document.activeElement, u = $('ukur');
-  if (!ta?.matches('.hal textarea')) return;
-  u.value = ta.value.slice(0, ta.selectionEnd);
-  const bawah = u.scrollHeight;
-  if (bawah > ta.scrollTop + ta.clientHeight) ta.scrollTop = bawah - ta.clientHeight + TINGGI_BARIS;
-  else if (bawah - TINGGI_BARIS < ta.scrollTop) ta.scrollTop = bawah - TINGGI_BARIS;
+  const c = halEl?.catatan;
+  if (!c || document.activeElement !== c.ta) return;
+  const k = kotakHuruf(c.lapis, c.ta.selectionEnd), g = c.gulung.getBoundingClientRect();
+  if (k.bottom > g.bottom) c.gulung.scrollTop += (k.bottom - g.bottom) / skala + 12;
+  else if (k.top < g.top) c.gulung.scrollTop -= (g.top - k.top) / skala + 12;
 }
 addEventListener('resize', tataLetak);
 window.visualViewport?.addEventListener('resize', aturTinggi);

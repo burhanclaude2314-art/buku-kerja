@@ -9,7 +9,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
-import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -63,7 +62,6 @@ public class MainActivity extends Activity {
         aktif = this;
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.meja));
-        web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         setContentView(web);
 
         WebSettings s = web.getSettings();

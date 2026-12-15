@@ -1,4 +1,6 @@
-"""Uji alur update di emulator. Dijalankan oleh uji-update.yml."""
+"""Uji update dan fitur utama di emulator. Dijalankan oleh uji-update.yml.
+
+Kandidat.apk ada: ditimpakan lewat adb. Tidak ada: update lewat tombol di aplikasi."""
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
@@ -67,55 +69,133 @@ def buka():
     time.sleep(4)
 
 
+def kembali_ke_daftar():
+    if "mInputShown=true" in sh("dumpsys input_method"):
+        sh("input keyevent BACK")
+        time.sleep(1.5)
+    sh("input keyevent BACK")
+    tunggu(r"^\+ Bab$")
+
+
+def kotak_isi():
+    """Kotak ketik catatan = EditText terakhir (yang pertama bisa nama bab)."""
+    for _ in range(20):
+        k = [n for n in simpul() if "EditText" in n.get("class", "")]
+        if k:
+            return k[-1]
+        time.sleep(1)
+    tunggu("kotak isi catatan", 1)
+
+
+def update_lewat_aplikasi(lama):
+    ketuk(tunggu("^Update tersedia$"))
+    ketuk(tunggu("^Perbarui$"))
+    tunggu(r"(?i)allow from this source")
+    foto("izin")
+    ketuk(tunggu(r"(?i)allow from this source"))
+    sh("input keyevent BACK")
+    time.sleep(3)
+    if PAKET not in sh("dumpsys activity activities | grep -m1 -i topResumedActivity") and cari(r"^(Update|Install)$") is None:
+        print("aplikasi ditutup Android setelah izin diberikan; buka lagi")
+        buka()
+        if cari("^Perbarui$") is None:
+            ketuk(tunggu("^Update tersedia$"))
+        ketuk(tunggu("^Perbarui$"))
+    tombol = tunggu(r"^(Update|UPDATE|Install|INSTALL)$", 90)
+    foto("layar-pasang")
+    ketuk(tombol)
+    for _ in range(60):
+        if versi() != lama:
+            return
+        time.sleep(1)
+    foto("GAGAL")
+    sys.exit("GAGAL: versi tidak berubah")
+
+
+kandidat = os.path.exists("Kandidat.apk")
 print(adb("install", "BukuKerja.apk").decode())
 lama = versi()
 print("terpasang", lama)
 buka()
-tunggu(r"Versi .* tersedia")
-foto("pemberitahuan")
-ketuk(tunggu(r"^Nanti$"))
+time.sleep(5)
+if cari(r"^Nanti$") is not None:
+    foto("pemberitahuan")
+    ketuk(tunggu(r"^Nanti$"))
+elif not kandidat:
+    tunggu(r"Versi .* tersedia")
 ketuk(tunggu(r"^\+ Bab$"))
 sh("input text RapatUji")
 ketuk(tunggu(r"^Tambah$"))
-foto("daftar-isi")
+if cari(r"^\+ Sub bab$") is not None:  # hanya ada di versi lama: uji penggabungan
+    ketuk(tunggu(r"^\+ Sub bab$"))
+    sh("input text SubLama")
+    ketuk(tunggu(r"^Tambah$"))
+    punya_sub_lama = True
+else:
+    punya_sub_lama = False
 ketuk(tunggu("RapatUji"))
-ketuk(tunggu("", kelas="EditText"))
+ketuk(kotak_isi())
 sh("input text CatatanPenting123")
 time.sleep(2)
-foto("mengetik")
-if "mInputShown=true" in sh("dumpsys input_method"):
-    sh("input keyevent BACK")
-    time.sleep(1)
-sh("input keyevent BACK")
-tunggu("Daftar Isi")
-print("OK tombol kembali ke daftar isi")
-ketuk(tunggu("^Update tersedia$"))
-ketuk(tunggu("^Perbarui$"))
-izin = tunggu(r"(?i)allow from this source|install unknown apps")
-foto("izin")
-ketuk(tunggu(r"(?i)allow from this source"))
-sh("input keyevent BACK")
-time.sleep(3)
-if PAKET not in sh("dumpsys activity activities | grep -m1 -i topResumedActivity") and cari(r"^(Update|Install)$") is None:
-    print("aplikasi ditutup Android setelah izin diberikan; buka lagi")
-    buka()
-    if cari("^Perbarui$") is None:
-        ketuk(tunggu("^Update tersedia$"))
-    ketuk(tunggu("^Perbarui$"))
-tombol = tunggu(r"^(Update|UPDATE|Install|INSTALL)$", 90)
-foto("layar-pasang")
-ketuk(tombol)
-for _ in range(60):
-    if versi() != lama:
-        break
-    time.sleep(1)
+kembali_ke_daftar()
+foto("sebelum-update")
+
+if kandidat:
+    sh(f"am force-stop {PAKET}")
+    print(adb("install", "-r", "Kandidat.apk").decode())
 else:
-    foto("GAGAL")
-    sys.exit("GAGAL: versi tidak berubah")
+    update_lewat_aplikasi(lama)
 print("OK update", lama, "->", versi())
+assert versi() != lama
 time.sleep(3)
 buka()
+if punya_sub_lama:
+    tunggu("SubLama")
+    print("OK sub bab lama tetap ada")
+foto("daftar-setelah-update")
 ketuk(tunggu("RapatUji"))
 tunggu("CatatanPenting123")
-foto("setelah-update")
 print("OK catatan masih ada setelah update")
+
+# Blok kata pertama dengan tekan lama, lalu jadikan sub bab
+x1, y1, x2, y2 = map(int, re.findall(r"\d+", kotak_isi().get("bounds")))
+sh(f"input swipe {x1 + 190} {y1 + 34} {x1 + 190} {y1 + 34} 900")
+time.sleep(2)
+foto("blok")
+ketuk(tunggu("^Jadikan sub bab$"))
+foto("jadi-sub-bab")
+kembali_ke_daftar()
+ketuk(tunggu("CatatanPenting123"))
+tunggu(r"^Bab 1$")
+foto("lompat-ke-baris")
+print("OK sub bab dari blok tulisan")
+kembali_ke_daftar()
+
+ketuk(tunggu("^Buku Kerja$", kelas="Button"))
+ketuk(tunggu("Buku baru"))
+sh("input text BukuDua")
+ketuk(tunggu("^Buat$"))
+tunggu("Buku masih kosong")
+ketuk(tunggu("^BukuDua$", kelas="Button"))
+foto("pilih-buku")
+ketuk(tunggu("^Buku Kerja$", kelas="Button"))
+tunggu("RapatUji")
+print("OK beberapa buku")
+
+ketuk(tunggu("^Menu"))
+ketuk(tunggu("^Cadangkan semua buku$"))
+ketuk(tunggu(r"(?i)^save$"))
+time.sleep(3)
+berkas = sh("cat /sdcard/Download/buku-kerja-*.json /sdcard/Documents/buku-kerja-*.json 2>/dev/null")
+if "CatatanPenting123" not in berkas or "BukuDua" not in berkas:
+    foto("GAGAL")
+    sys.exit("GAGAL: isi cadangan " + berkas[:500])
+print("OK cadangan tersimpan")
+ketuk(tunggu("^Menu"))
+ketuk(tunggu("^Pulihkan dari cadangan$"))
+ketuk(tunggu(r"^buku-kerja-.*json"))
+tunggu("2 buku akan ditambahkan")
+foto("pulihkan")
+ketuk(tunggu("^Pulihkan$"))
+tunggu("RapatUji")
+print("OK cadangan dipulihkan")
