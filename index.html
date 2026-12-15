@@ -69,8 +69,8 @@ progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--
 
 /* Halaman catatan */
 .catatan{display:flex;flex-direction:column}
-.kepala{flex:none;height:62px;padding:14px 16px 0 30px;border-bottom:1px solid var(--garis)}
-.kepala small{display:block;font-size:11px;color:var(--pudar);height:15px}
+.kepala{flex:none;height:62px;padding:14px 16px 0 14px;border-bottom:1px solid var(--garis)}
+.kepala small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--pudar);height:15px}
 .judulbab{display:block;width:100%;padding:0;border:0;border-radius:0;background:none;outline:0;font:700 16px/24px var(--huruf);text-overflow:ellipsis}
 .judulbab:focus{box-shadow:0 1px var(--pita)}
 .gulung{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#b9b09a transparent}
@@ -597,7 +597,7 @@ function bangunCatatan(i) {
     return t;
   };
   const el = h('section', { className: 'hal catatan' },
-    h('div', { className: 'kepala' }, h('small', { textContent: 'Bab ' + i }), judul),
+    h('div', { className: 'kepala' }, h('small', { textContent: data.judul.trim() || 'Tanpa judul' }), judul),
     gulung,
     h('div', { className: 'pilihan daftar-tanda', onmousedown: tahan }, ...Object.keys(IKON).map(jenis => {
       const t = tombolAlat('', NAMA_ALAT[jenis], IKON[jenis], () => pasangTanda(el.catatan, jenis));

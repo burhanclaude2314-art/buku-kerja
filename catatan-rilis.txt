@@ -1,2 +1,2 @@
+- Di halaman isi, judul buku tampil di atas judul bab, dan keduanya lebih ke kiri.
 - Ikon home di kiri atas: dari halaman isi kembali ke daftar isi, dari daftar isi untuk memilih buku.
-- Tulisan di halaman isi sedikit lebih ke kiri, jadi tiap baris muat lebih banyak.

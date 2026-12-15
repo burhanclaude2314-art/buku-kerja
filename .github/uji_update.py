@@ -217,7 +217,7 @@ ketuk(tunggu("^Jadikan sub bab$"))
 foto("jadi-sub-bab")
 kembali_ke_daftar()
 ketuk(tunggu("CatatanPenting123"))
-tunggu(r"^Bab 1$")
+tunggu(r"^Buku Kerja$")
 foto("lompat-ke-baris")
 print("OK sub bab dari blok tulisan")
 
