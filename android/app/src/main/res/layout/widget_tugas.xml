@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_akar"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_kertas" android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="48dp"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="14dp">
+        <ImageView android:id="@+id/widget_logo"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:paddingStart="10dp" android:paddingTop="8dp" android:paddingEnd="6dp" android:paddingBottom="8dp"
+            android:scaleType="fitCenter" android:src="@mipmap/ic_launcher" android:contentDescription="@string/widget_buka" />
+        <ImageView
+            android:layout_width="101dp" android:layout_height="22dp"
+            android:src="@drawable/tulisan_work_task" android:contentDescription="@string/widget_tugas" />
+        <TextView android:id="@+id/widget_hitung"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:gravity="end" android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#667085" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2D8BF" />
+    <ListView android:id="@+id/widget_daftar"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:clipToPadding="false" android:divider="@null" android:dividerHeight="0dp"
+        android:paddingTop="4dp" android:paddingBottom="6dp" android:scrollbarStyle="outsideOverlay" />
+    <TextView android:id="@+id/widget_kosong"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:padding="12dp" android:textSize="14sp" android:textColor="#667085" />
+</LinearLayout>

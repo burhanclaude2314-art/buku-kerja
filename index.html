@@ -1354,6 +1354,10 @@ function simpanTugas() { tulis(KUNCI_TUGAS, tugas); aturTugas(); }
 function aturTugas() {
   const nama = ['Work Task', ketTugas()].filter(Boolean).join(', ');
   $('tugas').setAttribute('aria-label', nama); $('tugas').title = nama;
+  window.Android?.simpanTugas?.(JSON.stringify(tugas)); // salinan untuk widget di layar utama
+}
+function bukaTugasWidget() { // daftar di widget diketuk
+  if (window.Android?.tugasDiminta?.() && !($('dialog').open && $('dialog').querySelector('.daftartugas'))) $('tugas').click();
 }
 $('tugas').onclick = () => {
   selesaikanBalik(); tutupDaftar();
@@ -1585,7 +1589,7 @@ function cekBerkala() {
   cekTerakhir = Date.now(); Android.cekUpdate(false);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cekBerkala(); });
-Object.assign(window, { tombolKembali, infoUpdate, pesanBaru, simpanSekarang: simpanSegera });
+Object.assign(window, { tombolKembali, infoUpdate, pesanBaru, bukaTugasWidget, simpanSekarang: simpanSegera });
 
 /* ---------- Ukuran layar & keyboard ---------- */
 let lebar = 0, tinggiPenuh = 0, skala = 1;
@@ -1634,6 +1638,7 @@ if (kotak.kode) {
   window.Android?.sambungPesan(kotak.kode, true);
   pesanBaru(window.Android?.pesanDibuka());
 }
+bukaTugasWidget();
 </script>
 </body>
 </html>

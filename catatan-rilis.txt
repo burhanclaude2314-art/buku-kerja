@@ -1,1 +1,1 @@
-- Judul Task harian sekarang Work Task, bergaya sama dengan logo.
+- Widget Work Task 4x2 untuk layar utama HP. Ketuk untuk membuka aplikasi.

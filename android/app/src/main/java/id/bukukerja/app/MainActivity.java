@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     private String isiCadangan;
     private volatile JSONObject rilisBaru;
     private volatile boolean sedangUpdate;
+    private volatile boolean tugasDiminta;   // Work Task diketuk di widget
     private volatile String pesanDibuka;   // id pesan dari notifikasi yang diketuk saat aplikasi baru dibuka
 
     @Override
@@ -68,7 +69,10 @@ public class MainActivity extends Activity {
         super.onCreate(simpanan);
         aktif = this;
         PesanMasuk.siapkanSaluran(this);
-        if (simpanan == null) pesanDibuka = getIntent().getStringExtra("pesan");
+        if (simpanan == null) {
+            pesanDibuka = getIntent().getStringExtra("pesan");
+            tugasDiminta = getIntent().getBooleanExtra("tugas", false);
+        }
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.meja));
         setContentView(web);
@@ -115,6 +119,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intent.getBooleanExtra("tugas", false)) {
+            tugasDiminta = true;   // diambil halaman sekarang, atau nanti bila halamannya masih dimuat
+            web.evaluateJavascript("window.bukaTugasWidget && bukaTugasWidget()", null);
+        }
         String id = intent.getStringExtra("pesan");
         if (id == null) return;
         pesanDibuka = id;   // diambil halaman sekarang, atau nanti bila halamannya masih dimuat
@@ -411,6 +419,24 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Buka Setelan HP, lalu izinkan Buku Kerja tampil di atas aplikasi lain.", Toast.LENGTH_LONG).show();
                 }
             });
+        }
+
+        /** Salinan daftar Work Task untuk widget di layar utama. */
+        @JavascriptInterface
+        public void simpanTugas(String json) {
+            try {
+                WidgetTugas.simpan(getApplicationContext(), json);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Widget tidak bisa diperbarui", e);   // daftar aslinya tetap aman di halaman
+            }
+        }
+
+        /** Apakah aplikasi dibuka dari daftar di widget; hanya benar sekali. */
+        @JavascriptInterface
+        public boolean tugasDiminta() {
+            boolean ya = tugasDiminta;
+            tugasDiminta = false;
+            return ya;
         }
 
         /** Id pesan dari notifikasi yang membuka aplikasi; hanya diberikan sekali. */

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Buku Kerja</string>
+    <string name="widget_tugas">Work Task</string>
+    <string name="widget_tugas_ket">Daftar task harian di layar utama</string>
+    <string name="widget_buka">Buka Work Book</string>
+    <string name="widget_contoh_hitung">1 dari 2 selesai</string>
+    <string name="widget_contoh_1">Cek stok barang</string>
+    <string name="widget_contoh_2">Kirim laporan harian</string>
 </resources>

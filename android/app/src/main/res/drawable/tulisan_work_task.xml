@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="128dp" android:height="28dp" android:viewportWidth="128" android:viewportHeight="28">
+    <!-- sama dengan LOGO_TUGAS di index.html -->
+    <path android:strokeColor="#7D8B93" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M2,5l5,19 5.5,-15.5L18,24l5,-19M42,24V11.5M42,17.5c0,-4 2.4,-6.2 6,-6.2M53,3v21M61.5,11.3L53,18.8M56.2,16l6,8M25.6,17.6a6.4,6.4 0 1,1 12.8,0a6.4,6.4 0 1,1 -12.8,0z" />
+    <path android:strokeColor="#1F2D47" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M66.5,4.5h15M74,4.5V24M96.4,11.3V24M109.6,13.3c-1,-1.4 -2.5,-2.1 -4.3,-2.1 -2.4,0 -4.2,1.2 -4.2,3.1 0,4.3 9,2.2 9,6.5 0,2 -1.9,3.3 -4.6,3.3 -2.2,0 -4,-0.9 -5,-2.6M116.5,3v21M125.1,11.3l-8.6,7.5M119.8,16l6,8M83.6,17.6a6.4,6.4 0 1,1 12.8,0a6.4,6.4 0 1,1 -12.8,0z" />
+</vector>

@@ -34,6 +34,13 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ikon_pesan" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/meja" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="pesan" />
+        <receiver android:name=".WidgetTugas" android:label="@string/widget_tugas" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tugas" />
+        </receiver>
+        <service android:name=".WidgetTugas$Baris" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
         <receiver android:name=".HasilPasang" android:exported="false" />
     </application>
 </manifest>
