@@ -62,6 +62,20 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 .catatanrilis{white-space:pre-line;margin-top:8px;overflow-wrap:anywhere}
 progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--pita)}
 
+/* Pembuka: logo tergambar di tengah layar hijau, lalu naik tepat ke tempat logo di header.
+   Seluruhnya CSS, jadi tetap hilang sendiri walau skrip bermasalah. */
+#pembuka{position:fixed;inset:0;z-index:20;background:var(--meja);color:var(--terang);animation:buka-layar .45s .95s cubic-bezier(.5,0,.2,1) forwards}
+#pembuka svg{position:absolute;left:16px;top:10px;width:148px;height:28px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+  animation:logo-naik .45s .95s cubic-bezier(.5,0,.2,1) both}
+#pembuka .gores{stroke:#93a5a9;stroke-width:1.8;stroke-dasharray:1;animation:gores .6s .1s ease-out both}
+#pembuka .dua{stroke:currentColor;stroke-width:2.4;animation-delay:.3s}
+#pembuka .akhir{fill:currentColor;stroke-width:1.5;animation:muncul .2s 1.2s both}
+@keyframes gores{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0}}
+@keyframes logo-naik{from{transform:translate(calc(50vw - 90px),calc(50vh - 24px)) scale(1.6)}to{transform:none}}
+@keyframes buka-layar{from{clip-path:inset(0)}99%{visibility:visible}to{clip-path:inset(0 0 calc(100% - 48px) 0);visibility:hidden}}
+#atas #menu{animation:muncul .25s 1.4s both}
+@keyframes muncul{from{opacity:0}}
+
 /* Buku: lebar, tinggi, dan skala diatur JS mengikuti layar */
 #meja{position:fixed;inset:0;overflow:hidden}
 #buku{position:absolute;width:360px;height:640px;transform-origin:0 0;perspective:1500px}
@@ -197,17 +211,18 @@ dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background
   #cetak .isi{overflow:visible;margin:0;padding:0}
   #cetak .baris{font-size:11.5pt;line-height:18pt;break-inside:avoid}
 }
-@media (prefers-reduced-motion:reduce){.hal.luncur{transition:none}.lapis b.tuju{animation:none}}
+@media (prefers-reduced-motion:reduce){#pembuka{display:none}#atas #menu{animation:none}.hal.luncur{transition:none}.lapis b.tuju{animation:none}}
 </style>
 </head>
 <body>
+<div id="pembuka" aria-hidden="true"><svg viewBox="0 0 148 28"><use class="gores" href="#logoWork"/><use class="gores dua" href="#logoBook"/><use class="akhir" href="#logoPanah"/></svg></div>
 <header class="bilah" id="atas">
   <button id="home" aria-controls="daftarBuku"><svg class="rumah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>
     <svg class="logo" viewBox="0 0 148 28" aria-hidden="true">
-      <g class="work"><path d="M2 5l5 19 5.5-15.5L18 24l5-19M42 24V11.5M42 17.5c0-4 2.4-6.2 6-6.2M53 3v21M61.5 11.3L53 18.8M56.2 16l6 8"/><circle cx="32" cy="17.6" r="6.4"/></g>
-      <path d="M69.5 10.5V24h7.4a5.3 5.3 0 0 0 0-10.6h-7.4M76 4h.7a4.7 4.7 0 0 1 0 9.4M122.8 3v21M131.4 11.3l-8.6 7.5M126.1 16l6 8"/><circle cx="94" cy="17.6" r="6.4"/><circle cx="110.8" cy="17.6" r="6.4"/>
-      <path stroke-width="1.5" d="M69.5 9.9L75.4 4v5.9z"/>
-      <path class="panah" d="M138.5 18.5h7l-3.5 4.5z"/>
+      <g class="work" id="logoWork"><path pathLength="1" d="M2 5l5 19 5.5-15.5L18 24l5-19M42 24V11.5M42 17.5c0-4 2.4-6.2 6-6.2M53 3v21M61.5 11.3L53 18.8M56.2 16l6 8"/><circle pathLength="1" cx="32" cy="17.6" r="6.4"/></g>
+      <g id="logoBook"><path pathLength="1" d="M69.5 10.5V24h7.4a5.3 5.3 0 0 0 0-10.6h-7.4M76 4h.7a4.7 4.7 0 0 1 0 9.4M122.8 3v21M131.4 11.3l-8.6 7.5M126.1 16l6 8"/><circle pathLength="1" cx="94" cy="17.6" r="6.4"/><circle pathLength="1" cx="110.8" cy="17.6" r="6.4"/>
+      <path pathLength="1" stroke-width="1.5" d="M69.5 9.9L75.4 4v5.9z"/></g>
+      <path class="panah" id="logoPanah" d="M138.5 18.5h7l-3.5 4.5z"/>
     </svg></button>
   <button id="adaUpdate" aria-label="Update tersedia" hidden>Update</button>
   <button id="menu" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="daftarMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
@@ -1220,6 +1235,7 @@ window.visualViewport?.addEventListener('resize', aturTinggi);
 
 tataLetak();
 tampil(0);
+$('pembuka').onanimationend = e => { if (e.target === e.currentTarget) e.target.remove(); };
 cekBerkala();
 </script>
 </body>

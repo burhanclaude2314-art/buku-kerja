@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- "Work" di atas "Book", huruf yang sama dengan logo di index.html. Semuanya di dalam area aman ikon (lingkaran 66). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#B23A35" android:pathData="M34,28h8v52h-8a3,3 0 0 1 -3,-3v-46a3,3 0 0 1 3,-3z" />
-    <path android:fillColor="#F8F2E2" android:pathData="M40,28h33a4,4 0 0 1 4,4v44a4,4 0 0 1 -4,4h-33z" />
-    <path android:fillColor="#1F2D47" android:pathData="M47,38h22v4h-22z" />
-    <path android:fillColor="#8FB0BD" android:pathData="M47,49h23v2h-23zM47,57h23v2h-23zM47,65h23v2h-23z" />
+    <group android:translateX="28.3" android:translateY="31.6" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:strokeColor="#A9B9BC" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M2,5l5,19 5.5,-15.5L18,24l5,-19M42,24V11.5M42,17.5c0,-4 2.4,-6.2 6,-6.2M53,3v21M61.5,11.3L53,18.8M56.2,16l6,8M25.6,17.6a6.4,6.4 0 1,1 12.8,0a6.4,6.4 0 1,1 -12.8,0z" />
+    </group>
+    <group android:translateX="-26.6" android:translateY="54.6" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M69.5,10.5V24h7.4a5.3,5.3 0 0 0 0,-10.6h-7.4M76,4h0.7a4.7,4.7 0 0 1 0,9.4M122.8,3v21M131.4,11.3l-8.6,7.5M126.1,16l6,8M87.6,17.6a6.4,6.4 0 1,1 12.8,0a6.4,6.4 0 1,1 -12.8,0zM104.4,17.6a6.4,6.4 0 1,1 12.8,0a6.4,6.4 0 1,1 -12.8,0z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M69.5,9.9L75.4,4v5.9z" />
+    </group>
 </vector>
