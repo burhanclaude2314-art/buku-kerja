@@ -30,8 +30,6 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 .bilah :focus-visible{outline-color:#fff}
 .mengetik .nomor{display:none}
 
-#adaUpdate{background:var(--pita);border-radius:22px}
-#atas #adaUpdate:hover{background:#c5453f}
 [hidden]{display:none!important}
 #atas button{flex:none}
 #atas #home{padding:0;display:grid;place-items:center}
@@ -44,15 +42,15 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 .daftar-isi .rumah,#home:not(.daftar-isi) .logo{display:none}
 #home[aria-expanded=true]{background:#ffffff1c}
 #atas #home{margin-right:auto}
-#atas #menu,#atas #masuk{padding:0;display:grid;place-items:center}
+#atas #menu,#atas #masuk,#atas #tugas{padding:0;display:grid;place-items:center}
 #masuk{position:relative}
 #masuk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #masuk span{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--pita);color:#fff;font:700 11px/18px var(--ui);text-align:center}
 #masuk span:empty{display:none}
-@media (max-width:350px){#home .logo{width:112px}}
+#tugas svg{width:30px;height:30px}
 #menu svg{width:24px;height:24px;fill:currentColor}
 #menu[aria-expanded=true]{background:#ffffff1c}
-#atas #adaUpdate{padding:0 12px;font-size:14px}
+@media (max-width:350px){#home .logo{width:112px}}
 #daftarBuku,#daftarMenu{position:fixed;z-index:6;top:46px;width:min(280px,calc(100vw - 16px));max-height:min(60vh,420px);overflow-y:auto;padding:6px;
   border-radius:10px;background:#fffdf7;box-shadow:0 12px 36px #0007}
 #daftarBuku{left:8px}
@@ -65,6 +63,11 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 #daftarBuku .baru{margin-top:6px;border-top:1px solid var(--tepi);border-radius:0 0 6px 6px;font-weight:500}
 #daftarBuku .baru::before{content:"+";font-size:19px}
 .catatanrilis{white-space:pre-line;margin-top:8px;overflow-wrap:anywhere}
+/* Pop-up update: huruf lebih kecil */
+dialog.update h3{font-size:16px;line-height:22px;margin-bottom:6px}
+dialog.update p{font-size:13px;line-height:19px}
+dialog.update .tombol{margin-top:14px}
+dialog.update .tombol button{font-size:14px}
 progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--pita)}
 
 /* Pembuka: logo tergambar di tengah layar hijau, lalu naik tepat ke tempat logo di header.
@@ -78,7 +81,7 @@ progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--
 @keyframes gores{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0}}
 @keyframes logo-naik{from{transform:translate(calc(50vw - 90px),calc(50vh - 24px)) scale(1.6)}to{transform:none}}
 @keyframes buka-layar{from{clip-path:inset(0)}99%{visibility:visible}to{clip-path:inset(0 0 calc(100% - 48px) 0);visibility:hidden}}
-#atas #menu,#atas #masuk{animation:muncul .25s 1.4s both}
+#atas #menu,#atas #masuk,#atas #tugas{animation:muncul .25s 1.4s both}
 @keyframes muncul{from{opacity:0}}
 
 /* Buku: lebar, tinggi, dan skala diatur JS mengikuti layar */
@@ -220,6 +223,25 @@ dialog.surat::before{background:var(--kertas);border-radius:4px}
 .surat .izin{margin:8px 12px 0 0;padding:4px 4px 4px 12px;border:1px solid var(--tepi);border-radius:6px;color:var(--tinta)}
 .surat .kaki .bahaya{color:#a12c28}
 .surat form{padding-right:12px}
+/* Task harian: ketuk = centang, tekan lama = pindah urutan, geser ke kiri = hapus */
+.daftartugas{list-style:none;margin:0;padding:0}
+.daftartugas li{position:relative;overflow:hidden;border-bottom:1px solid var(--tepi)}
+.daftartugas .tugas{position:relative;display:flex;gap:12px;align-items:flex-start;width:100%;min-height:48px;padding:11px 8px 11px 2px;background:var(--kertas);text-align:left;font:16px/26px var(--huruf);
+  overflow-wrap:anywhere;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .18s}
+.daftartugas .tugas>span{flex:1;min-width:0}
+.daftartugas svg{flex:none;width:24px;height:24px;margin-top:1px;border:2px solid #8b94a3;border-radius:50%;fill:none;stroke:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.daftartugas [aria-checked=true]{color:var(--pudar)}
+.daftartugas [aria-checked=true]>span{text-decoration:line-through}
+.daftartugas [aria-checked=true] svg{border-color:#3f9a50;background:#3f9a50;stroke:#fff}
+.daftartugas .hapustugas{position:absolute;top:0;right:0;bottom:0;width:88px;background:#a12c28;color:#fff;font-weight:500;visibility:hidden}
+.daftartugas .terbuka .hapustugas,.daftartugas .digeser .hapustugas{visibility:visible}
+.daftartugas .terbuka .tugas{transform:translateX(-88px)}
+.daftartugas .digeser .tugas{transition:none}
+.daftartugas .angkat{z-index:1;overflow:visible;border-color:transparent}
+.daftartugas .angkat .tugas{border-radius:6px;box-shadow:0 6px 18px #0005;background:#fffdf7}
+.surat .tambahtugas{flex:none;display:flex;gap:8px;padding:10px 12px 0 0}
+.surat .tambahtugas input{flex:1;min-width:0;margin:0}
+.surat .tambahtugas button{flex:none;min-height:44px;padding:0 16px;border-radius:6px;background:var(--tinta);color:#fff;font-weight:500}
 #pesan{pointer-events:none;position:fixed;z-index:9;left:50%;bottom:72px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:8px;background:#0c1a1d;color:#fff;font-size:14px;line-height:20px;visibility:hidden}
 #pesan.tampil{visibility:visible}
 
@@ -240,7 +262,7 @@ dialog.surat::before{background:var(--kertas);border-radius:4px}
   #cetak .isi{overflow:visible;margin:0;padding:0}
   #cetak .baris{font-size:11.5pt;line-height:18pt;break-inside:avoid}
 }
-@media (prefers-reduced-motion:reduce){#pembuka{display:none}#atas #menu,#atas #masuk{animation:none}.hal.luncur{transition:none}.lapis b.tuju{animation:none}}
+@media (prefers-reduced-motion:reduce){#pembuka{display:none}#atas #menu,#atas #masuk,#atas #tugas{animation:none}.hal.luncur{transition:none}.lapis b.tuju{animation:none}}
 </style>
 </head>
 <body>
@@ -253,7 +275,14 @@ dialog.surat::before{background:var(--kertas);border-radius:4px}
       <path pathLength="1" stroke-width="1.5" d="M69.5 9.9L75.4 4v5.9z"/></g>
       <path class="panah" id="logoPanah" d="M138.5 18.5h7l-3.5 4.5z"/>
     </svg></button>
-  <button id="adaUpdate" aria-label="Update tersedia" hidden>Update</button>
+  <button id="tugas" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true">
+    <linearGradient id="kertasTugas" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6fafb"/><stop offset="1" stop-color="#bcd0d5"/></linearGradient>
+    <linearGradient id="hijauTugas" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74c971"/><stop offset="1" stop-color="#3f9a50"/></linearGradient>
+    <path fill="url(#kertasTugas)" d="M8.4 3.1C12.4 3.1 17 2.8 20.8 1.8 18.8 4.4 18.3 8 17.9 12L17 19H4.9C5.7 14.5 5.5 9.5 6 6.4 6.3 4.4 7 3.1 8.4 3.1z"/>
+    <rect fill="#a9c4ca" x="1.6" y="17.4" width="14.5" height="4" rx="2"/><rect fill="#dbe8eb" x="1.6" y="17.4" width="14.5" height="2.4" rx="1.2"/>
+    <g fill="#48a457"><circle cx="8.6" cy="6.5" r="1.1"/><circle cx="8.2" cy="9.9" r="1.1"/><circle cx="8" cy="13.3" r="1.1"/></g>
+    <path d="M11.2 6.5h4.8M10.8 9.9h4.6M10.6 13.3h2" stroke="#93aeb4" stroke-width="1.6" stroke-linecap="round"/>
+    <circle fill="url(#hijauTugas)" cx="17.6" cy="15.6" r="5.6"/><path d="M15 15.8l1.9 1.9 3.4-3.9" fill="none" stroke="#ffe680" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button id="masuk" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13.5" rx="2"/><path d="M3.8 7l8.2 6.4L20.2 7"/></svg><span></span></button>
   <button id="menu" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="daftarMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 </header>
@@ -1308,6 +1337,126 @@ async function pesanBaru(id) { // dari MainActivity: ada pesan baru, atau notifi
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) segarkan(); });
 
+/* ---------- Task harian ----------
+   Satu daftar untuk seluruh aplikasi: [{ id, teks, selesai }], urutannya sesuai susunan. Tetap ada sampai dihapus. */
+const KUNCI_TUGAS = 'buku-kerja-tugas', LEBAR_HAPUS = 88, TEKAN_LAMA = 400;
+const tugasSah = d => Array.isArray(d) ? d.filter(t => t && typeof t.id === 'string' && typeof t.teks === 'string')
+  .map(t => ({ id: t.id, teks: t.teks, selesai: t.selesai === true })) : [];
+let tugas = [];
+try { tugas = tugasSah(JSON.parse(localStorage.getItem(KUNCI_TUGAS))); } catch (e) { console.error(e); }
+const ketTugas = () => tugas.length ? `${tugas.filter(t => t.selesai).length} dari ${tugas.length} selesai` : '';
+function simpanTugas() { tulis(KUNCI_TUGAS, tugas); aturTugas(); }
+function aturTugas() {
+  const nama = ['Task harian', ketTugas()].filter(Boolean).join(', ');
+  $('tugas').setAttribute('aria-label', nama); $('tugas').title = nama;
+}
+$('tugas').onclick = () => {
+  selesaikanBalik(); tutupDaftar();
+  const daftar = h('ul', { className: 'daftartugas' }), kosong = h('p', { className: 'ket', textContent: 'Belum ada task. Tulis yang pertama di bawah.' });
+  const ket = h('small'), gulung = h('div', { className: 'isisurat' }, kosong, daftar);
+  const segar = () => { ket.textContent = ketTugas(); kosong.hidden = !!tugas.length; };
+  const tulisan = h('input', { maxLength: 200, autocomplete: 'off', placeholder: 'Task baru', enterKeyHint: 'done' });
+  tulisan.setAttribute('aria-label', 'Task baru');
+  const f = h('form', { className: 'tambahtugas' }, tulisan, h('button', { textContent: 'Tambah' }));
+  f.onsubmit = e => {
+    e.preventDefault();
+    const teks = tulisan.value.trim(); tulisan.value = ''; tulisan.focus();
+    if (!teks) return;
+    const t = { id: idBaru(), teks, selesai: false };
+    tugas.push(t); simpanTugas(); daftar.append(barisTugas(t, segar)); segar();
+    gulung.scrollTop = gulung.scrollHeight;
+  };
+  daftar.append(...tugas.map(t => barisTugas(t, segar)));
+  aturGerakTugas(daftar, gulung);
+  const kepala = kepalaSurat('Task harian'); kepala.append(ket);
+  segar(); kertasSurat([kepala], gulung, f);
+  if (!tugas.length) tulisan.focus();
+};
+function barisTugas(t, segar) {
+  const isi = h('button', { type: 'button', className: 'tugas', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>' }, h('span', { textContent: t.teks }));
+  isi.setAttribute('role', 'checkbox'); isi.setAttribute('aria-checked', t.selesai);
+  const hapus = h('button', { type: 'button', className: 'hapustugas', textContent: 'Hapus', onclick: () => {
+    tugas = tugas.filter(x => x !== t); simpanTugas(); li.remove(); segar();
+  } });
+  isi.onclick = () => { t.selesai = !t.selesai; isi.setAttribute('aria-checked', t.selesai); simpanTugas(); segar(); };
+  const li = h('li', {}, hapus, isi);
+  li.dataset.id = t.id;
+  return li;
+}
+function urutkanTugas(daftar) { // susunan di layar menjadi susunan tersimpan
+  const ke = new Map([...daftar.children].map((li, i) => [li.dataset.id, i]));
+  tugas.sort((a, b) => ke.get(a.id) - ke.get(b.id)); simpanTugas();
+}
+function aturGerakTugas(daftar, gulung) {
+  let g = null, gerakTerakhir = -1e4; // g = sentuhan yang sedang berjalan; g.mode: '' belum jelas, 'geser', 'urut'
+  const tutupLain = li => daftar.querySelectorAll('.terbuka').forEach(x => x !== li && x.classList.remove('terbuka'));
+  const pindah = () => { // yang digeser tetangganya; baris yang dipegang tidak boleh lepas dari halaman
+    const { li } = g, atas = g.atas + g.y - g.y0 + gulung.scrollTop - g.gulir;
+    for (let n; (n = li.nextElementSibling) && atas + li.offsetHeight > n.offsetTop + n.offsetHeight / 2;) li.before(n);
+    for (let n; (n = li.previousElementSibling) && atas < n.offsetTop + n.offsetHeight / 2;) li.after(n);
+    li.style.transform = `translateY(${atas - li.offsetTop}px)`;
+  };
+  const gulirTepi = () => { // dipegang di tepi: daftarnya ikut bergulir
+    if (g?.mode !== 'urut' || !g.li.isConnected) return;
+    const k = gulung.getBoundingClientRect(), v = g.y < k.top + 40 ? -6 : g.y > k.bottom - 40 ? 6 : 0;
+    if (v && (v < 0 || g.li.nextElementSibling)) { gulung.scrollTop += v; pindah(); }
+    requestAnimationFrame(gulirTepi);
+  };
+  daftar.onpointerdown = e => {
+    const isi = e.target.closest('.tugas');
+    if (!isi || !e.isPrimary || e.button) return;
+    const li = isi.parentElement;
+    tutupLain(li);
+    g = { li, isi, mode: '', x: e.clientX, y: e.clientY, y0: e.clientY, pid: e.pointerId, awal: li.classList.contains('terbuka') ? -LEBAR_HAPUS : 0 };
+    g.jam = setTimeout(() => {
+      g.mode = 'urut'; g.y0 = g.y; g.atas = li.offsetTop; g.gulir = gulung.scrollTop;
+      li.classList.remove('terbuka'); li.classList.add('angkat'); isi.setPointerCapture(g.pid); gulirTepi();
+    }, TEKAN_LAMA);
+  };
+  daftar.onpointermove = e => {
+    if (!g || e.pointerId !== g.pid) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y0;
+    if (!g.mode) {
+      if (Math.hypot(dx, dy) < 8) return;
+      clearTimeout(g.jam);
+      if (Math.abs(dx) < Math.abs(dy)) { g = null; return; } // menggulir daftar
+      g.mode = 'geser'; g.li.classList.add('digeser'); g.isi.setPointerCapture(g.pid);
+    }
+    if (g.mode === 'urut') { g.y = e.clientY; return pindah(); }
+    g.kini = Math.max(-LEBAR_HAPUS, Math.min(0, g.awal + dx));
+    g.isi.style.transform = `translateX(${g.kini}px)`;
+  };
+  daftar.onpointerup = daftar.onpointercancel = e => {
+    if (!g || e.pointerId !== g.pid) return;
+    clearTimeout(g.jam);
+    const { li, isi, mode, kini, awal } = g; g = null;
+    if (mode) gerakTerakhir = performance.now();
+    if (mode === 'geser') {
+      li.classList.remove('digeser'); isi.style.transform = '';
+      li.classList.toggle('terbuka', awal ? kini < -LEBAR_HAPUS * .7 : kini < -LEBAR_HAPUS * .3);
+    } else if (mode === 'urut') { li.classList.remove('angkat'); li.style.transform = ''; urutkanTugas(daftar); }
+  };
+  daftar.addEventListener('touchmove', e => { if (g?.mode) e.preventDefault(); }, { passive: false }); // jangan ikut menggulir
+  daftar.oncontextmenu = e => e.preventDefault();
+  daftar.addEventListener('click', e => { // lepas setelah menggeser bukan ketukan; ketukan di baris terbuka menutupnya
+    const li = e.target.closest('li');
+    if (!e.target.closest('.tugas')) return;
+    const gerak = performance.now() - gerakTerakhir < 350, terbuka = li.classList.contains('terbuka');
+    if (!gerak && !terbuka) return;
+    e.stopPropagation();
+    if (!gerak) li.classList.remove('terbuka');
+  }, true);
+  daftar.onkeydown = e => { // tanpa layar sentuh: Delete = pilihan hapus, Alt+panah = pindah
+    const li = e.target.closest('li');
+    if (e.key === 'Delete') { tutupLain(li); li.classList.add('terbuka'); li.querySelector('.hapustugas').focus(); }
+    else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      if (e.key === 'ArrowUp') li.previousElementSibling?.before(li); else li.nextElementSibling?.after(li);
+      e.target.focus(); urutkanTugas(daftar);
+    }
+  };
+}
+
 /* ---------- Cetak PDF halaman yang sedang terbuka ---------- */
 function siapkanCetak() { // mengembalikan nama berkas
   const c = halEl.catatan, buku = data.judul.trim() || 'Tanpa judul', judul = c ? c.b.judul : 'Daftar isi';
@@ -1341,6 +1490,7 @@ $('menu').onclick = () => {
     item('Cadangkan semua buku', cadangkan),
     item('Pulihkan dari cadangan', () => $('berkas').click()),
     !kini && rak.buku.length > 1 ? item('Hapus buku ini', hapusBuku) : null,
+    window.Android && update ? item(`Perbarui ke versi ${update.versi}`, dialogUpdate) :
     window.Android ? item(`Cek update (versi ${Android.versi()})`, () => { pesan('Memeriksa update…'); Android.cekUpdate(true); }) : null].filter(Boolean));
   $('daftarMenu').hidden = false;
   $('menu').setAttribute('aria-expanded', 'true');
@@ -1350,7 +1500,7 @@ function namaCadangan() {
   return `buku-kerja-${t.getFullYear()}-${dua(t.getMonth() + 1)}-${dua(t.getDate())}.json`;
 }
 const isiCadangan = () => JSON.stringify({ jenis: 'rak', versi: 1,
-  buku: rak.buku.map(b => b.id === rak.aktif ? data : muat(b.id)) }, null, 1);
+  buku: rak.buku.map(b => b.id === rak.aktif ? data : muat(b.id)), tugas }, null, 1);
 function cadangkan() {
   if (window.Android) return Android.simpanFile(isiCadangan(), namaCadangan());
   // Link preview berjalan di dalam bingkai yang memblokir unduhan
@@ -1361,10 +1511,11 @@ function cadangkan() {
 }
 $('berkas').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  let buku = null;
+  let buku = null, tugasLama = [];
   try {
     const d = JSON.parse(await f.text()); // satu buku (cadangan lama) atau seluruh rak
     buku = (d?.jenis === 'rak' && Array.isArray(d.buku) ? d.buku : [d]).map(perbarui);
+    tugasLama = tugasSah(d?.tugas);
   } catch (x) { console.error(x); }
   e.target.value = '';
   if (!buku?.length || !buku.every(sah)) return pesan('Berkas ini bukan cadangan Buku Kerja.');
@@ -1374,6 +1525,8 @@ $('berkas').onchange = async e => {
       let pertama = null, n = 0;
       for (const b of buku) { if (!tambahBuku(b)) break; pertama ??= tambahBuku.id; n++; }
       if (!n) return;
+      tugasLama = tugasLama.filter(t => !tugas.some(x => x.id === t.id));
+      if (tugasLama.length) { tugas.push(...tugasLama); simpanTugas(); }
       bukaBuku(pertama);
       if (kosong && rak.aktif === pertama) { buangBuku(lama); bukaBuku(pertama); } // buku awal yang masih kosong
       if (n === buku.length) pesan(`${n} buku sudah dipulihkan.`);
@@ -1381,7 +1534,7 @@ $('berkas').onchange = async e => {
 };
 
 /* ---------- Aplikasi Android: update & tombol kembali ---------- */
-let update = null, cekTerakhir = 0, kembaliTerakhir = 0;
+let update = null, ditawarkan = '', cekTerakhir = 0, kembaliTerakhir = 0;
 const tombolKembali = () => { // true = sudah ditangani halaman
   selesaikanBalik();
   if ($('dialog').open) (kembaliDialog || tutup)();
@@ -1400,14 +1553,17 @@ function dialogUpdate() {
       h('button', { id: 'mulaiUpdate', className: 'ya', textContent: 'Perbarui', onclick: () => {
         simpanSegera(); $('mulaiUpdate').disabled = true; Android.pasangUpdate();
       } })));
+  $('dialog').className = 'update'; ditawarkan = update.versi;
 }
+function tawarkanUpdate() { // sekali untuk tiap versi; ditunda selama sedang menulis atau ada pop-up lain
+  if (update && ditawarkan !== update.versi && !$('dialog').open && !document.activeElement?.matches('input,textarea')) dialogUpdate();
+}
+for (const [el, kejadian] of [[$('dialog'), 'close'], [document, 'focusout']]) el.addEventListener(kejadian, () => setTimeout(tawarkanUpdate, 600));
 function infoUpdate(i) { // dipanggil dari MainActivity
   const status = $('dialog').open ? $('statusUpdate') : null;
   if (i.tahap === 'ada') {
-    const baru = update?.versi !== i.versi;
-    update = i; $('adaUpdate').hidden = false;
-    // Jangan menyela saat sedang mengetik; tombol di atas tetap terlihat.
-    if (i.manual || (baru && !$('dialog').open && !document.activeElement?.matches('input,textarea'))) dialogUpdate();
+    update = i;
+    if (i.manual) dialogUpdate(); else tawarkanUpdate();
     return;
   }
   if (i.tahap === 'terbaru') return pesan('Aplikasi sudah versi terbaru.');
@@ -1418,7 +1574,6 @@ function infoUpdate(i) { // dipanggil dari MainActivity
   $('barUpdate').hidden = i.tahap !== 'unduh'; $('barUpdate').value = i.persen || 0;
   $('mulaiUpdate').disabled = i.tahap === 'unduh' || i.tahap === 'izin';
 }
-$('adaUpdate').onclick = () => dialogUpdate();
 function cekBerkala() {
   if (!window.Android || Date.now() - cekTerakhir < 3600000) return;
   cekTerakhir = Date.now(); Android.cekUpdate(false);
@@ -1468,7 +1623,7 @@ tataLetak();
 tampil(0);
 $('pembuka').onanimationend = e => { if (e.target === e.currentTarget) e.target.remove(); };
 cekBerkala();
-aturMasuk();
+aturMasuk(); aturTugas();
 if (kotak.kode) {
   window.Android?.sambungPesan(kotak.kode, true);
   pesanBaru(window.Android?.pesanDibuka());
