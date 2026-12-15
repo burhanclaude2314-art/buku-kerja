@@ -9,3 +9,6 @@ password*.txt
 local.properties
 .claude/
 *.apk
+firebase-pengirim*.json
+*-adminsdk-*.json
+kode-kotak*.txt

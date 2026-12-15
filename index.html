@@ -44,7 +44,12 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 .daftar-isi .rumah,#home:not(.daftar-isi) .logo{display:none}
 #home[aria-expanded=true]{background:#ffffff1c}
 #atas #home{margin-right:auto}
-#atas #menu{padding:0;display:grid;place-items:center}
+#atas #menu,#atas #masuk{padding:0;display:grid;place-items:center}
+#masuk{position:relative}
+#masuk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#masuk span{position:absolute;top:4px;right:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--pita);color:#fff;font:700 11px/18px var(--ui);text-align:center}
+#masuk span:empty{display:none}
+@media (max-width:350px){#home .logo{width:112px}}
 #menu svg{width:24px;height:24px;fill:currentColor}
 #menu[aria-expanded=true]{background:#ffffff1c}
 #atas #adaUpdate{padding:0 12px;font-size:14px}
@@ -73,7 +78,7 @@ progress{display:block;width:100%;height:8px;margin-top:14px;accent-color:var(--
 @keyframes gores{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0}}
 @keyframes logo-naik{from{transform:translate(calc(50vw - 90px),calc(50vh - 24px)) scale(1.6)}to{transform:none}}
 @keyframes buka-layar{from{clip-path:inset(0)}99%{visibility:visible}to{clip-path:inset(0 0 calc(100% - 48px) 0);visibility:hidden}}
-#atas #menu{animation:muncul .25s 1.4s both}
+#atas #menu,#atas #masuk{animation:muncul .25s 1.4s both}
 @keyframes muncul{from{opacity:0}}
 
 /* Buku: lebar, tinggi, dan skala diatur JS mengikuti layar */
@@ -194,6 +199,26 @@ dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background
 .tempel textarea,.tempel .baca{flex:1;min-height:0;width:100%;padding:4px 12px 4px 0;border:0;outline:0;resize:none;background:none;font:16px/26px var(--huruf);overscroll-behavior:contain}
 .tempel .baca{overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;cursor:text}
 .tempel textarea::placeholder{color:#6d5c1c}
+/* Pesan masuk: kertas yang sama, berwarna halaman buku */
+dialog.surat::before{background:var(--kertas);border-radius:4px}
+.surat small,.surat .ket{color:var(--pudar)}
+.surat .judultempel{gap:4px}
+.surat .judultempel>div{flex:1}
+.surat h3{overflow-wrap:anywhere}
+.surat .isisurat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding-right:12px}
+.surat .ket{font-size:14px;line-height:21px}
+.surat .barispesan{display:block;width:100%;padding:10px 0 10px 18px;border-bottom:1px solid var(--tepi);text-align:left;position:relative}
+.barispesan div{display:flex;gap:10px;align-items:baseline}
+.barispesan b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 15px/22px var(--huruf)}
+.barispesan time{flex:none;font-size:12px;color:var(--pudar)}
+.barispesan p{margin:0;font-size:13px;line-height:19px;color:var(--pudar);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barispesan.baru b{font-weight:700}
+.barispesan.baru::before{content:"";position:absolute;left:2px;top:17px;width:9px;height:9px;border-radius:50%;background:var(--pita)}
+.surat .teks-pesan{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/26px var(--huruf);user-select:text}
+.surat .kaki{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px 0 0;font-size:13px;color:var(--pudar)}
+.surat .kaki button{min-height:44px;padding:0 10px;border-radius:6px;font-size:14px;font-weight:500;color:var(--tinta)}
+.surat .kaki .bahaya{color:#a12c28}
+.surat form{padding-right:12px}
 #pesan{pointer-events:none;position:fixed;z-index:9;left:50%;bottom:72px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:8px;background:#0c1a1d;color:#fff;font-size:14px;line-height:20px;visibility:hidden}
 #pesan.tampil{visibility:visible}
 
@@ -214,7 +239,7 @@ dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background
   #cetak .isi{overflow:visible;margin:0;padding:0}
   #cetak .baris{font-size:11.5pt;line-height:18pt;break-inside:avoid}
 }
-@media (prefers-reduced-motion:reduce){#pembuka{display:none}#atas #menu{animation:none}.hal.luncur{transition:none}.lapis b.tuju{animation:none}}
+@media (prefers-reduced-motion:reduce){#pembuka{display:none}#atas #menu,#atas #masuk{animation:none}.hal.luncur{transition:none}.lapis b.tuju{animation:none}}
 </style>
 </head>
 <body>
@@ -228,6 +253,7 @@ dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background
       <path class="panah" id="logoPanah" d="M138.5 18.5h7l-3.5 4.5z"/>
     </svg></button>
   <button id="adaUpdate" aria-label="Update tersedia" hidden>Update</button>
+  <button id="masuk" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13.5" rx="2"/><path d="M3.8 7l8.2 6.4L20.2 7"/></svg><span></span></button>
   <button id="menu" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="daftarMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 </header>
 <div id="daftarBuku" aria-label="Pilih buku" hidden></div>
@@ -453,6 +479,15 @@ function cariTautan(t) { // [{ m, e, url }]
 }
 function bukaTautan(url) {
   if (window.Android) Android.bukaLink(url); else window.open(url, '_blank', 'noopener');
+}
+function bertautan(t) { // tulisan biasa menjadi potongan berisi link
+  const isi = [];
+  let pos = 0;
+  for (const { m, e, url } of cariTautan(t)) {
+    isi.push(t.slice(pos, m), h('a', { className: 'tautan', href: url, textContent: t.slice(m, e), onclick: x => { x.preventDefault(); bukaTautan(url); } }));
+    pos = e;
+  }
+  return [...isi, t.slice(pos)];
 }
 function tautanKena({ lapis }, e) { // link di bawah jari, dengan sedikit kelonggaran atas-bawah
   return [...lapis.querySelectorAll('.tautan')].find(t => [...t.getClientRects()].some(r =>
@@ -885,9 +920,10 @@ function hapusBab() {
 }
 
 /* ---------- Dialog ---------- */
+let kembaliDialog = null; // tombol kembali di dalam dialog, bila bukan menutupnya
 function bukaDialog(...isi) {
   const d = $('dialog');
-  d.className = ''; d.replaceChildren(...isi);
+  kembaliDialog = null; d.className = ''; d.replaceChildren(...isi);
   if (!d.open) d.showModal();
 }
 const tutup = () => $('dialog').close();
@@ -913,15 +949,7 @@ function bukaTempel(kunci, nama, contoh) {
   baca.setAttribute('role', 'group'); baca.setAttribute('aria-label', nama + ', ketuk untuk menulis');
   const tampilkan = menulis => {
     const dari = menulis ? baca : ta, ke = menulis ? ta : baca, gulir = dari.scrollTop;
-    if (!menulis) {
-      let pos = 0;
-      const t = ta.value, isi = [];
-      for (const { m, e, url } of cariTautan(t)) {
-        isi.push(t.slice(pos, m), h('a', { className: 'tautan', href: url, textContent: t.slice(m, e), onclick: x => { x.preventDefault(); bukaTautan(url); } }));
-        pos = e;
-      }
-      baca.replaceChildren(...isi, t.slice(pos) + '\n');
-    }
+    if (!menulis) baca.replaceChildren(...bertautan(ta.value), '\n');
     dari.hidden = true; ke.hidden = false; ke.scrollTop = gulir;
   };
   const tulisDi = ke => { tampilkan(true); ta.focus({ preventScroll: true }); ta.setSelectionRange(ke, ke); };
@@ -946,7 +974,7 @@ function bukaTempel(kunci, nama, contoh) {
 $('dialog').addEventListener('close', simpanSegera);
 $('dialog').addEventListener('pointerdown', e => { // ketuk di luar kertas
   const k = $('dialog').getBoundingClientRect();
-  if (e.target === $('dialog') && $('dialog').className === 'tempel' &&
+  if (e.target === $('dialog') && $('dialog').classList.contains('tempel') &&
     (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom)) { e.preventDefault(); tutup(); }
 });
 const batal = () => h('button', { type: 'button', textContent: 'Batal', onclick: tutup });
@@ -1147,6 +1175,136 @@ function hapusBuku() {
     'Hapus buku', () => buangBuku(id));
 }
 
+/* ---------- Pesan masuk ----------
+   Laporan ditaruh pengirim di Firebase (kotak/<kode>/pesan), lalu diambil dan disimpan di HP supaya bisa dibaca tanpa internet.
+   Kode kotak dimasukkan pengguna sekali; tidak pernah ditulis di sini. Satu kotak untuk seluruh aplikasi. */
+const ALAMAT_KOTAK = 'https://buku-kerja-default-rtdb.asia-southeast1.firebasedatabase.app/kotak/';
+const KUNCI_PESAN = 'buku-kerja-pesan', POLA_KODE = /^[A-Z2-9]{16}$/, MAKS_PESAN = 200;
+let kotak = { kode: '', pesan: [], hapus: [] }, ambilGagal = false, sedangAmbil = null;
+try {
+  const k = JSON.parse(localStorage.getItem(KUNCI_PESAN));
+  if (POLA_KODE.test(k?.kode) && Array.isArray(k.pesan) && Array.isArray(k.hapus)) kotak = k;
+} catch (e) { console.error(e); }
+const simpanKotak = () => tulis(KUNCI_PESAN, kotak);
+const belumDibaca = () => kotak.pesan.filter(p => !p.dibaca).length;
+function aturMasuk() {
+  const n = belumDibaca(), nama = 'Pesan masuk' + (n ? `, ${n} belum dibaca` : '');
+  $('masuk').lastElementChild.textContent = n > 99 ? '99+' : n || '';
+  $('masuk').setAttribute('aria-label', nama); $('masuk').title = nama;
+}
+async function minta(jalur, opsi) {
+  const r = await fetch(ALAMAT_KOTAK + jalur, { cache: 'no-store', signal: AbortSignal.timeout(15000), ...opsi });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function ambilPesan() { // satu pengambilan pada satu waktu
+  if (!kotak.kode) return Promise.resolve();
+  return sedangAmbil ??= ambil(kotak).finally(() => { sedangAmbil = null; aturMasuk(); });
+}
+async function ambil(k) {
+  try {
+    for (const id of [...k.hapus]) {
+      await minta(`${k.kode}/pesan/${id}.json`, { method: 'DELETE' }).catch(e => { if (e.message !== 'HTTP 401') throw e; }); // 401: sudah tidak ada
+      k.hapus = k.hapus.filter(x => x !== id);
+    }
+    const isi = await minta(`${k.kode}/pesan.json?orderBy="$key"&limitToLast=${MAKS_PESAN}`) || {};
+    if (k !== kotak) return; // kodenya diganti saat menunggu
+    const ada = new Set([...k.pesan.map(p => p.id), ...k.hapus]), teks = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+    for (const [id, p] of Object.entries(isi)) {
+      if (ada.has(id) || !/^[\w-]+$/.test(id) || !p || typeof p !== 'object') continue;
+      k.pesan.push({ id, judul: teks(p.judul, 200).trim() || 'Tanpa judul', isi: teks(p.isi, 100000), pengirim: teks(p.pengirim, 80), waktu: Number.isFinite(p.waktu) ? p.waktu : Date.now() });
+    }
+    k.pesan.sort((a, b) => b.waktu - a.waktu);
+    k.pesan.length = Math.min(k.pesan.length, MAKS_PESAN);
+    ambilGagal = false; simpanKotak();
+  } catch (e) { console.warn('Pesan tidak terambil', e); ambilGagal = true; }
+}
+function waktuPesan(w, lengkap) {
+  const t = new Date(w), jam = t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const hari = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(w).setHours(0, 0, 0, 0)) / 864e5);
+  const tanggal = t.toLocaleDateString('id-ID', { day: 'numeric', month: lengkap ? 'long' : 'short', ...(t.getFullYear() !== new Date().getFullYear() || lengkap ? { year: 'numeric' } : {}) });
+  return lengkap ? `${tanggal}, ${jam}` : hari === 0 ? jam : hari === 1 ? 'Kemarin' : tanggal;
+}
+function kertasSurat(kepala, ...isi) {
+  bukaDialog(h('div', { className: 'judultempel' }, ...kepala, tombolAlat('', 'Tutup', '<path d="M6 6l12 12M18 6L6 18"/>', tutup)), ...isi);
+  $('dialog').className = 'tempel surat';
+  $('dialog').querySelector('h3').focus();
+}
+const kepalaSurat = (judul, ket) => h('div', {}, h('h3', { textContent: judul, tabIndex: -1 }), ket ? h('small', { textContent: ket }) : null);
+function gambarMasuk() { // daftar pesan
+  const n = belumDibaca();
+  kertasSurat([kepalaSurat('Pesan masuk', n ? `${n} belum dibaca` : '')],
+    h('div', { className: 'isisurat' }, ...(kotak.pesan.length ? kotak.pesan.map(p => {
+      const t = h('button', { className: 'barispesan' + (p.dibaca ? '' : ' baru'), onclick: () => bukaPesan(p) },
+        h('div', {}, h('b', { textContent: p.judul }), h('time', { textContent: waktuPesan(p.waktu) })),
+        h('p', { textContent: [p.pengirim, p.isi.replace(/\s+/g, ' ').slice(0, 120)].filter(Boolean).join(': ') }));
+      if (!p.dibaca) t.setAttribute('aria-label', `Belum dibaca: ${p.judul}, ${waktuPesan(p.waktu)}`);
+      return t;
+    }) : [h('p', { className: 'ket', textContent: 'Belum ada pesan. Laporan yang dikirim ke kotak ini akan muncul di sini.' })])),
+    h('div', { className: 'kaki' }, h('span', { textContent: sedangAmbil ? 'Memeriksa pesan…' : ambilGagal ? 'Tidak bisa memeriksa. Cek internet.' : 'Tersambung' }),
+      h('button', { textContent: 'Ganti kode', onclick: dialogKode })));
+  $('dialog').classList.add('daftarsurat');
+}
+const daftarTerbuka = () => $('dialog').open && $('dialog').classList.contains('daftarsurat');
+async function segarkan() { // ambil, lalu perbarui daftar bila sedang dilihat
+  await ambilPesan();
+  if (!daftarTerbuka()) return;
+  const gulir = $('dialog').querySelector('.isisurat').scrollTop;
+  gambarMasuk(); $('dialog').querySelector('.isisurat').scrollTop = gulir;
+}
+function bukaMasuk() {
+  selesaikanBalik(); tutupDaftar();
+  if (!kotak.kode) return dialogKode();
+  const selesai = segarkan();
+  gambarMasuk();
+  return selesai;
+}
+$('masuk').onclick = bukaMasuk;
+function bukaPesan(p) {
+  if (!p.dibaca) { p.dibaca = true; simpanKotak(); aturMasuk(); }
+  const hapus = h('button', { className: 'bahaya', textContent: 'Hapus pesan', onclick: () => {
+    if (!hapus.dataset.yakin) { hapus.dataset.yakin = 1; hapus.textContent = 'Ketuk lagi untuk menghapus'; return; }
+    kotak.pesan = kotak.pesan.filter(x => x !== p); kotak.hapus.push(p.id);
+    simpanKotak(); aturMasuk(); gambarMasuk(); Promise.resolve(sedangAmbil).then(segarkan); // yang sedang berjalan belum tahu pesan ini dihapus
+  } });
+  kertasSurat([tombolAlat('', 'Kembali ke daftar pesan', '<path d="M15 5l-7 7 7 7"/>', gambarMasuk), kepalaSurat(p.judul, [p.pengirim, waktuPesan(p.waktu, true)].filter(Boolean).join(' · '))],
+    h('div', { className: 'isisurat teks-pesan' }, ...bertautan(p.isi)),
+    h('div', { className: 'kaki' }, h('span'), hapus));
+  kembaliDialog = gambarMasuk;
+}
+function dialogKode() {
+  const kode = h('input', { required: true, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, maxLength: 40, placeholder: 'XXXX-XXXX-XXXX-XXXX' });
+  const status = h('p', { className: 'ket' }), kirim = h('button', { className: 'ya', textContent: 'Sambungkan' });
+  status.setAttribute('role', 'status');
+  const f = h('form', {}, h('p', { className: 'ket', textContent: kotak.kode ? 'Masukkan kode kotak yang baru. Pesan dari kotak sekarang akan hilang dari HP ini.' : 'Masukkan kode kotak pesan. Cukup sekali.' }),
+    h('label', {}, 'Kode kotak pesan', kode), status, h('div', { className: 'tombol' }, batal(), kirim));
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const k = kode.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!POLA_KODE.test(k)) { status.textContent = 'Kodenya 16 huruf dan angka. Periksa lagi.'; return; }
+    if (k === kotak.kode) return gambarMasuk();
+    kirim.disabled = true; status.textContent = 'Menyambungkan…';
+    let ada = null;
+    try { ada = await minta(k + '/aktif.json'); } catch (x) { console.warn(x); kirim.disabled = false; status.textContent = 'Tidak bisa tersambung. Cek internet, lalu coba lagi.'; return; }
+    kirim.disabled = false;
+    if (ada !== true) { status.textContent = 'Kode ini tidak dikenal. Periksa lagi.'; return; }
+    if (kotak.kode) window.Android?.sambungPesan(kotak.kode, false);
+    kotak = { kode: k, pesan: [], hapus: [] }; sedangAmbil = null; simpanKotak();
+    window.Android?.sambungPesan(k, true); window.Android?.izinNotifikasi();
+    if (f.isConnected) bukaMasuk(); else segarkan();
+  };
+  kertasSurat([kepalaSurat('Pesan masuk')], f);
+  kode.focus();
+}
+async function pesanBaru(id) { // dari MainActivity: ada pesan baru, atau notifikasinya diketuk (id)
+  await (sedangAmbil || null); await segarkan();
+  if (!id || !kotak.kode) return;
+  const p = kotak.pesan.find(p => p.id === id);
+  selesaikanBalik(); tutupDaftar();
+  if (p) bukaPesan(p); else bukaMasuk();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) segarkan(); });
+
 /* ---------- Cetak PDF halaman yang sedang terbuka ---------- */
 function siapkanCetak() { // mengembalikan nama berkas
   const c = halEl.catatan, buku = data.judul.trim() || 'Tanpa judul', judul = c ? c.b.judul : 'Daftar isi';
@@ -1223,7 +1381,7 @@ $('berkas').onchange = async e => {
 let update = null, cekTerakhir = 0, kembaliTerakhir = 0;
 const tombolKembali = () => { // true = sudah ditangani halaman
   selesaikanBalik();
-  if ($('dialog').open) tutup();
+  if ($('dialog').open) (kembaliDialog || tutup)();
   else if (!$('daftarBuku').hidden || !$('daftarMenu').hidden) tutupDaftar();
   else if (kini) buka(0);
   else if (Date.now() - kembaliTerakhir < 2000) { kembaliTerakhir = 0; return false; } // tekan kedua: keluar
@@ -1263,7 +1421,7 @@ function cekBerkala() {
   cekTerakhir = Date.now(); Android.cekUpdate(false);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cekBerkala(); });
-Object.assign(window, { tombolKembali, infoUpdate, simpanSekarang: simpanSegera });
+Object.assign(window, { tombolKembali, infoUpdate, pesanBaru, simpanSekarang: simpanSegera });
 
 /* ---------- Ukuran layar & keyboard ---------- */
 let lebar = 0, tinggiPenuh = 0, skala = 1;
@@ -1307,6 +1465,11 @@ tataLetak();
 tampil(0);
 $('pembuka').onanimationend = e => { if (e.target === e.currentTarget) e.target.remove(); };
 cekBerkala();
+aturMasuk();
+if (kotak.kode) {
+  window.Android?.sambungPesan(kotak.kode, true);
+  pesanBaru(window.Android?.pesanDibuka());
+}
 </script>
 </body>
 </html>

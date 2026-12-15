@@ -1,2 +1,3 @@
-- Referensi di menu titik tiga: kertas catatan khusus referensi untuk tiap buku.
-- Link di dalam tulisan bisa diketuk dan terbuka di browser.
+- Ikon Pesan masuk di sebelah titik tiga: laporan yang dikirim ke aplikasi muncul di sini.
+- Notifikasi di HP saat ada laporan baru.
+- Masukkan kode kotak pesan sekali saja untuk menyambungkan.
