@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Kunci datang dari secret GitHub. Kunci yang sama wajib dipakai terus:
+// update hanya bisa menimpa aplikasi lama bila tanda tangannya sama.
+def ksPath = System.getenv("KS_PATH")
+
+android {
+    namespace 'id.bukukerja.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'id.bukukerja.app'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv("VERSION_CODE") ?: "1") as int)
+        versionName System.getenv("VERSION_NAME") ?: "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storeType 'pkcs12'
+                storePassword System.getenv("KS_PASS")
+                keyAlias 'bukukerja'
+                keyPassword System.getenv("KS_PASS")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksPath) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets.main.assets.srcDirs = ["$buildDir/aset"]
+}
+
+// index.html di akar repo adalah satu-satunya sumber tampilan aplikasi
+tasks.register('salinAset', Copy) {
+    from(rootProject.file('../index.html'))
+    into("$buildDir/aset")
+}
+preBuild.dependsOn 'salinAset'

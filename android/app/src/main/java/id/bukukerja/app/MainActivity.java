@@ -1,0 +1,353 @@
+package id.bukukerja.app;
+
+import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.PackageInstaller;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Menampilkan index.html dari dalam APK (tanpa internet) dan mengurus update dari GitHub Releases.
+ * Catatan ada di localStorage untuk alamat HALAMAN. Jangan ganti alamat ini: catatan lama tidak akan terbaca.
+ */
+public class MainActivity extends Activity {
+    private static final String TAG = "BukuKerja";
+    private static final String HOST = "appassets.androidplatform.net";   // domain khusus Google untuk aset lokal
+    private static final String HALAMAN = "https://" + HOST + "/index.html";
+    private static final String RILIS = "https://github.com/burhanclaude2314-art/buku-kerja/releases/";
+    private static final int PILIH_FILE = 1, SIMPAN_FILE = 2, IZIN_PASANG = 3;
+
+    static volatile MainActivity aktif;
+
+    private final ExecutorService kerja = Executors.newSingleThreadExecutor();
+    private WebView web;
+    private ValueCallback<Uri[]> callbackFile;
+    private String isiCadangan;
+    private volatile JSONObject rilisBaru;
+    private volatile boolean sedangUpdate;
+
+    @Override
+    protected void onCreate(Bundle simpanan) {
+        super.onCreate(simpanan);
+        aktif = this;
+        web = new WebView(this);
+        web.setBackgroundColor(getColor(R.color.meja));
+        web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        setContentView(web);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);   // ukuran huruf sistem tidak boleh menggeser tulisan dari garis kertas
+        web.addJavascriptInterface(new Jembatan(), "Android");
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
+                if (!HOST.equals(req.getUrl().getHost())) return null;
+                try {
+                    if ("/index.html".equals(req.getUrl().getPath()))
+                        return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+                } catch (IOException e) {
+                    Log.e(TAG, "index.html tidak terbaca", e);
+                }
+                return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null,
+                        new ByteArrayInputStream(new byte[0]));
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                return !HALAMAN.equals(req.getUrl().toString());   // jembatan hanya untuk halaman sendiri
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (callbackFile != null) callbackFile.onReceiveValue(null);
+                callbackFile = cb;
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                return bukaAtauBatal(i, PILIH_FILE);
+            }
+        });
+        web.loadUrl(HALAMAN);
+    }
+
+    private boolean bukaAtauBatal(Intent i, int kode) {
+        try {
+            startActivityForResult(i, kode);
+            return true;
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Tidak bisa membuka layar sistem", e);
+            if (kode == PILIH_FILE) callbackFile = null;
+            pesan("HP ini tidak punya aplikasi untuk membuka layar itu.");
+            return false;
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int kode, int hasil, Intent data) {
+        super.onActivityResult(kode, hasil, data);
+        Uri uri = hasil == RESULT_OK && data != null ? data.getData() : null;
+        if (kode == PILIH_FILE && callbackFile != null) {
+            callbackFile.onReceiveValue(uri == null ? null : new Uri[]{uri});
+            callbackFile = null;
+        } else if (kode == SIMPAN_FILE && uri != null) {
+            tulisCadangan(uri);
+        } else if (kode == IZIN_PASANG) {
+            if (getPackageManager().canRequestPackageInstalls()) mulaiUpdate();
+            else kirim("gagal", "pesan", "Izin memasang aplikasi belum diberikan.");
+        }
+    }
+
+    private void tulisCadangan(Uri uri) {
+        String isi = isiCadangan;
+        isiCadangan = null;
+        kerja.execute(() -> {
+            boolean jadi = false;
+            if (isi != null) {
+                try (OutputStream o = getContentResolver().openOutputStream(uri, "wt")) {
+                    if (o != null) {
+                        o.write(isi.getBytes(StandardCharsets.UTF_8));
+                        jadi = true;
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Cadangan gagal ditulis", e);
+                }
+            }
+            pesan(jadi ? "Cadangan tersimpan." : "Cadangan gagal disimpan. Coba lagi.");
+        });
+    }
+
+    private void pesan(String teks) {
+        runOnUiThread(() -> Toast.makeText(this, teks, Toast.LENGTH_LONG).show());
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.tombolKembali ? tombolKembali() : false", r -> {
+            if (!"true".equals(r)) moveTaskToBack(true);
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        web.evaluateJavascript("window.simpanSekarang && simpanSekarang()", null);
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (aktif == this) aktif = null;
+        kerja.shutdown();
+        web.destroy();
+        super.onDestroy();
+    }
+
+    /* ---------- Update ---------- */
+
+    /** Memberi tahu halaman: infoUpdate({tahap, kunci: nilai, ...}). */
+    void kirim(String tahap, Object... isi) {
+        try {
+            JSONObject o = new JSONObject().put("tahap", tahap);
+            for (int i = 0; i < isi.length; i += 2) o.put((String) isi[i], isi[i + 1]);
+            runOnUiThread(() -> {
+                if (!isDestroyed()) web.evaluateJavascript("window.infoUpdate && infoUpdate(" + o + ")", null);
+            });
+        } catch (org.json.JSONException e) {
+            Log.e(TAG, "kirim", e);
+        }
+    }
+
+    private static HttpURLConnection sambung(String alamat) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(alamat).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setUseCaches(false);
+        if (c.getResponseCode() != 200) {
+            int kode = c.getResponseCode();
+            c.disconnect();
+            throw new IOException("HTTP " + kode);
+        }
+        return c;
+    }
+
+    private int kodeTerpasang() throws Exception {
+        return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+    }
+
+    private void periksa(boolean manual) {
+        try {
+            HttpURLConnection c = sambung(RILIS + "latest/download/version.json");
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            try (InputStream in = c.getInputStream()) {
+                salin(in, b, null);
+            } finally {
+                c.disconnect();
+            }
+            JSONObject r = new JSONObject(b.toString("UTF-8"));
+            if (!r.getString("versi").matches("\\d+(\\.\\d+)+") || !r.getString("sha256").matches("[0-9a-f]{64}"))
+                throw new IOException("version.json tidak sah");
+            if (r.getInt("kode") > kodeTerpasang()) {
+                rilisBaru = r;
+                kirim("ada", "versi", r.getString("versi"), "catatan", r.optString("catatan"),
+                        "ukuran", r.getLong("ukuran"), "manual", manual);
+            } else if (manual) kirim("terbaru");
+        } catch (Exception e) {
+            Log.w(TAG, "Cek update gagal", e);
+            if (manual) kirim("gagal", "pesan", "Tidak bisa memeriksa update. Pastikan internet menyala.");
+        }
+    }
+
+    private void mulaiUpdate() {
+        JSONObject r = rilisBaru;
+        if (r == null || sedangUpdate) return;
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            kirim("izin");
+            bukaAtauBatal(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName())), IZIN_PASANG);
+            return;
+        }
+        sedangUpdate = true;
+        kerja.execute(() -> {
+            try {
+                File apk = new File(getCacheDir(), "update.apk");
+                String sidik = r.getString("sha256");
+                if (!apk.exists() || !sidik.equals(sha256(apk))) unduh(r, apk);
+                if (!sidik.equals(sha256(apk))) {
+                    apk.delete();
+                    throw new IOException("Sidik jari APK tidak cocok");
+                }
+                kirim("pasang");
+                pasang(apk);
+            } catch (Exception e) {
+                Log.e(TAG, "Update gagal", e);
+                kirim("gagal", "pesan", "Update gagal diunduh. Periksa internet lalu coba lagi.");
+            } finally {
+                sedangUpdate = false;
+            }
+        });
+    }
+
+    private void unduh(JSONObject r, File tujuan) throws Exception {
+        HttpURLConnection c = sambung(RILIS + "download/v" + r.getString("versi") + "/BukuKerja.apk");
+        long total = Math.max(1, r.getLong("ukuran"));
+        int[] terakhir = {-1};
+        try (InputStream in = c.getInputStream(); OutputStream o = new FileOutputStream(tujuan)) {
+            salin(in, o, n -> {
+                int persen = (int) Math.min(100, n * 100 / total);
+                if (persen != terakhir[0]) {
+                    terakhir[0] = persen;
+                    kirim("unduh", "persen", persen);
+                }
+            });
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private void pasang(File apk) throws IOException {
+        PackageInstaller pi = getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams p =
+                new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        p.setAppPackageName(getPackageName());
+        int id = pi.createSession(p);
+        try (PackageInstaller.Session sesi = pi.openSession(id)) {
+            try (InputStream in = new FileInputStream(apk);
+                 OutputStream o = sesi.openWrite("BukuKerja.apk", 0, apk.length())) {
+                salin(in, o, null);
+                sesi.fsync(o);
+            }
+            int bendera = PendingIntent.FLAG_UPDATE_CURRENT
+                    | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+            sesi.commit(PendingIntent.getBroadcast(this, id, new Intent(this, HasilPasang.class), bendera)
+                    .getIntentSender());
+        }
+    }
+
+    private interface Kemajuan { void sampai(long byteDisalin); }
+
+    private static void salin(InputStream in, OutputStream o, Kemajuan k) throws IOException {
+        byte[] b = new byte[65536];
+        long total = 0;
+        for (int n; (n = in.read(b)) > 0; ) {
+            o.write(b, 0, n);
+            total += n;
+            if (k != null) k.sampai(total);
+        }
+    }
+
+    private static String sha256(File f) throws Exception {
+        MessageDigest d = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new FileInputStream(f)) {
+            byte[] b = new byte[65536];
+            for (int n; (n = in.read(b)) > 0; ) d.update(b, 0, n);
+        }
+        StringBuilder t = new StringBuilder();
+        for (byte x : d.digest()) t.append(String.format("%02x", x));
+        return t.toString();
+    }
+
+    /** Dipanggil dari index.html lewat window.Android. */
+    private class Jembatan {
+        @JavascriptInterface
+        public String versi() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "?";
+            }
+        }
+
+        @JavascriptInterface
+        public void cekUpdate(boolean manual) {
+            if (!kerja.isShutdown()) kerja.execute(() -> periksa(manual));
+        }
+
+        @JavascriptInterface
+        public void pasangUpdate() {
+            runOnUiThread(MainActivity.this::mulaiUpdate);
+        }
+
+        @JavascriptInterface
+        public void simpanFile(String isi, String nama) {
+            runOnUiThread(() -> {
+                isiCadangan = isi;
+                bukaAtauBatal(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/json").putExtra(Intent.EXTRA_TITLE, nama), SIMPAN_FILE);
+            });
+        }
+    }
+}

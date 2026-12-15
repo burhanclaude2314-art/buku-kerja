@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buku Kerja di HP</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{display:grid;place-items:center;background:#d5dad8}
+#hp{position:relative;flex:none;width:414px;height:868px;padding:12px;border-radius:52px;background:#101314;
+  box-shadow:0 0 0 2px #4a5254,0 24px 60px #0006}
+#hp::before,#hp::after{content:"";position:absolute;right:-5px;width:4px;border-radius:0 3px 3px 0;background:#33393b}
+#hp::before{top:170px;height:100px}
+#hp::after{top:300px;height:60px}
+#layar{height:100%;display:flex;flex-direction:column;border-radius:40px;overflow:hidden;background:#20373d}
+#status{position:relative;flex:none;height:38px;padding:0 26px;display:flex;align-items:center;justify-content:space-between;
+  color:#fff;font:600 14px system-ui,Roboto,sans-serif}
+#status::before{content:"";position:absolute;left:50%;top:11px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#000}
+#status svg{display:block}
+iframe{flex:1;width:100%;border:0}
+</style>
+</head>
+<body>
+<div id="hp"><div id="layar">
+  <div id="status"><span id="jam"></span>
+    <svg width="46" height="14" fill="#fff" aria-hidden="true"><path d="M0 13 14 1v12z"/><rect x="21" y="2" width="21" height="10" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="23" y="4" width="14" height="6" rx="1"/><rect x="43" y="5" width="2" height="4" rx="1"/></svg>
+  </div>
+  <iframe src="index.html" title="Aplikasi Buku Kerja"></iframe>
+</div></div>
+<script>
+const hp = document.getElementById('hp'), jam = document.getElementById('jam');
+const pas = () => {
+  const s = Math.min(1, (innerHeight - 24) / 868, (innerWidth - 24) / 414);
+  hp.style.zoom = s; // zoom (bukan scale) agar huruf tetap tajam
+};
+const detak = () => { jam.textContent = new Date().toTimeString().slice(0, 5); };
+addEventListener('resize', pas); pas(); detak(); setInterval(detak, 5000);
+</script>
+</body>
+</html>
