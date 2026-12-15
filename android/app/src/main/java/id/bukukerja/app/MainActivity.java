@@ -341,6 +341,29 @@ public class MainActivity extends Activity {
             runOnUiThread(MainActivity.this::mulaiUpdate);
         }
 
+        /** Link di dalam catatan. Hanya http/https, dan selalu ke browser (bukan aplikasi lain yang mengaku bisa membukanya). */
+        @JavascriptInterface
+        public void bukaLink(String alamat) {
+            Uri uri = Uri.parse(alamat);
+            if (!"https".equals(uri.getScheme()) && !"http".equals(uri.getScheme())) return;
+            runOnUiThread(() -> {
+                Intent browser = new Intent(Intent.ACTION_VIEW, uri);
+                browser.setSelector(new Intent(Intent.ACTION_VIEW, Uri.fromParts("http", "", null))
+                        .addCategory(Intent.CATEGORY_BROWSABLE));
+                try {
+                    startActivity(browser);
+                } catch (RuntimeException e) {
+                    Log.w(TAG, "Browser utama tidak ditemukan", e);
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (RuntimeException e2) {
+                        Log.e(TAG, "Tidak bisa membuka link", e2);
+                        pesan("HP ini tidak punya browser untuk membuka link.");
+                    }
+                }
+            });
+        }
+
         /** Layar cetak Android: bisa "Simpan sebagai PDF" atau langsung ke printer. Isinya #cetak di index.html. */
         @JavascriptInterface
         public void cetak(String nama) {

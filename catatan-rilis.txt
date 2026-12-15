@@ -1,2 +1,2 @@
-- Ikon aplikasi baru bertulisan Work Book.
-- Animasi pembuka: logo WorkBook tergambar, lalu naik menjadi header.
+- Referensi di menu titik tiga: kertas catatan khusus referensi untuk tiap buku.
+- Link di dalam tulisan bisa diketuk dan terbuka di browser.
