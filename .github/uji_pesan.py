@@ -171,6 +171,18 @@ def hidup(langkah):
     print("OK", langkah)
 
 
+def gms():
+    return sh("pidof com.google.android.gms.persistent").strip()
+
+
+# Layanan Google memulai ulang dirinya setelah emulator menyala dan ikut menutup aplikasi lain: tunggu 60 detik tanpa perubahan
+akhir, lama_pid, sejak = time.time() + 300, "", time.time()
+while time.time() < akhir and time.time() - sejak < 60:
+    pid = gms()
+    if not pid or pid != lama_pid:
+        lama_pid, sejak = pid, time.time()
+    time.sleep(3)
+print("layanan Google tenang", lama_pid)
 print(adb("install", "BukuKerja.apk").decode())
 buka()
 time.sleep(5)
