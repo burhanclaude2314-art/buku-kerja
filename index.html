@@ -37,21 +37,17 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 #atas #home{padding:0;display:grid;place-items:center}
 #home svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #home .rumah{width:24px;height:24px;stroke-width:2}
-#home .logo{width:134px;height:28px;stroke-width:2.4}
+#home .logo{width:148px;height:28px;stroke-width:2.4}
 #home .logo .work{stroke:#93a5a9;stroke-width:1.8}
+#home .logo .panah{fill:currentColor;stroke-width:1.5}
 #atas #home.daftar-isi{padding:0 8px}
 .daftar-isi .rumah,#home:not(.daftar-isi) .logo{display:none}
 #home[aria-expanded=true]{background:#ffffff1c}
 #atas #home{margin-right:auto}
-#atas #menu,#atas #lampu{padding:0;display:grid;place-items:center}
+#atas #menu{padding:0;display:grid;place-items:center}
 #menu svg{width:24px;height:24px;fill:currentColor}
 #menu[aria-expanded=true]{background:#ffffff1c}
 #atas #adaUpdate{padding:0 12px;font-size:14px}
-#lampu svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#lampu .sinar{visibility:hidden}
-#lampu.nyala{color:#ffd54a}
-#lampu.nyala .sinar{visibility:visible}
-#lampu.nyala .bohlam{fill:#ffd54a59}
 #daftarBuku,#daftarMenu{position:fixed;z-index:6;top:46px;width:min(280px,calc(100vw - 16px));max-height:min(60vh,420px);overflow-y:auto;padding:6px;
   border-radius:10px;background:#fffdf7;box-shadow:0 12px 36px #0007}
 #daftarBuku{left:8px}
@@ -142,9 +138,20 @@ button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
 .titik{flex:1;min-width:18px;margin:0 6px;border-bottom:2px dotted #a7a08d;transform:translateY(-4px)}
 .hlm{font-variant-numeric:tabular-nums}
 .kosong{padding:70px 22px 0;text-align:center;font:14px/24px var(--huruf);color:var(--pudar)}
-.tambah{position:absolute;right:16px;bottom:22px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:#fff;box-shadow:0 4px 12px #0006}
-.tambah:hover{background:#2c3f61}
+.tambah,.lampu{position:absolute;right:16px;bottom:22px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:#fff;box-shadow:0 4px 12px #0006}
+.tambah:hover,.lampu:hover{background:#2c3f61}
 .tambah svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+/* Lampu catatan bebas: di kiri tombol + pada daftar isi, di bilah bawah pada halaman bab */
+.daftar .lampu{right:70px}
+.alat .lampu{display:grid;right:14px;bottom:3px;width:38px;height:38px;border-radius:50%;box-shadow:none}
+.alat .lampu::after{content:"";position:absolute;inset:-4px} /* bidang sentuh lebih besar dari gambarnya */
+.alat .lampu:hover{background:#2c3f61}
+.diedit .alat .lampu{display:none} /* tempatnya dipakai tombol selesai */
+.lampu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lampu .sinar{visibility:hidden}
+.lampu.nyala{color:#ffd54a}
+.lampu.nyala .sinar{visibility:visible}
+.lampu.nyala .bohlam{fill:#ffd54a59}
 
 /* Dialog */
 dialog{margin:auto;width:min(340px,calc(100vw - 32px));border:0;border-radius:10px;padding:20px;background:#fffdf7;color:var(--tinta);box-shadow:0 16px 50px #0008}
@@ -158,12 +165,14 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 .tombol .ya{background:var(--tinta);color:#fff}
 .tombol button:disabled{opacity:.45;cursor:default}
 .tombol .bahaya{background:#a12c28;color:#fff}
-/* Catatan bebas: kertas tempel. Hanya kertasnya yang miring, tulisannya tetap lurus */
+/* Catatan bebas: kertas tempel */
 dialog.tempel{margin:60px auto 0;width:min(420px,calc(100vw - 28px));max-width:none;height:min(600px,calc(var(--terlihat,100vh) - 76px));max-height:none;padding:8px 6px 14px 18px;overflow:visible;background:none;box-shadow:none}
 dialog.tempel[open]{display:flex;flex-direction:column}
-dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background:#ffe98a;border-radius:2px 2px 18px 2px;box-shadow:0 14px 36px #0007;transform:rotate(-1.2deg)}
+dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background:#ffe98a;border-radius:2px 2px 18px 2px;box-shadow:0 14px 36px #0007}
 .tempel .judultempel{display:flex;align-items:center;justify-content:space-between;flex:none}
 .tempel h3{margin:0;outline:0}
+.tempel small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:16px;color:#6d5c1c}
+.tempel .judultempel>div{min-width:0}
 .tempel .judultempel button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 .tempel .judultempel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tempel textarea{flex:1;min-height:0;width:100%;padding:4px 12px 4px 0;border:0;outline:0;resize:none;background:none;font:16px/26px var(--huruf);overscroll-behavior:contain}
@@ -194,13 +203,13 @@ dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background
 <body>
 <header class="bilah" id="atas">
   <button id="home" aria-controls="daftarBuku"><svg class="rumah" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h4.5v-5.5h3V20H18V9.5"/></svg>
-    <svg class="logo" viewBox="0 0 134 28" aria-hidden="true">
+    <svg class="logo" viewBox="0 0 148 28" aria-hidden="true">
       <g class="work"><path d="M2 5l5 19 5.5-15.5L18 24l5-19M42 24V11.5M42 17.5c0-4 2.4-6.2 6-6.2M53 3v21M61.5 11.3L53 18.8M56.2 16l6 8"/><circle cx="32" cy="17.6" r="6.4"/></g>
       <path d="M69.5 10.5V24h7.4a5.3 5.3 0 0 0 0-10.6h-7.4M76 4h.7a4.7 4.7 0 0 1 0 9.4M122.8 3v21M131.4 11.3l-8.6 7.5M126.1 16l6 8"/><circle cx="94" cy="17.6" r="6.4"/><circle cx="110.8" cy="17.6" r="6.4"/>
       <path stroke-width="1.5" d="M69.5 9.9L75.4 4v5.9z"/>
+      <path class="panah" d="M138.5 18.5h7l-3.5 4.5z"/>
     </svg></button>
   <button id="adaUpdate" aria-label="Update tersedia" hidden>Update</button>
-  <button id="lampu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sinar" d="M12 1.2v1.6M4.4 4.4l1.2 1.2M19.6 4.4l-1.2 1.2M1.8 11.5h1.6M20.6 11.5h1.6"/><path class="bohlam" d="M9.3 17.5v-1.6a5.6 5.6 0 1 1 5.4 0v1.6z"/><path d="M9.8 20.2h4.4M11 22.6h2"/></svg></button>
   <button id="menu" aria-label="Menu" title="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="daftarMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
 </header>
 <div id="daftarBuku" aria-label="Pilih buku" hidden></div>
@@ -650,7 +659,7 @@ function bangunCatatan(i) {
       tombolBuka('daftar', 'Centang, titik, angka', IKON_BUKA.daftar), tombolBuka('gaya', 'Gaya huruf', IKON_BUKA.gaya),
       tombolAlat('undo', NAMA_ALAT.undo, IKON_LANGKAH.undo, () => langkah(el.catatan, -1)),
       tombolAlat('redo', NAMA_ALAT.redo, IKON_LANGKAH.redo, () => langkah(el.catatan, 1)),
-      selesai, h('div', { className: 'nomor', textContent: i + 1 })));
+      selesai, h('div', { className: 'nomor', textContent: i + 1 }), tombolLampu()));
   // Membaca dulu; ketuk 2x baru mengedit
   const modeEdit = ya => {
     if (!ya) bukaPilihan('');
@@ -810,7 +819,7 @@ function bangunDaftar() {
   });
   return h('section', { className: 'hal daftar' }, judul, isi,
     h('div', { className: 'nomor', textContent: '1' }),
-    tombolAlat('tambah', 'Tambah bab', '<path d="M12 5v14M5 12h14"/>', dialogTambah));
+    tombolAlat('tambah', 'Tambah bab', '<path d="M12 5v14M5 12h14"/>', dialogTambah), tombolLampu());
 }
 
 /* ---------- Urutan & hapus bab (lewat Menu saat bab dibuka) ---------- */
@@ -835,20 +844,24 @@ function bukaDialog(...isi) {
 }
 const tutup = () => $('dialog').close();
 const bebas = () => typeof data.bebas === 'string' ? data.bebas : ''; // catatan bebas, satu untuk tiap buku
-function aturLampu() { // menyala bila ada isinya
+const IKON_LAMPU = '<path class="sinar" d="M12 1.2v1.6M4.4 4.4l1.2 1.2M19.6 4.4l-1.2 1.2M1.8 11.5h1.6M20.6 11.5h1.6"/><path class="bohlam" d="M9.3 17.5v-1.6a5.6 5.6 0 1 1 5.4 0v1.6z"/><path d="M9.8 20.2h4.4M11 22.6h2"/>';
+const tombolLampu = () => tandaiLampu(tombolAlat('lampu', '', IKON_LAMPU, bukaBebas));
+function tandaiLampu(t) { // menyala bila ada isinya
   const ada = !!bebas().trim(), nama = 'Catatan bebas' + (ada ? '' : ' (kosong)');
-  $('lampu').classList.toggle('nyala', ada);
-  $('lampu').setAttribute('aria-label', nama); $('lampu').title = nama;
+  t.classList.toggle('nyala', ada); t.setAttribute('aria-haspopup', 'dialog');
+  t.setAttribute('aria-label', nama); t.title = nama;
+  return t;
 }
-$('lampu').onclick = () => {
+const aturLampu = () => bukuEl.querySelectorAll('.lampu').forEach(tandaiLampu);
+function bukaBebas() {
   selesaikanBalik(); tutupDaftar();
   const ta = h('textarea', { value: bebas(), placeholder: 'Tulis apa saja di sini…', oninput: () => { data.bebas = ta.value; aturLampu(); simpanNanti(); } });
   ta.setAttribute('aria-label', 'Catatan bebas');
-  bukaDialog(h('div', { className: 'judultempel' }, h('h3', { textContent: 'Catatan bebas', tabIndex: -1 }),
+  bukaDialog(h('div', { className: 'judultempel' }, h('div', {}, h('h3', { textContent: 'Catatan bebas', tabIndex: -1 }), h('small', { textContent: data.judul.trim() || 'Tanpa judul' })),
     tombolAlat('', 'Tutup', '<path d="M6 6l12 12M18 6L6 18"/>', tutup)), ta);
   $('dialog').className = 'tempel';
   (ta.value ? $('dialog').querySelector('h3') : ta).focus(); // sudah ada isinya: dibaca dulu, keyboard tidak langsung muncul
-};
+}
 $('dialog').addEventListener('close', simpanSegera);
 $('dialog').addEventListener('pointerdown', e => { // ketuk di luar kertas
   const k = $('dialog').getBoundingClientRect();

@@ -1,4 +1,4 @@
-- Tombol lampu di kanan atas: catatan bebas untuk tiap buku.
-- Sub bab otomatis miring dan berstabilo kuning.
-- Di daftar isi, geser ke kiri untuk membuka lagi halaman terakhir.
-- Tombol tambah bab lebih kecil.
+- Tombol lampu pindah ke kanan bawah, kertas catatannya sekarang lurus.
+- Nama buku tertulis di catatan bebas, karena tiap buku punya catatannya sendiri.
+- Tanda panah di logo WorkBook untuk membuka daftar buku.
+- Bar navigasi bawah berwarna hijau seperti header.
