@@ -7,6 +7,8 @@ import android.content.pm.PackageInstaller;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
@@ -337,6 +339,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void pasangUpdate() {
             runOnUiThread(MainActivity.this::mulaiUpdate);
+        }
+
+        /** Layar cetak Android: bisa "Simpan sebagai PDF" atau langsung ke printer. Isinya #cetak di index.html. */
+        @JavascriptInterface
+        public void cetak(String nama) {
+            runOnUiThread(() -> {
+                try {
+                    PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+                    pm.print(nama, web.createPrintDocumentAdapter(nama), new PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4).build());
+                } catch (RuntimeException e) {
+                    Log.e(TAG, "Tidak bisa mencetak", e);
+                    pesan("HP ini tidak bisa mencetak PDF.");
+                }
+            });
         }
 
         @JavascriptInterface

@@ -1,5 +1,5 @@
-- Sub bab: blok tulisan di halaman, lalu ketuk "Jadikan sub bab". Ketuk di daftar isi untuk langsung ke barisnya.
-- Sub bab lama digabung ke halaman babnya.
-- Bisa punya beberapa buku: ketuk judul di kiri atas.
-- Nama bab diganti di halamannya. Pindah dan hapus bab ada di Menu.
-- Daftar isi lebih rapat dan pinggir bawah layar hitam.
+- Ketuk 2x di halaman untuk mulai menulis. Centang merah di kanan bawah untuk menyimpan.
+- Daftar centang, titik, dan angka. Enter otomatis melanjutkan; ketuk kotaknya untuk mencentang.
+- Gaya huruf: blok tulisan, ketuk Aa, lalu pilih tebal, miring, atau stabilo.
+- Tombol undo dan redo.
+- Cetak PDF halaman yang sedang terbuka, lewat ikon titik tiga di kanan atas.
