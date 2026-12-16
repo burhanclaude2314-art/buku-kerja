@@ -1,1 +1,1 @@
-- Widget Work Task: bagian bawah (Tambah work task dan pintasan app) tingginya tetap pas isi; saat ukuran widget diubah, hanya daftar task yang menyesuaikan.
+- Pintasan app: bagian Di widget tampil seperti widget (5 kolom, ikon dan nama). Tahan lalu geser ikon untuk mengatur urutan.

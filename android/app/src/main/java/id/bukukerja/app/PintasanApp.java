@@ -9,7 +9,6 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -17,13 +16,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.ItemTouchHelper;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.Collator;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -34,7 +32,8 @@ import java.util.Set;
 /**
  * Pilih aplikasi terpasang yang tampil sebagai ikon di widget Work Task, dan atur urutannya.
  * Dibuka dari menu ⋮ "Pintasan app" atau dari tombol + di widget.
- * Bagian "Di widget" selalu lengkap dan bisa diseret lewat ≡; pencarian hanya menyaring "Semua aplikasi".
+ * Bagian "Di widget" tampil seperti di widget (5 kolom, ikon dan nama) dan diatur dengan tahan lalu geser;
+ * pencarian hanya menyaring "Semua aplikasi".
  * Setiap ketukan dan setiap seretan yang dilepas langsung tersimpan dan menggambar ulang widget.
  */
 public class PintasanApp extends Activity {
@@ -43,7 +42,7 @@ public class PintasanApp extends Activity {
         Aplikasi(String paket, String nama) { this.paket = paket; this.nama = nama; }
     }
 
-    private static final int JUDUL = 0, BARIS = 1;
+    private static final int JUDUL = 0, BARIS = 1, SEL = 2, KOLOM = 5;
 
     private final Map<String, Aplikasi> semua = new HashMap<>();
     private final List<Aplikasi> urutNama = new ArrayList<>();
@@ -65,7 +64,11 @@ public class PintasanApp extends Activity {
         kosong = findViewById(R.id.pintasan_kosong);
 
         RecyclerView daftar = findViewById(R.id.pintasan_daftar);
-        daftar.setLayoutManager(new LinearLayoutManager(this));
+        GridLayoutManager susunan = new GridLayoutManager(this, KOLOM);
+        susunan.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override public int getSpanSize(int i) { return indeksDipilih(i) < 0 ? KOLOM : 1; }   // hanya sel "Di widget" yang 5 kolom
+        });
+        daftar.setLayoutManager(susunan);
         adapter = new Penampil();
         daftar.setAdapter(adapter);
         seret = new ItemTouchHelper(new Seret());
@@ -147,7 +150,7 @@ public class PintasanApp extends Activity {
 
     private void tulisHitung() {
         hitung.setText(dipilih.isEmpty() ? "Ketuk aplikasi untuk memasangnya di widget Work Task."
-                : dipilih.size() + " aplikasi di widget. Ketuk untuk melepas, seret ≡ untuk mengatur urutan.");
+                : dipilih.size() + " aplikasi di widget. Ketuk ikon untuk melepas, tahan lalu geser untuk mengatur urutan.");
     }
 
     /** Posisi baris di daftar sebagai indeks di dipilih, atau -1 bila bukan baris "Di widget". */
@@ -171,24 +174,18 @@ public class PintasanApp extends Activity {
 
     private class Penampil extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         @Override public int getItemCount() { return isi.size(); }
-        @Override public int getItemViewType(int i) { return isi.get(i) instanceof String ? JUDUL : BARIS; }
+        @Override public int getItemViewType(int i) { return isi.get(i) instanceof String ? JUDUL : indeksDipilih(i) >= 0 ? SEL : BARIS; }
 
         @NonNull
         @Override
-        @SuppressLint("ClickableViewAccessibility")
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup induk, int jenis) {
-            View v = getLayoutInflater().inflate(jenis == JUDUL ? R.layout.pintasan_judul : R.layout.pintasan_baris, induk, false);
+            int tata = jenis == JUDUL ? R.layout.pintasan_judul : jenis == SEL ? R.layout.pintasan_sel : R.layout.pintasan_baris;
+            View v = getLayoutInflater().inflate(tata, induk, false);
             RecyclerView.ViewHolder h = new RecyclerView.ViewHolder(v) { };
-            if (jenis == BARIS) {
-                v.setOnClickListener(x -> {
-                    int i = h.getBindingAdapterPosition();
-                    if (i != RecyclerView.NO_POSITION) pilih(((Aplikasi) isi.get(i)).paket);
-                });
-                v.findViewById(R.id.pintasan_geser).setOnTouchListener((x, e) -> {
-                    if (e.getActionMasked() == MotionEvent.ACTION_DOWN) seret.startDrag(h);
-                    return false;
-                });
-            }
+            if (jenis != JUDUL) v.setOnClickListener(x -> {
+                int i = h.getBindingAdapterPosition();
+                if (i != RecyclerView.NO_POSITION) pilih(((Aplikasi) isi.get(i)).paket);
+            });
             return h;
         }
 
@@ -200,27 +197,30 @@ public class PintasanApp extends Activity {
                 return;
             }
             Aplikasi a = (Aplikasi) o;
-            boolean ya = dipilih.contains(a.paket);
             View v = h.itemView;
             ((ImageView) v.findViewById(R.id.pintasan_ikon)).setImageDrawable(ikonDari(a.paket));
             ((TextView) v.findViewById(R.id.pintasan_nama)).setText(a.nama);
-            ((ImageView) v.findViewById(R.id.pintasan_centang)).setImageResource(ya ? R.drawable.tugas_selesai : R.drawable.tugas_belum);
-            v.findViewById(R.id.pintasan_geser).setVisibility(ya ? View.VISIBLE : View.INVISIBLE);
-            v.setContentDescription((ya ? "Ada di widget: " : "Belum di widget: ") + a.nama);
+            if (h.getItemViewType() == SEL) {
+                v.setContentDescription("Di widget: " + a.nama + ". Ketuk untuk melepas, tahan lalu geser untuk memindah.");
+                return;
+            }
+            ((ImageView) v.findViewById(R.id.pintasan_centang)).setImageResource(R.drawable.tugas_belum);
+            v.findViewById(R.id.pintasan_geser).setVisibility(View.GONE);
+            v.setContentDescription("Belum di widget: " + a.nama);
         }
     }
 
-    /** Seret ≡ hanya di bagian "Di widget"; urutan tersimpan saat baris dilepas. */
+    /** Tahan lalu geser hanya di bagian "Di widget", ke segala arah seperti di widget; urutan tersimpan saat dilepas. */
     private class Seret extends ItemTouchHelper.Callback {
         private boolean berubah;
 
-        @Override public boolean isLongPressDragEnabled() { return false; }
+        @Override public boolean isLongPressDragEnabled() { return true; }
         @Override public boolean isItemViewSwipeEnabled() { return false; }
         @Override public void onSwiped(@NonNull RecyclerView.ViewHolder h, int arah) { }
 
         @Override
         public int getMovementFlags(@NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder h) {
-            return indeksDipilih(h.getBindingAdapterPosition()) < 0 ? 0 : makeMovementFlags(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
+            return indeksDipilih(h.getBindingAdapterPosition()) < 0 ? 0 : makeMovementFlags(ItemTouchHelper.UP | ItemTouchHelper.DOWN | ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT, 0);
         }
 
         @Override
@@ -228,8 +228,8 @@ public class PintasanApp extends Activity {
             int dari = h.getBindingAdapterPosition(), ke = tujuan.getBindingAdapterPosition();
             int a = indeksDipilih(dari), b = indeksDipilih(ke);
             if (a < 0 || b < 0) return false;   // tidak boleh keluar dari bagian "Di widget"
-            Collections.swap(dipilih, a, b);
-            Collections.swap(isi, dari, ke);
+            dipilih.add(b, dipilih.remove(a));   // di grid target bisa tidak bersebelahan, jadi pindah, bukan tukar
+            isi.add(ke, isi.remove(dari));
             adapter.notifyItemMoved(dari, ke);
             berubah = true;
             return true;
@@ -240,7 +240,8 @@ public class PintasanApp extends Activity {
             super.onSelectedChanged(h, keadaan);
             if (h != null && keadaan == ItemTouchHelper.ACTION_STATE_DRAG) {
                 h.itemView.setTranslationZ(8 * getResources().getDisplayMetrics().density);
-                h.itemView.setBackgroundColor(0xFFFFFFFF);
+                h.itemView.setScaleX(1.12f);
+                h.itemView.setScaleY(1.12f);
             }
         }
 
@@ -248,7 +249,8 @@ public class PintasanApp extends Activity {
         public void clearView(@NonNull RecyclerView r, @NonNull RecyclerView.ViewHolder h) {
             super.clearView(r, h);
             h.itemView.setTranslationZ(0);
-            h.itemView.setBackgroundColor(0xFFF8F2E2);
+            h.itemView.setScaleX(1f);
+            h.itemView.setScaleY(1f);
             if (berubah) {
                 berubah = false;
                 simpan();
