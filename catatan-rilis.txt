@@ -1,1 +1,1 @@
-- Pintasan app di widget: ikon sebesar layar utama HP, lengkap dengan nama aplikasi, 5 kolom.
+- Widget Work Task: bagian bawah (Tambah work task dan pintasan app) tingginya tetap pas isi; saat ukuran widget diubah, hanya daftar task yang menyesuaikan.

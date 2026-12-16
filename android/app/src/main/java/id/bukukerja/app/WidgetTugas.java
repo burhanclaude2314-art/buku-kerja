@@ -156,7 +156,7 @@ public class WidgetTugas extends AppWidgetProvider {
         v.setTextViewText(R.id.widget_kosong, baca(c) == null ? "Ketuk untuk memuat task" : "Belum ada task. Ketuk kolom di bawah.");
         v.setRemoteAdapter(R.id.widget_daftar, new Intent(c, Baris.class));
         v.setEmptyView(R.id.widget_daftar, R.id.widget_kosong);
-        v.setRemoteAdapter(R.id.widget_aplikasi, new Intent(c, Ikon.class));
+        pasangPintasan(c, v);
 
         Intent buka = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Intent tugas = new Intent(buka).putExtra("tugas", true);
@@ -168,12 +168,8 @@ public class WidgetTugas extends AppWidgetProvider {
         // Baris diketuk = centang. Id task-nya diisi sistem ke template ini, jadi template harus bisa diubah
         v.setPendingIntentTemplate(R.id.widget_daftar, PendingIntent.getBroadcast(c, 12, new Intent(c, WidgetTugas.class).setAction(CENTANG),
                 bendera | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)));
-        // Ikon pintasan diketuk: nama paketnya diisi sistem ke template ini
-        v.setPendingIntentTemplate(R.id.widget_aplikasi, PendingIntent.getActivity(c, 14, new Intent(c, BukaPintasan.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), bendera | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)));
         m.updateAppWidget(id, v);
         m.notifyAppWidgetViewDataChanged(id, R.id.widget_daftar);
-        m.notifyAppWidgetViewDataChanged(id, R.id.widget_aplikasi);
     }
 
     /** Baris-baris task untuk ListView di widget. */
@@ -211,60 +207,58 @@ public class WidgetTugas extends AppWidgetProvider {
         }
     }
 
-    /** Ikon aplikasi pilihan di baris pintasan, ditutup tombol + untuk mengatur. */
-    public static class Ikon extends RemoteViewsService {
-        @Override
-        public RemoteViewsFactory onGetViewFactory(Intent i) {
-            Context c = getApplicationContext();
-            PackageManager pm = c.getPackageManager();
-            return new RemoteViewsFactory() {
-                private final List<String> d = new ArrayList<>();
+    private static final int KOLOM = 5;
 
-                @Override public void onCreate() { }
-                @Override public void onDestroy() { }
-                @Override public int getCount() { return d.size() + 1; }
-                @Override public RemoteViews getLoadingView() { return null; }
-                @Override public int getViewTypeCount() { return 1; }
-                @Override public long getItemId(int i) { return i; }
-                @Override public boolean hasStableIds() { return false; }
-
-                @Override
-                public void onDataSetChanged() {
-                    d.clear();
-                    for (String p : aplikasi(c)) if (pm.getLaunchIntentForPackage(p) != null) d.add(p);   // yang sudah dihapus dari HP dilewati
-                }
-
-                @Override
-                public RemoteViews getViewAt(int i) {
-                    RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_ikon);
-                    if (i >= d.size()) {
-                        v.setImageViewResource(R.id.widget_ikon, R.drawable.pintasan_tambah);
-                        v.setTextViewText(R.id.widget_ikon_nama, "Atur");
-                        v.setContentDescription(R.id.widget_ikon_akar, c.getString(R.string.pintasan_atur));
-                        v.setOnClickFillInIntent(R.id.widget_ikon_akar, new Intent());
-                        return v;
-                    }
-                    String p = d.get(i);
-                    try {
-                        CharSequence nama = pm.getApplicationLabel(pm.getApplicationInfo(p, 0));
-                        v.setImageViewBitmap(R.id.widget_ikon, gambar(pm.getApplicationIcon(p)));
-                        v.setTextViewText(R.id.widget_ikon_nama, nama);
-                        v.setContentDescription(R.id.widget_ikon_akar, "Buka " + nama);
-                    } catch (PackageManager.NameNotFoundException e) {
-                        v.setImageViewResource(R.id.widget_ikon, android.R.drawable.sym_def_app_icon);
-                    }
-                    v.setOnClickFillInIntent(R.id.widget_ikon_akar, new Intent().putExtra("paket", p));
-                    return v;
-                }
-            };
+    /**
+     * Pintasan app sebagai baris-baris tetap berisi 5 ikon, ditutup tombol + Atur. Bukan daftar bergulir,
+     * jadi bagian gelap selalu setinggi isinya dan hanya daftar task yang ikut berubah saat ukuran widget diubah.
+     */
+    private static void pasangPintasan(Context c, RemoteViews v) {
+        PackageManager pm = c.getPackageManager();
+        List<String> d = new ArrayList<>();
+        for (String p : aplikasi(c)) if (pm.getLaunchIntentForPackage(p) != null) d.add(p);   // yang sudah dihapus dari HP dilewati
+        v.removeAllViews(R.id.widget_aplikasi);
+        int jumlah = d.size() + 1;
+        for (int awal = 0; awal < jumlah; awal += KOLOM) {
+            RemoteViews baris = new RemoteViews(c.getPackageName(), R.layout.widget_ikon_baris);
+            for (int k = awal; k < awal + KOLOM; k++) baris.addView(R.id.widget_ikon_baris, sel(c, pm, d, k));
+            v.addView(R.id.widget_aplikasi, baris);
         }
+    }
 
-        private static Bitmap gambar(Drawable d) {
-            int s = 144;   // ikon 44dp tetap tajam di layar padat
-            Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
-            d.setBounds(0, 0, s, s);
-            d.draw(new Canvas(b));
-            return b;
+    private static RemoteViews sel(Context c, PackageManager pm, List<String> d, int k) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_ikon);
+        int kunci = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        if (k > d.size()) {
+            v.setViewVisibility(R.id.widget_ikon_akar, android.view.View.INVISIBLE);   // pengisi agar kolom tetap lurus
+        } else if (k == d.size()) {
+            v.setImageViewResource(R.id.widget_ikon, R.drawable.pintasan_tambah);
+            v.setTextViewText(R.id.widget_ikon_nama, "Atur");
+            v.setContentDescription(R.id.widget_ikon_akar, c.getString(R.string.pintasan_atur));
+            v.setOnClickPendingIntent(R.id.widget_ikon_akar, PendingIntent.getActivity(c, 14, new Intent(c, PintasanApp.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), kunci));
+        } else {
+            String p = d.get(k);
+            try {
+                CharSequence nama = pm.getApplicationLabel(pm.getApplicationInfo(p, 0));
+                v.setImageViewBitmap(R.id.widget_ikon, gambar(pm.getApplicationIcon(p)));
+                v.setTextViewText(R.id.widget_ikon_nama, nama);
+                v.setContentDescription(R.id.widget_ikon_akar, "Buka " + nama);
+            } catch (PackageManager.NameNotFoundException e) {
+                v.setImageViewResource(R.id.widget_ikon, android.R.drawable.sym_def_app_icon);
+            }
+            // data berbeda per paket supaya tiap ikon punya PendingIntent sendiri
+            v.setOnClickPendingIntent(R.id.widget_ikon_akar, PendingIntent.getActivity(c, 40 + k, new Intent(c, BukaPintasan.class)
+                    .setData(android.net.Uri.fromParts("paket", p, null)).putExtra("paket", p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), kunci));
         }
+        return v;
+    }
+
+    private static Bitmap gambar(Drawable d) {
+        int s = 144;   // ikon 44dp tetap tajam di layar padat
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        d.setBounds(0, 0, s, s);
+        d.draw(new Canvas(b));
+        return b;
     }
 }

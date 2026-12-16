@@ -50,7 +50,6 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tugas" />
         </receiver>
         <service android:name=".WidgetTugas$Baris" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
-        <service android:name=".WidgetTugas$Ikon" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
         <activity android:name=".PintasanApp" android:label="@string/pintasan_app" android:theme="@style/PopupTugas" android:exported="false"
             android:taskAffinity="" android:excludeFromRecents="true" android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name=".BukaPintasan" android:theme="@android:style/Theme.NoDisplay" android:exported="false"
