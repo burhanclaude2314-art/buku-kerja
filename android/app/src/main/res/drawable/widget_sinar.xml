@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sinar tipis di belakang logo supaya logo tampak timbul. Logo menutup ~67% jari-jari, sinar terlihat di luarnya. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient android:type="radial" android:gradientRadius="50%">
+        <item android:offset="0" android:color="#1FFFFFFF" />
+        <item android:offset="0.64" android:color="#1AFFFFFF" />
+        <item android:offset="0.78" android:color="#0AFFFFFF" />
+        <item android:offset="1" android:color="#00FFFFFF" />
+    </gradient>
+</shape>

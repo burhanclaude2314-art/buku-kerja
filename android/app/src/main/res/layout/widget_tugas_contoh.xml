@@ -3,12 +3,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_kertas" android:orientation="vertical">
-    <ImageView
-        android:layout_width="110dp" android:layout_height="24dp" android:layout_marginStart="16dp" android:layout_marginTop="8dp"
-        android:src="@drawable/tulisan_work_task" android:contentDescription="@string/widget_tugas" />
-    <TextView
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginEnd="14dp"
-        android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#667085" android:text="@string/widget_contoh_hitung" />
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="8dp" android:layout_marginEnd="14dp"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView
+            android:layout_width="110dp" android:layout_height="24dp"
+            android:src="@drawable/tulisan_work_task" android:contentDescription="@string/widget_tugas" />
+        <TextView
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+            android:gravity="end" android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#667085" android:text="@string/widget_contoh_hitung" />
+    </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:paddingTop="2dp">
 <LinearLayout 
     
@@ -27,14 +31,13 @@
         android:maxLines="1" android:ellipsize="end" android:fontFamily="serif" android:textSize="15sp" android:textColor="#1F2D47" android:text="@string/widget_contoh_2" />
 </LinearLayout>
     </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2D8BF" />
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="48dp"
+        android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/widget_bawah"
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="14dp">
         <ImageView
             android:layout_width="48dp" android:layout_height="48dp"
             android:paddingStart="10dp" android:paddingTop="8dp" android:paddingEnd="6dp" android:paddingBottom="8dp"
-            android:scaleType="fitCenter" android:src="@mipmap/ic_launcher" android:contentDescription="@string/widget_buka" />
+            android:scaleType="fitCenter" android:background="@drawable/widget_sinar" android:src="@mipmap/ic_launcher" android:contentDescription="@string/widget_buka" />
         <LinearLayout
             android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1"
             android:background="@drawable/widget_kolom" android:gravity="center_vertical" android:orientation="horizontal"

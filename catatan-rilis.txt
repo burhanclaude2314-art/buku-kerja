@@ -1,1 +1,1 @@
-- Widget Work Task: judul dan hitungan selesai di atas, logo dan kolom Tambah work task di bawah.
+- Widget Work Task: bar logo dan kolom Tambah work task berlatar warna logo aplikasi (#20373D), logo diberi sinar tipis, hitungan selesai sebaris di kanan judul.
