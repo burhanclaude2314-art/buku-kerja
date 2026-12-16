@@ -1,1 +1,1 @@
-- Pintasan app: bagian Di widget tampil seperti widget (5 kolom, ikon dan nama). Tahan lalu geser ikon untuk mengatur urutan.
+- Pop-up Work Task: huruf task sama dengan isi buku (Georgia 14).
