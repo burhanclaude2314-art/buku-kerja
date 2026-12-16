@@ -12,6 +12,8 @@
     <string name="tambah">Tambah</string>
     <string name="batal">Batal</string>
     <string name="pesan_masuk">Pesan masuk</string>
+    <string name="transparansi">Transparansi latar</string>
+    <string name="transparansi_ket">Geser ke kanan supaya wallpaper terlihat di balik widget. Tulisan dan ikon tetap jelas.</string>
     <string name="pintasan_app">Pintasan app</string>
     <string name="pintasan_atur">Atur pintasan app</string>
     <string name="cari_aplikasi">Cari aplikasi</string>

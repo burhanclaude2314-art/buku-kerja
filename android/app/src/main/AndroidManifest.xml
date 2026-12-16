@@ -52,6 +52,13 @@
         <service android:name=".WidgetTugas$Baris" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
         <activity android:name=".PintasanApp" android:label="@string/pintasan_app" android:theme="@style/PopupTugas" android:exported="false"
             android:taskAffinity="" android:excludeFromRecents="true" android:windowSoftInputMode="stateHidden|adjustResize" />
+        <!-- Setelan widget (transparansi): dibuka launcher saat widget ditahan, jadi harus exported -->
+        <activity android:name=".AturWidget" android:label="@string/transparansi" android:theme="@style/PopupTugas" android:exported="true"
+            android:taskAffinity="" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <activity android:name=".BukaPintasan" android:theme="@android:style/Theme.NoDisplay" android:exported="false"
             android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
         <receiver android:name=".HasilPasang" android:exported="false" />

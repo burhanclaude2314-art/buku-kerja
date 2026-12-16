@@ -31,7 +31,7 @@ import java.util.List;
  * {id, selesai} = centang, {id, teks} = task baru.
  */
 public class WidgetTugas extends AppWidgetProvider {
-    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi", PESAN = "pesan_baru";
+    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi", PESAN = "pesan_baru", TRANSPARAN = "transparan";
     private static final String CENTANG = "id.bukukerja.app.CENTANG";
 
     /** Salinan baru dari halaman: [{id, teks, selesai}]. */
@@ -63,6 +63,16 @@ public class WidgetTugas extends AppWidgetProvider {
 
     static synchronized void simpanAplikasi(Context c, List<String> paket) {
         simpanan(c).edit().putString(APLIKASI, new JSONArray(paket).toString()).commit();
+        gambarUlang(c);
+    }
+
+    /** Transparansi latar widget dalam persen (0 = penuh, 90 = hampir tembus), dari Setelan widget. */
+    static int transparan(Context c) {
+        return simpanan(c).getInt(TRANSPARAN, 0);
+    }
+
+    static synchronized void simpanTransparan(Context c, int persen) {
+        simpanan(c).edit().putInt(TRANSPARAN, persen).commit();
         gambarUlang(c);
     }
 
@@ -178,7 +188,11 @@ public class WidgetTugas extends AppWidgetProvider {
         Intent tugas = new Intent(buka).putExtra("tugas", true);
         int bendera = PendingIntent.FLAG_UPDATE_CURRENT;
         v.setOnClickPendingIntent(R.id.widget_logo, PendingIntent.getActivity(c, 10, buka, bendera | PendingIntent.FLAG_IMMUTABLE));
-        v.setOnClickPendingIntent(R.id.widget_akar, PendingIntent.getActivity(c, 11, tugas, bendera | PendingIntent.FLAG_IMMUTABLE));
+        // hanya bagian kertas yang membuka Work Task; latar gelap di bawah sengaja tidak bisa diketuk
+        v.setOnClickPendingIntent(R.id.widget_kertas_atas, PendingIntent.getActivity(c, 11, tugas, bendera | PendingIntent.FLAG_IMMUTABLE));
+        int tebal = Math.round(255 * (100 - transparan(c)) / 100f);
+        v.setInt(R.id.widget_latar_atas, "setImageAlpha", tebal);
+        v.setInt(R.id.widget_latar_bawah, "setImageAlpha", tebal);
         v.setOnClickPendingIntent(R.id.widget_masuk, PendingIntent.getActivity(c, 15, new Intent(buka).putExtra("masuk", true),
                 bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_tambah, PendingIntent.getActivity(c, 13, new Intent(c, TambahTugas.class)

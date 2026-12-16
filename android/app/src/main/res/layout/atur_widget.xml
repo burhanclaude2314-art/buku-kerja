@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="18dp">
+    <ImageView android:layout_width="128dp" android:layout_height="28dp" android:src="@drawable/tulisan_work_task" android:contentDescription="@string/widget_tugas" />
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <TextView
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/transparansi" android:textSize="16sp" android:textColor="#1F2D47" />
+        <TextView android:id="@+id/atur_angka"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="16sp" android:textStyle="bold" android:textColor="#1F2D47" />
+    </LinearLayout>
+    <!-- langkah 5%, 0 sampai 100% -->
+    <SeekBar android:id="@+id/atur_geser"
+        android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="4dp"
+        android:max="20" android:progressTint="#20373D" android:thumbTint="#20373D" android:contentDescription="@string/transparansi" />
+    <TextView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/transparansi_ket" android:textSize="13sp" android:textColor="#667085" />
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+        android:gravity="end" android:orientation="horizontal">
+        <Button android:id="@+id/atur_selesai" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:background="@drawable/tombol_tinta" android:paddingStart="18dp" android:paddingEnd="18dp" android:text="@string/selesai"
+            android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="15sp" />
+    </LinearLayout>
+</LinearLayout>
