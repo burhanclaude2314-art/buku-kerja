@@ -1,1 +1,1 @@
-- Pintasan app: pasang ikon aplikasi pilihan di widget Work Task, di bawah kolom Tambah work task. Atur lewat tombol + di widget atau menu ⋮ → Pintasan app.
+- Pintasan app: urutan ikon di widget bisa diatur. Buka Pintasan app, lalu seret ≡ di bagian Di widget.

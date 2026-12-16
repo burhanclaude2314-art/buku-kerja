@@ -14,9 +14,9 @@
         android:hint="@string/cari_aplikasi" android:textColorHint="#667085" android:textColor="#1F2D47" android:textSize="15sp"
         android:inputType="text" android:imeOptions="actionSearch" android:maxLines="1" android:importantForAutofill="no" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="360dp" android:layout_marginTop="8dp">
-        <ListView android:id="@+id/pintasan_daftar"
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/pintasan_daftar"
             android:layout_width="match_parent" android:layout_height="match_parent"
-            android:divider="@null" android:dividerHeight="0dp" android:fadeScrollbars="true" />
+            android:scrollbars="vertical" android:fadeScrollbars="true" />
         <TextView android:id="@+id/pintasan_kosong"
             android:layout_width="match_parent" android:layout_height="match_parent"
             android:gravity="center" android:text="@string/memuat_aplikasi" android:textSize="14sp" android:textColor="#667085" />

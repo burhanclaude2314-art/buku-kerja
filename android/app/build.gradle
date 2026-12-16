@@ -47,6 +47,7 @@ android {
 
 dependencies {
     implementation 'com.google.firebase:firebase-messaging:24.0.3'   // notifikasi pesan masuk
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'   // Pintasan app: urutan diatur dengan seret
 }
 
 // index.html di akar repo adalah satu-satunya sumber tampilan aplikasi
