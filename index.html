@@ -256,6 +256,8 @@ dialog.surat::before{background:var(--kertas);border-radius:4px}
 .daftartugas [aria-checked=true]{color:var(--pudar)}
 .daftartugas [aria-checked=true]>span{text-decoration:line-through}
 .daftartugas [aria-checked=true] svg{border-color:#3f9a50;background:#3f9a50;stroke:#fff}
+.daftartugas .tugas[hidden]{display:none}
+.daftartugas .ubahtugas{display:block;width:100%;height:auto;min-height:48px;margin:0;padding:11px 8px 11px 38px;font:14px/24px var(--huruf);border:0;border-radius:0;background:#fffdf7;box-shadow:inset 0 -2px var(--tinta)}
 .daftartugas .hapustugas{position:absolute;top:0;right:0;bottom:0;width:88px;background:#a12c28;color:#fff;font-weight:500;visibility:hidden}
 .daftartugas .terbuka .hapustugas,.daftartugas .digeser .hapustugas{visibility:visible}
 .daftartugas .terbuka .tugas{transform:translateX(-88px)}
@@ -1464,7 +1466,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sega
 
 /* ---------- Work Task (task harian) ----------
    Satu daftar untuk seluruh aplikasi: [{ id, teks, selesai }], urutannya sesuai susunan. Tetap ada sampai dihapus. */
-const KUNCI_TUGAS = 'buku-kerja-tugas', LEBAR_HAPUS = 88, TEKAN_LAMA = 400;
+const KUNCI_TUGAS = 'buku-kerja-tugas', LEBAR_HAPUS = 88, TEKAN_LAMA = 400, KETUK_DUA = 350;
 const tugasSah = d => Array.isArray(d) ? d.filter(t => t && typeof t.id === 'string' && typeof t.teks === 'string')
   .map(t => ({ id: t.id, teks: t.teks, selesai: t.selesai === true })) : [];
 let tugas = [];
@@ -1488,6 +1490,7 @@ function terimaUbahanTugas() { // centang dan task baru dari widget
     const t = tugas.find(t => t.id === x.id);
     if (typeof x.teks !== 'string') { if (t) t.selesai = x.selesai === true; }
     else if (!t) tugas.push({ id: x.id, teks: x.teks, selesai: false });
+    else if (x.ubah === true) t.teks = x.teks; // diubah lewat ketuk 2x di widget
   }
   if (!tulis(KUNCI_TUGAS, tugas)) return; // gagal disimpan: tetap di antrean widget
   Android.ubahanTugasDiterima(ubahan.length);
@@ -1567,10 +1570,36 @@ function barisTugas(t, segar) {
   const hapus = h('button', { type: 'button', className: 'hapustugas', textContent: 'Hapus', onclick: () => {
     tugas = tugas.filter(x => x !== t); simpanTugas(); li.remove(); segar();
   } });
-  isi.onclick = () => { t.selesai = !t.selesai; isi.setAttribute('aria-checked', t.selesai); simpanTugas(); segar(); };
+  let ketukAkhir = 0;
+  isi.onclick = () => { // ketuk = centang; ketuk 2x = centang kembali seperti semula lalu ubah teksnya
+    const kini = performance.now(), dua = kini - ketukAkhir < KETUK_DUA;
+    ketukAkhir = dua ? 0 : kini;
+    t.selesai = !t.selesai; isi.setAttribute('aria-checked', t.selesai); simpanTugas(); segar();
+    if (dua) ubahTeksTugas(t, li, isi);
+  };
   const li = h('li', {}, hapus, isi);
   li.dataset.id = t.id;
   return li;
+}
+function ubahTeksTugas(t, li, isi) {
+  const kolom = h('input', { className: 'ubahtugas', value: t.teks, maxLength: 200, autocomplete: 'off', enterKeyHint: 'done' });
+  kolom.setAttribute('aria-label', 'Ubah task');
+  let beres = false;
+  const tutup = simpan => {
+    if (beres) return;
+    beres = true;
+    const baru = kolom.value.trim();
+    if (simpan && baru && baru !== t.teks) { t.teks = baru; isi.lastChild.textContent = baru; simpanTugas(); }
+    kolom.remove(); isi.hidden = false;
+  };
+  kolom.onkeydown = e => {
+    e.stopPropagation(); // Delete dan Alt+panah di sini untuk teks, bukan untuk daftar
+    if (e.key !== 'Enter' && e.key !== 'Escape') return;
+    e.preventDefault(); tutup(e.key === 'Enter'); isi.focus();
+  };
+  kolom.onblur = () => tutup(true);
+  isi.hidden = true; li.append(kolom);
+  kolom.focus(); kolom.setSelectionRange(kolom.value.length, kolom.value.length);
 }
 function urutkanTugas(daftar) { // susunan di layar menjadi susunan tersimpan
   const ke = new Map([...daftar.children].map((li, i) => [li.dataset.id, i]));

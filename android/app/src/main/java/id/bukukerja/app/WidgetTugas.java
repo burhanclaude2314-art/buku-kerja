@@ -13,6 +13,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.os.SystemClock;
 import android.util.Log;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
@@ -28,11 +29,12 @@ import java.util.List;
  * Widget Work Task di layar utama. Daftar aslinya ada di localStorage halaman; setiap berubah, halaman mengirim salinannya
  * ke sini lewat Android.simpanTugas.
  * Centang dan task baru dari widget langsung tampil di salinan, dan dicatat di antrean UBAHAN sampai halaman menerimanya:
- * {id, selesai} = centang, {id, teks} = task baru.
+ * {id, selesai} = centang, {id, teks} = task baru, {id, teks, ubah: true} = teks task diubah.
  */
 public class WidgetTugas extends AppWidgetProvider {
     private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi", PESAN = "pesan_baru", TRANSPARAN = "transparan",
-            REF_BUKU = "ref_buku", REF_JUDUL = "ref_judul";
+            REF_BUKU = "ref_buku", REF_JUDUL = "ref_judul",
+            KETUK_ID = "ketuk_id", KETUK_JAM = "ketuk_jam";
     private static final String CENTANG = "id.bukukerja.app.CENTANG";
 
     /** Salinan baru dari halaman: [{id, teks, selesai}]. */
@@ -49,6 +51,15 @@ public class WidgetTugas extends AppWidgetProvider {
         String id = Long.toString(System.currentTimeMillis(), 36) + Long.toString((long) (Math.random() * 60466176), 36);
         try {
             ubah(c, new JSONObject().put("id", id).put("teks", teks));
+        } catch (JSONException e) {
+            Log.e("BukuKerja", "Task tidak tersimpan", e);
+        }
+    }
+
+    /** Teks task diubah dari pop-up (ketuk 2x di daftar widget). */
+    static void ubahTeks(Context c, String id, String teks) {
+        try {
+            ubah(c, new JSONObject().put("id", id).put("teks", teks).put("ubah", true));
         } catch (JSONException e) {
             Log.e("BukuKerja", "Task tidak tersimpan", e);
         }
@@ -166,6 +177,7 @@ public class WidgetTugas extends AppWidgetProvider {
             if (id.equals(d.getJSONObject(i).optString("id"))) t = d.getJSONObject(i);
         if (x.has("teks")) {
             if (t == null) d.put(new JSONObject().put("id", id).put("teks", x.getString("teks")).put("selesai", false));
+            else if (x.optBoolean("ubah")) t.put("teks", x.getString("teks"));
         } else if (t != null) t.put("selesai", x.getBoolean("selesai"));
     }
 
@@ -206,11 +218,37 @@ public class WidgetTugas extends AppWidgetProvider {
         }
         String id = i.getStringExtra("id");
         if (id == null) return;
+        Context a = c.getApplicationContext();
+        JSONObject t = cari(a, id);
+        if (t == null) return;
+        // Ketukan kedua di baris yang sama tak lama kemudian = ketuk 2x: centangnya dikembalikan dan pop-up ubah dibuka
+        SharedPreferences s = simpanan(a);
+        long kini = SystemClock.elapsedRealtime(), jam = s.getLong(KETUK_JAM, 0);
+        boolean dua = id.equals(s.getString(KETUK_ID, null)) && kini >= jam && kini - jam < KETUK_DUA;
+        s.edit().putString(KETUK_ID, dua ? null : id).putLong(KETUK_JAM, kini).commit();
         try {
-            ubah(c.getApplicationContext(), new JSONObject().put("id", id).put("selesai", i.getBooleanExtra("selesai", true)));
+            ubah(a, new JSONObject().put("id", id).put("selesai", !t.optBoolean("selesai")));
         } catch (JSONException e) {
             Log.e("BukuKerja", "Centang tidak tersimpan", e);
         }
+        if (!dua) return;
+        try {
+            a.startActivity(new Intent(a, TambahTugas.class).putExtra("id", id).putExtra("teks", t.optString("teks"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        } catch (RuntimeException e) {
+            Log.e("BukuKerja", "Pop-up ubah task tidak terbuka", e);
+        }
+    }
+
+    private static final long KETUK_DUA = 500;   // ms antara dua ketukan yang dihitung sebagai ketuk 2x
+
+    private static synchronized JSONObject cari(Context c, String id) {
+        JSONArray d = larik(c, KUNCI);
+        for (int i = 0; i < d.length(); i++) {
+            JSONObject t = d.optJSONObject(i);
+            if (t != null && id.equals(t.optString("id"))) return t;
+        }
+        return null;
     }
 
     @Override
@@ -254,7 +292,7 @@ public class WidgetTugas extends AppWidgetProvider {
                 bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_tambah, PendingIntent.getActivity(c, 13, new Intent(c, TambahTugas.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), bendera | PendingIntent.FLAG_IMMUTABLE));
-        // Baris diketuk = centang. Id task-nya diisi sistem ke template ini, jadi template harus bisa diubah
+        // Baris diketuk = centang, ketuk 2x = ubah teks. Id task-nya diisi sistem ke template ini, jadi template harus bisa diubah
         v.setPendingIntentTemplate(R.id.widget_daftar, PendingIntent.getBroadcast(c, 12, new Intent(c, WidgetTugas.class).setAction(CENTANG),
                 bendera | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)));
         m.updateAppWidget(id, v);
