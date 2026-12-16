@@ -60,6 +60,9 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 #daftarBuku button::before{content:"";flex:none;width:18px}
 #daftarBuku [aria-current]{font-weight:700}
 #daftarBuku [aria-current]::before{content:"✓";color:var(--pita)}
+#daftarBuku .urgent{color:#c2405a;font-weight:700;background:#fff0f3;margin-bottom:4px}
+#daftarBuku .urgent::before{content:"!";text-align:center}
+#daftarBuku .urgent em{margin-left:auto;font:700 11px/18px var(--ui);font-style:normal;background:#d9506a;color:#fff;border-radius:9px;padding:0 7px}
 #daftarBuku .baru{margin-top:6px;border-top:1px solid var(--tepi);border-radius:0 0 6px 6px;font-weight:500}
 #daftarBuku .baru::before{content:"+";font-size:19px}
 .catatanrilis{white-space:pre-line;margin-top:8px;overflow-wrap:anywhere}
@@ -160,6 +163,17 @@ button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
 .grupbab .baris{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .baris.sub.urgent{background:#ffe1e8;box-shadow:inset 3px 0 #d9506a;border-radius:4px}
 .jumlahurgent{flex:none;align-self:center;margin-left:8px;padding:0 7px;border-radius:9px;background:#d9506a;color:#fff;font:700 11px/18px var(--ui)}
+.urgentdepan{z-index:3}
+.urgentdepan h2{text-align:center;font:700 20px/32px var(--huruf);color:#c2405a;margin:0}
+.urgentdepan .ringkas{text-align:center;font:12px/18px var(--ui);color:#8a6b72;margin:0 0 6px}
+.bukuurgent{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font:700 11px/16px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--pudar)}
+.bukuurgent::after{content:"";flex:1;border-bottom:1px solid var(--garis)}
+.kartuurgent{display:flex;flex-direction:column;width:100%;margin-bottom:8px;padding:8px 10px 8px 13px;text-align:left;background:#fff4f6;border:1px solid #f2b8c4;box-shadow:inset 3px 0 #d9506a;border-radius:8px}
+.kartuurgent .atas{display:flex;align-items:baseline;gap:8px;width:100%}
+.kartuurgent b{font:italic 700 15px/22px var(--huruf);background:#ffb5c8;padding:0 3px;overflow-wrap:anywhere}
+.kartuurgent small{margin-left:auto;flex:none;font:12px var(--ui);color:#8a6b72}
+.kartuurgent .bab{font:12px/18px var(--ui);color:#8a6b72}
+.kartuurgent .lanjut{font:13px/20px var(--huruf);color:#4a4f5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .grupbab.angkat{position:relative;z-index:2;background:#fffdf7;box-shadow:0 6px 18px #0005;transition:none}
 .no{flex:none;min-width:24px;padding-right:8px;font-variant-numeric:tabular-nums}
 .teks{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -1149,7 +1163,7 @@ function mulaiKeTerakhir() { // dari daftar isi; bab yang sudah dihapus atau mil
   return true;
 }
 function tampil(i) {
-  selesaikanBalik(); tutupDaftar(); ingatHalaman();
+  selesaikanBalik(); tutupDaftar(); tutupUrgent(); ingatHalaman();
   const lama = halEl;
   kini = Math.max(0, Math.min(i, jumlahHal() - 1));
   halEl = bangun(kini);
@@ -1245,10 +1259,13 @@ function tutupDaftar() { // daftar buku dan menu
   }
 }
 $('home').onclick = () => { // di halaman isi: ke daftar isi; di daftar isi: pilih buku
+  if ($('halUrgent')) { tutupUrgent(); return perbaruiBilah(); }
   if (kini) return buka(0);
   if (!$('daftarBuku').hidden) return tutupDaftar();
   tutupDaftar(); simpanSegera(); // judul yang baru diketik ikut tampil
-  $('daftarBuku').replaceChildren(
+  const nUrgent = jumlahUrgent(), urgent = h('button', { className: 'urgent', onclick: () => bukaUrgent() }, 'Urgent',
+    nUrgent ? h('em', { textContent: nUrgent }) : null);
+  $('daftarBuku').replaceChildren(urgent,
     ...rak.buku.map(b => {
       const t = h('button', { textContent: b.judul.trim() || 'Tanpa judul', onclick: () => bukaBuku(b.id) });
       if (b.id === rak.aktif) t.setAttribute('aria-current', 'true');
@@ -1664,11 +1681,62 @@ $('berkas').onchange = async e => {
     }, 'ya');
 };
 
+/* ---------- Halaman Urgent: sub bab bertanda urgent dari semua buku ----------
+   Lembar di atas halaman buku. Muncul sendiri saat aplikasi dibuka bila ada yang urgent, dan lewat tombol rumah. */
+function kumpulUrgent() {
+  simpanSegera();
+  return rak.buku.map(bk => {
+    let d = bk.id === rak.aktif ? data : null;
+    if (!d) try { // hanya dibaca; buku yang gagal terbaca dilewati, tidak diubah
+      const m = localStorage.getItem(kunciBuku(bk.id));
+      d = m && perbarui(JSON.parse(m));
+      if (d && !sah(d)) d = null;
+    } catch (e) { console.error(e); d = null; }
+    const isi = [];
+    d?.bagian.forEach((b, i) => subTampil(b).forEach((s, n) => {
+      if (!s.urgent) return;
+      const lanjut = b.isi.slice(s.e).replace(/^\s+/, '').split('\n')[0].replace(/^[☐☑] /, '');
+      isi.push({ i, id: s.id, no: `${i + 1}.${n + 1}`, nama: namaSub(b, s), bab: b.judul, hal: i + 2, lanjut });
+    }));
+    return { id: bk.id, judul: (d?.judul || bk.judul).trim() || 'Tanpa judul', isi };
+  }).filter(g => g.isi.length);
+}
+const jumlahUrgent = () => kumpulUrgent().reduce((n, g) => n + g.isi.length, 0);
+function tutupUrgent() { $('halUrgent')?.remove(); }
+function bukaUrgent(otomatis) {
+  tutupDaftar(); tutupUrgent();
+  const grup = kumpulUrgent(), n = grup.reduce((n, g) => n + g.isi.length, 0);
+  if (!n && otomatis) return;
+  const isi = h('div', { className: 'isi' });
+  if (!n) isi.append(h('p', { className: 'kosong', textContent: 'Belum ada sub bab urgent. Tahan sub bab di daftar isi untuk menandainya.' }));
+  for (const g of grup) {
+    isi.append(h('div', { className: 'bukuurgent', textContent: g.judul }));
+    for (const u of g.isi) isi.append(h('button', { className: 'kartuurgent', onclick: () => keUrgent(g.id, u) },
+      h('span', { className: 'atas' }, h('b', { textContent: u.nama }), h('small', { textContent: 'hlm ' + u.hal })),
+      h('span', { className: 'bab', textContent: `${u.no} · ${u.bab.trim() || 'Tanpa judul'}` }),
+      u.lanjut ? h('span', { className: 'lanjut', textContent: u.lanjut }) : null));
+  }
+  const hal = h('div', { id: 'halUrgent', className: 'hal daftar urgentdepan' },
+    h('h2', { textContent: 'Urgent' }),
+    h('p', { className: 'ringkas', textContent: n ? `${n} sub bab dari ${grup.length} buku` : '' }), isi);
+  // geser di lembar ini bukan membalik halaman buku di bawahnya
+  for (const t of ['touchstart', 'touchmove', 'touchend']) hal.addEventListener(t, e => e.stopPropagation(), { passive: true });
+  bukuEl.append(hal);
+  $('home').setAttribute('aria-label', 'Tutup Urgent'); $('home').title = 'Tutup Urgent';
+}
+function keUrgent(idBuku, u) {
+  tutupUrgent();
+  if (idBuku !== rak.aktif) bukaBuku(idBuku); else if (kini) tampil(0);
+  const ke = data.bagian.findIndex((b, i) => i === u.i && subTampil(b).some(s => s.id === u.id));
+  if (ke >= 0) buka(ke + 1, u.id); else perbaruiBilah();
+}
+
 /* ---------- Aplikasi Android: update & tombol kembali ---------- */
 let update = null, ditawarkan = '', cekTerakhir = 0, kembaliTerakhir = 0;
 const tombolKembali = () => { // true = sudah ditangani halaman
   selesaikanBalik();
   if ($('dialog').open) (kembaliDialog || tutup)();
+  else if ($('halUrgent')) { tutupUrgent(); perbaruiBilah(); }
   else if (!$('daftarBuku').hidden || !$('daftarMenu').hidden) tutupDaftar();
   else if (kini) buka(0);
   else if (Date.now() - kembaliTerakhir < 2000) { kembaliTerakhir = 0; return false; } // tekan kedua: keluar
@@ -1759,6 +1827,7 @@ if (kotak.kode) {
   window.Android?.sambungPesan(kotak.kode, true);
   pesanBaru(window.Android?.pesanDibuka());
 }
+bukaUrgent(true); // halaman depan: yang urgent dari semua buku
 bukaTugasWidget(); bukaMasukWidget();
 </script>
 </body>

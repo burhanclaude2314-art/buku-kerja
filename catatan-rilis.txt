@@ -1,4 +1,2 @@
-- Daftar isi: tahan baris bab lalu geser untuk mengubah urutan bab; sub babnya ikut pindah.
-- Tahan sub bab untuk menandainya urgent: latar merah muda di daftar isi dan stabilo merah muda di halaman babnya.
-- Widget Work Task: latar gelap pintasan app tidak lagi membuka aplikasi saat diketuk.
-- Tahan widget, lalu pilih Setelan widget untuk mengatur transparansi latarnya.
+- Halaman depan Urgent: semua sub bab urgent dari semua buku terkumpul di satu halaman saat aplikasi dibuka. Ketuk untuk langsung ke sub babnya.
+- Halaman Urgent juga bisa dibuka lewat tombol rumah, paling atas di daftar buku.
