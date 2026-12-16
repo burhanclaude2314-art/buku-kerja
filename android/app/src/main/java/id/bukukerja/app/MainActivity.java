@@ -491,21 +491,21 @@ public class MainActivity extends Activity {
             return ya;
         }
 
-        /** Salinan Referensi buku yang sedang dibuka, untuk pop-up Referensi di widget. */
+        /** Salinan Referensi atau Catatan bebas (jenis) buku yang sedang dibuka, untuk pop-up di widget. */
         @JavascriptInterface
-        public void simpanReferensi(String buku, String judul, String isi) {
-            WidgetTugas.simpanReferensi(getApplicationContext(), buku, judul, isi);
+        public void simpanTempel(String jenis, String buku, String judul, String isi) {
+            WidgetTugas.simpanTempel(getApplicationContext(), jenis, buku, judul, isi);
         }
 
-        /** Ubahan Referensi dari pop-up widget: JSON {buku, isi}, atau "" bila tidak ada. */
+        /** Ubahan dari pop-up widget: JSON {buku, isi}, atau "" bila tidak ada. */
         @JavascriptInterface
-        public String ubahanReferensi() {
-            return WidgetTugas.ubahanReferensi(getApplicationContext());
+        public String ubahanTempel(String jenis) {
+            return WidgetTugas.ubahanTempel(getApplicationContext(), jenis);
         }
 
         @JavascriptInterface
-        public void referensiDiterima() {
-            WidgetTugas.referensiDiterima(getApplicationContext());
+        public void tempelDiterima(String jenis) {
+            WidgetTugas.tempelDiterima(getApplicationContext(), jenis);
         }
 
         /** Jumlah pesan belum dibaca, untuk lencana di widget. */

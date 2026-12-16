@@ -17,6 +17,9 @@
     <string name="referensi">Referensi</string>
     <string name="referensi_kosong">Belum ada referensi. Ketuk Ubah untuk menulis atau menempel link.</string>
     <string name="referensi_contoh">Tulis atau tempel link referensi di sini…</string>
+    <string name="catatan_bebas">Catatan bebas</string>
+    <string name="bebas_kosong">Belum ada catatan. Ketuk Ubah untuk menulis apa saja.</string>
+    <string name="bebas_contoh">Tulis apa saja di sini…</string>
     <string name="ubah">Ubah</string>
     <string name="simpan">Simpan</string>
     <string name="tutup">Tutup</string>

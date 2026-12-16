@@ -1494,30 +1494,38 @@ function terimaUbahanTugas() { // centang dan task baru dari widget
   aturTugas(); gambarTugas?.();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) terimaUbahanTugas(); });
-/* Pop-up Referensi di widget memakai salinan Referensi buku yang sedang dibuka; ubahannya diambil di sini. */
+/* Pop-up Referensi dan Catatan bebas di widget memakai salinan tulisan buku yang sedang dibuka; ubahannya diambil di sini. */
+const TEMPEL_WIDGET = ['referensi', 'bebas'];
 function kirimReferensi() {
-  const isi = isiTempel('referensi'), k = [rak.aktif, data.judul, isi].join('\u0000');
-  if (k === kirimReferensi.akhir || !window.Android?.simpanReferensi) return;
-  kirimReferensi.akhir = k;
-  Android.simpanReferensi(rak.aktif, data.judul, isi);
+  if (!window.Android?.simpanTempel) return;
+  kirimReferensi.akhir ||= {};
+  for (const j of TEMPEL_WIDGET) {
+    const isi = isiTempel(j), k = [rak.aktif, data.judul, isi].join('\u0000');
+    if (k === kirimReferensi.akhir[j]) continue;
+    kirimReferensi.akhir[j] = k;
+    Android.simpanTempel(j, rak.aktif, data.judul, isi);
+  }
 }
 function terimaUbahanReferensi() {
-  let u = null;
-  try { u = JSON.parse(window.Android?.ubahanReferensi?.() || 'null'); } catch (e) { console.error(e); }
-  if (typeof u?.isi !== 'string') return;
-  const ke = rak.buku.some(b => b.id === u.buku) ? u.buku : rak.aktif;
-  if (ke === rak.aktif) {
-    data.referensi = u.isi;
-    if (!simpan()) return; // gagal disimpan: tetap di antrean widget
-  } else {
-    try {
-      const d = JSON.parse(localStorage.getItem(kunciBuku(ke)));
-      d.referensi = u.isi;
-      if (!tulis(kunciBuku(ke), d)) return;
-    } catch (e) { console.error(e); return; }
+  for (const j of TEMPEL_WIDGET) {
+    let u = null;
+    try { u = JSON.parse(window.Android?.ubahanTempel?.(j) || 'null'); } catch (e) { console.error(e); }
+    if (typeof u?.isi !== 'string') continue;
+    const ke = rak.buku.some(b => b.id === u.buku) ? u.buku : rak.aktif;
+    if (ke === rak.aktif) {
+      data[j] = u.isi;
+      if (!simpan()) continue; // gagal disimpan: tetap di antrean widget
+    } else {
+      try {
+        const d = JSON.parse(localStorage.getItem(kunciBuku(ke)));
+        d[j] = u.isi;
+        if (!tulis(kunciBuku(ke), d)) continue;
+      } catch (e) { console.error(e); continue; }
+    }
+    Android.tempelDiterima(j);
+    if (kirimReferensi.akhir) kirimReferensi.akhir[j] = '';
+    kirimReferensi();
   }
-  Android.referensiDiterima();
-  kirimReferensi.akhir = ''; kirimReferensi();
   aturLampu();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) terimaUbahanReferensi(); });

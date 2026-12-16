@@ -55,9 +55,15 @@
                         android:maxLines="1" android:ellipsize="end" android:text="@string/widget_tambah" android:textSize="14sp" android:textColor="#667085" />
                     <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/tugas_tambah" android:importantForAccessibility="no" />
                 </LinearLayout>
+                <!-- Catatan bebas buku yang sedang dibuka -->
+                <FrameLayout android:id="@+id/widget_bebas"
+                    android:layout_width="40dp" android:layout_height="48dp" android:layout_marginStart="2dp" android:contentDescription="@string/catatan_bebas">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+                        android:src="@drawable/widget_bebas" android:importantForAccessibility="no" />
+                </FrameLayout>
                 <!-- Referensi buku yang sedang dibuka -->
                 <FrameLayout android:id="@+id/widget_referensi"
-                    android:layout_width="40dp" android:layout_height="48dp" android:layout_marginStart="2dp" android:contentDescription="@string/referensi">
+                    android:layout_width="40dp" android:layout_height="48dp" android:contentDescription="@string/referensi">
                     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
                         android:src="@drawable/widget_referensi" android:importantForAccessibility="no" />
                 </FrameLayout>
