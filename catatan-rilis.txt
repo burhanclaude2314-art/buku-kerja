@@ -1,1 +1,1 @@
-- Widget Work Task: bar logo dan kolom Tambah work task berlatar warna logo aplikasi (#20373D), logo diberi sinar tipis, hitungan selesai sebaris di kanan judul.
+- Pintasan app: pasang ikon aplikasi pilihan di widget Work Task, di bawah kolom Tambah work task. Atur lewat tombol + di widget atau menu ⋮ → Pintasan app.

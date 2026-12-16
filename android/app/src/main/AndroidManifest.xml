@@ -5,6 +5,13 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- pop-up laporan di atas aplikasi lain; diaktifkan pengguna sendiri di Setelan -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Pintasan app: daftar aplikasi yang punya ikon di launcher (Android 11 ke atas) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
 
     <application
         android:label="@string/app_name"
@@ -43,6 +50,11 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tugas" />
         </receiver>
         <service android:name=".WidgetTugas$Baris" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <service android:name=".WidgetTugas$Ikon" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <activity android:name=".PintasanApp" android:label="@string/pintasan_app" android:theme="@style/PopupTugas" android:exported="false"
+            android:taskAffinity="" android:excludeFromRecents="true" android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity android:name=".BukaPintasan" android:theme="@android:style/Theme.NoDisplay" android:exported="false"
+            android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
         <receiver android:name=".HasilPasang" android:exported="false" />
     </application>
 </manifest>

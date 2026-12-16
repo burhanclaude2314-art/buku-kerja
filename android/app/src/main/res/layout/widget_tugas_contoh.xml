@@ -32,7 +32,10 @@
 </LinearLayout>
     </LinearLayout>
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/widget_bawah"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_bawah"
+        android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="48dp"
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="14dp">
         <ImageView
             android:layout_width="48dp" android:layout_height="48dp"
@@ -47,5 +50,13 @@
                 android:maxLines="1" android:ellipsize="end" android:text="@string/widget_tambah" android:textSize="14sp" android:textColor="#667085" />
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/tugas_tambah" android:importantForAccessibility="no" />
         </LinearLayout>
+    </LinearLayout>
+    <!-- Baris pintasan app: di widget asli berisi ikon pilihan pengguna -->
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="36dp"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="4dp" android:paddingEnd="14dp">
+        <ImageView android:layout_width="40dp" android:layout_height="28dp" android:scaleType="fitCenter"
+            android:src="@drawable/pintasan_tambah" android:contentDescription="@string/pintasan_atur" />
+    </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -428,6 +428,12 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Menu ⋮ → Pintasan app: pilih aplikasi untuk baris ikon di widget. */
+        @JavascriptInterface
+        public void pintasanApp() {
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, PintasanApp.class)));
+        }
+
         /** Salinan daftar Work Task untuk widget di layar utama. */
         @JavascriptInterface
         public void simpanTugas(String json) {

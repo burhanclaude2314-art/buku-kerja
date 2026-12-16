@@ -21,7 +21,10 @@
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:gravity="center" android:padding="12dp" android:textSize="14sp" android:textColor="#667085" />
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="48dp" android:background="@drawable/widget_bawah"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_bawah"
+        android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="48dp"
         android:gravity="center_vertical" android:orientation="horizontal" android:paddingEnd="14dp">
         <ImageView android:id="@+id/widget_logo"
             android:layout_width="48dp" android:layout_height="48dp"
@@ -36,5 +39,12 @@
                 android:maxLines="1" android:ellipsize="end" android:text="@string/widget_tambah" android:textSize="14sp" android:textColor="#667085" />
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/tugas_tambah" android:importantForAccessibility="no" />
         </LinearLayout>
+    </LinearLayout>
+    <!-- Baris pintasan app; bergulir bila ikonnya lebih dari satu baris -->
+    <GridView android:id="@+id/widget_aplikasi"
+        android:layout_width="match_parent" android:layout_height="36dp"
+        android:paddingStart="4dp" android:paddingEnd="14dp"
+        android:numColumns="auto_fit" android:columnWidth="40dp" android:stretchMode="none"
+        android:horizontalSpacing="0dp" android:verticalSpacing="0dp" android:scrollbars="none" />
     </LinearLayout>
 </LinearLayout>

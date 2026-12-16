@@ -7,7 +7,11 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.util.Log;
 import android.widget.RemoteViews;
@@ -17,6 +21,9 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Widget Work Task di layar utama. Daftar aslinya ada di localStorage halaman; setiap berubah, halaman mengirim salinannya
  * ke sini lewat Android.simpanTugas.
@@ -24,7 +31,7 @@ import org.json.JSONObject;
  * {id, selesai} = centang, {id, teks} = task baru.
  */
 public class WidgetTugas extends AppWidgetProvider {
-    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan";
+    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi";
     private static final String CENTANG = "id.bukukerja.app.CENTANG";
 
     /** Salinan baru dari halaman: [{id, teks, selesai}]. */
@@ -44,6 +51,19 @@ public class WidgetTugas extends AppWidgetProvider {
         } catch (JSONException e) {
             Log.e("BukuKerja", "Task tidak tersimpan", e);
         }
+    }
+
+    /** Nama paket aplikasi di baris pintasan widget, urut sesuai dipasang. */
+    static synchronized List<String> aplikasi(Context c) {
+        JSONArray a = larik(c, APLIKASI);
+        List<String> hasil = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) hasil.add(a.optString(i));
+        return hasil;
+    }
+
+    static synchronized void simpanAplikasi(Context c, List<String> paket) {
+        simpanan(c).edit().putString(APLIKASI, new JSONArray(paket).toString()).commit();
+        gambarUlang(c);
     }
 
     /** Antrean perubahan dari widget, untuk halaman. */
@@ -136,6 +156,7 @@ public class WidgetTugas extends AppWidgetProvider {
         v.setTextViewText(R.id.widget_kosong, baca(c) == null ? "Ketuk untuk memuat task" : "Belum ada task. Ketuk kolom di bawah.");
         v.setRemoteAdapter(R.id.widget_daftar, new Intent(c, Baris.class));
         v.setEmptyView(R.id.widget_daftar, R.id.widget_kosong);
+        v.setRemoteAdapter(R.id.widget_aplikasi, new Intent(c, Ikon.class));
 
         Intent buka = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Intent tugas = new Intent(buka).putExtra("tugas", true);
@@ -147,8 +168,12 @@ public class WidgetTugas extends AppWidgetProvider {
         // Baris diketuk = centang. Id task-nya diisi sistem ke template ini, jadi template harus bisa diubah
         v.setPendingIntentTemplate(R.id.widget_daftar, PendingIntent.getBroadcast(c, 12, new Intent(c, WidgetTugas.class).setAction(CENTANG),
                 bendera | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)));
+        // Ikon pintasan diketuk: nama paketnya diisi sistem ke template ini
+        v.setPendingIntentTemplate(R.id.widget_aplikasi, PendingIntent.getActivity(c, 14, new Intent(c, BukaPintasan.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), bendera | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)));
         m.updateAppWidget(id, v);
         m.notifyAppWidgetViewDataChanged(id, R.id.widget_daftar);
+        m.notifyAppWidgetViewDataChanged(id, R.id.widget_aplikasi);
     }
 
     /** Baris-baris task untuk ListView di widget. */
@@ -183,6 +208,60 @@ public class WidgetTugas extends AppWidgetProvider {
                     return v;
                 }
             };
+        }
+    }
+
+    /** Ikon aplikasi pilihan di baris pintasan, ditutup tombol + untuk mengatur. */
+    public static class Ikon extends RemoteViewsService {
+        @Override
+        public RemoteViewsFactory onGetViewFactory(Intent i) {
+            Context c = getApplicationContext();
+            PackageManager pm = c.getPackageManager();
+            return new RemoteViewsFactory() {
+                private final List<String> d = new ArrayList<>();
+
+                @Override public void onCreate() { }
+                @Override public void onDestroy() { }
+                @Override public int getCount() { return d.size() + 1; }
+                @Override public RemoteViews getLoadingView() { return null; }
+                @Override public int getViewTypeCount() { return 1; }
+                @Override public long getItemId(int i) { return i; }
+                @Override public boolean hasStableIds() { return false; }
+
+                @Override
+                public void onDataSetChanged() {
+                    d.clear();
+                    for (String p : aplikasi(c)) if (pm.getLaunchIntentForPackage(p) != null) d.add(p);   // yang sudah dihapus dari HP dilewati
+                }
+
+                @Override
+                public RemoteViews getViewAt(int i) {
+                    RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_ikon);
+                    if (i >= d.size()) {
+                        v.setImageViewResource(R.id.widget_ikon, R.drawable.pintasan_tambah);
+                        v.setContentDescription(R.id.widget_ikon_akar, c.getString(R.string.pintasan_atur));
+                        v.setOnClickFillInIntent(R.id.widget_ikon_akar, new Intent());
+                        return v;
+                    }
+                    String p = d.get(i);
+                    try {
+                        v.setImageViewBitmap(R.id.widget_ikon, gambar(pm.getApplicationIcon(p)));
+                        v.setContentDescription(R.id.widget_ikon_akar, "Buka " + pm.getApplicationLabel(pm.getApplicationInfo(p, 0)));
+                    } catch (PackageManager.NameNotFoundException e) {
+                        v.setImageViewResource(R.id.widget_ikon, android.R.drawable.sym_def_app_icon);
+                    }
+                    v.setOnClickFillInIntent(R.id.widget_ikon_akar, new Intent().putExtra("paket", p));
+                    return v;
+                }
+            };
+        }
+
+        private static Bitmap gambar(Drawable d) {
+            int s = 96;
+            Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+            d.setBounds(0, 0, s, s);
+            d.draw(new Canvas(b));
+            return b;
         }
     }
 }

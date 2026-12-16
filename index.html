@@ -1508,6 +1508,7 @@ $('menu').onclick = () => {
   const n = data.bagian.length, item = (teks, aksi) => h('button', { textContent: teks, onclick: () => { tutupDaftar(); aksi(); } });
   $('daftarMenu').replaceChildren(...[
     item('Referensi', bukaReferensi),
+    window.Android?.pintasanApp ? item('Pintasan app', () => Android.pintasanApp()) : null,
     item('Cetak PDF halaman ini', cetakPdf),
     kini > 1 ? item('Pindahkan bab ini ke atas', () => pindahBab(-1)) : null,
     kini && kini < n ? item('Pindahkan bab ini ke bawah', () => pindahBab(1)) : null,

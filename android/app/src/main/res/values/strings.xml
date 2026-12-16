@@ -11,4 +11,9 @@
     <string name="task_baru">Task baru</string>
     <string name="tambah">Tambah</string>
     <string name="batal">Batal</string>
+    <string name="pintasan_app">Pintasan app</string>
+    <string name="pintasan_atur">Atur pintasan app</string>
+    <string name="cari_aplikasi">Cari aplikasi</string>
+    <string name="memuat_aplikasi">Memuat aplikasi…</string>
+    <string name="selesai">Selesai</string>
 </resources>
