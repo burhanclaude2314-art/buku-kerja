@@ -1,1 +1,2 @@
+- Widget: ikon lampu Catatan bebas di kiri Referensi. Ketuk untuk membuka pop-up catatan bebas langsung di layar utama, tanpa masuk aplikasi.
 - Work Task: ketuk 2x sebuah task (di pop-up aplikasi atau di widget) untuk mengubah teksnya. Centangnya tetap seperti semula.
