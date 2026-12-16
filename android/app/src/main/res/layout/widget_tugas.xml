@@ -20,8 +20,9 @@
     <TextView android:id="@+id/widget_kosong"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:gravity="center" android:padding="12dp" android:textSize="14sp" android:textColor="#667085" />
+    <!-- Bagian gelap berbagi tinggi rata dengan daftar task, supaya pintasan app muat dua baris saat widget dibesarkan -->
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_bawah"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/widget_bawah"
         android:orientation="vertical">
     <LinearLayout
         android:layout_width="match_parent" android:layout_height="48dp"
@@ -40,11 +41,11 @@
             <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/tugas_tambah" android:importantForAccessibility="no" />
         </LinearLayout>
     </LinearLayout>
-    <!-- Baris pintasan app; bergulir bila ikonnya lebih dari satu baris -->
+    <!-- Pintasan app: 5 kolom seperti layar utama HP; bergulir bila tidak muat -->
     <GridView android:id="@+id/widget_aplikasi"
-        android:layout_width="match_parent" android:layout_height="36dp"
-        android:paddingStart="4dp" android:paddingEnd="14dp"
-        android:numColumns="auto_fit" android:columnWidth="40dp" android:stretchMode="none"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:paddingStart="6dp" android:paddingEnd="6dp"
+        android:numColumns="5" android:stretchMode="columnWidth"
         android:horizontalSpacing="0dp" android:verticalSpacing="0dp" android:scrollbars="none" />
     </LinearLayout>
 </LinearLayout>

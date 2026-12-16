@@ -239,14 +239,17 @@ public class WidgetTugas extends AppWidgetProvider {
                     RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_ikon);
                     if (i >= d.size()) {
                         v.setImageViewResource(R.id.widget_ikon, R.drawable.pintasan_tambah);
+                        v.setTextViewText(R.id.widget_ikon_nama, "Atur");
                         v.setContentDescription(R.id.widget_ikon_akar, c.getString(R.string.pintasan_atur));
                         v.setOnClickFillInIntent(R.id.widget_ikon_akar, new Intent());
                         return v;
                     }
                     String p = d.get(i);
                     try {
+                        CharSequence nama = pm.getApplicationLabel(pm.getApplicationInfo(p, 0));
                         v.setImageViewBitmap(R.id.widget_ikon, gambar(pm.getApplicationIcon(p)));
-                        v.setContentDescription(R.id.widget_ikon_akar, "Buka " + pm.getApplicationLabel(pm.getApplicationInfo(p, 0)));
+                        v.setTextViewText(R.id.widget_ikon_nama, nama);
+                        v.setContentDescription(R.id.widget_ikon_akar, "Buka " + nama);
                     } catch (PackageManager.NameNotFoundException e) {
                         v.setImageViewResource(R.id.widget_ikon, android.R.drawable.sym_def_app_icon);
                     }
@@ -257,7 +260,7 @@ public class WidgetTugas extends AppWidgetProvider {
         }
 
         private static Bitmap gambar(Drawable d) {
-            int s = 96;
+            int s = 144;   // ikon 44dp tetap tajam di layar padat
             Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
             d.setBounds(0, 0, s, s);
             d.draw(new Canvas(b));

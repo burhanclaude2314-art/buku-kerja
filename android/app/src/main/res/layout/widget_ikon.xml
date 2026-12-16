@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Satu ikon aplikasi (atau tombol +) di baris pintasan widget -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Satu pintasan app (atau tombol + Atur) di widget: ikon dan nama seperti di layar utama HP -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_ikon_akar"
-    android:layout_width="40dp" android:layout_height="36dp">
+    android:layout_width="match_parent" android:layout_height="76dp"
+    android:gravity="center_horizontal" android:orientation="vertical" android:paddingTop="6dp">
     <ImageView android:id="@+id/widget_ikon"
-        android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" android:scaleType="fitCenter" />
-</FrameLayout>
+        android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/widget_ikon_nama"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+        android:paddingStart="2dp" android:paddingEnd="2dp" android:gravity="center"
+        android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#FFFFFF" />
+</LinearLayout>
