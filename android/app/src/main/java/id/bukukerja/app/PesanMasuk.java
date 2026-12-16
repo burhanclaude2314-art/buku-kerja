@@ -42,6 +42,7 @@ public class PesanMasuk extends FirebaseMessagingService {
         Map<String, String> d = pesan.getData();
         String id = d.get("pesan"), judul = d.get("judul");
         if (id == null || judul == null) return;
+        if (layar == null) WidgetTugas.tambahPesan(getApplicationContext());   // lencana amplop di widget
         String isi = d.getOrDefault("isi", ""), pengirim = d.getOrDefault("pengirim", "");
         boolean popup = Settings.canDrawOverlays(this);
 

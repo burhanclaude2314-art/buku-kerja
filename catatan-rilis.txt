@@ -1,1 +1,1 @@
-- Pop-up Work Task: huruf task sama dengan isi buku (Georgia 14).
+- Widget Work Task: ikon amplop pesan di sebelah kanan kolom Tambah work task, lengkap dengan jumlah pesan belum dibaca. Ketuk untuk membuka pesan masuk.

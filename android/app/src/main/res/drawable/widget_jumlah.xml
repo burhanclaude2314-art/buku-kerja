@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lencana jumlah pesan belum dibaca; warna --pita di index.html -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#B23A35" /><corners android:radius="9dp" /></shape>

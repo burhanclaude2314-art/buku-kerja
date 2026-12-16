@@ -31,7 +31,7 @@ import java.util.List;
  * {id, selesai} = centang, {id, teks} = task baru.
  */
 public class WidgetTugas extends AppWidgetProvider {
-    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi";
+    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi", PESAN = "pesan_baru";
     private static final String CENTANG = "id.bukukerja.app.CENTANG";
 
     /** Salinan baru dari halaman: [{id, teks, selesai}]. */
@@ -64,6 +64,18 @@ public class WidgetTugas extends AppWidgetProvider {
     static synchronized void simpanAplikasi(Context c, List<String> paket) {
         simpanan(c).edit().putString(APLIKASI, new JSONArray(paket).toString()).commit();
         gambarUlang(c);
+    }
+
+    /** Jumlah pesan belum dibaca dari halaman, untuk lencana amplop di widget. */
+    static synchronized void jumlahPesan(Context c, int n) {
+        if (simpanan(c).getInt(PESAN, 0) == n) return;
+        simpanan(c).edit().putInt(PESAN, n).commit();
+        gambarUlang(c);
+    }
+
+    /** Pesan baru datang saat aplikasi tertutup; angka pastinya dikirim halaman saat aplikasi dibuka. */
+    static synchronized void tambahPesan(Context c) {
+        jumlahPesan(c, simpanan(c).getInt(PESAN, 0) + 1);
     }
 
     /** Antrean perubahan dari widget, untuk halaman. */
@@ -157,12 +169,18 @@ public class WidgetTugas extends AppWidgetProvider {
         v.setRemoteAdapter(R.id.widget_daftar, new Intent(c, Baris.class));
         v.setEmptyView(R.id.widget_daftar, R.id.widget_kosong);
         pasangPintasan(c, v);
+        int pesan = simpanan(c).getInt(PESAN, 0);
+        v.setTextViewText(R.id.widget_masuk_jumlah, pesan > 99 ? "99+" : String.valueOf(pesan));
+        v.setViewVisibility(R.id.widget_masuk_jumlah, pesan > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+        v.setContentDescription(R.id.widget_masuk, "Pesan masuk" + (pesan > 0 ? ", " + pesan + " belum dibaca" : ""));
 
         Intent buka = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         Intent tugas = new Intent(buka).putExtra("tugas", true);
         int bendera = PendingIntent.FLAG_UPDATE_CURRENT;
         v.setOnClickPendingIntent(R.id.widget_logo, PendingIntent.getActivity(c, 10, buka, bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_akar, PendingIntent.getActivity(c, 11, tugas, bendera | PendingIntent.FLAG_IMMUTABLE));
+        v.setOnClickPendingIntent(R.id.widget_masuk, PendingIntent.getActivity(c, 15, new Intent(buka).putExtra("masuk", true),
+                bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_tambah, PendingIntent.getActivity(c, 13, new Intent(c, TambahTugas.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), bendera | PendingIntent.FLAG_IMMUTABLE));
         // Baris diketuk = centang. Id task-nya diisi sistem ke template ini, jadi template harus bisa diubah

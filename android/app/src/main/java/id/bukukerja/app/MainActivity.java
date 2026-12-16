@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
     private volatile JSONObject rilisBaru;
     private volatile boolean sedangUpdate;
     private volatile boolean tugasDiminta;   // Work Task diketuk di widget
+    private volatile boolean masukDiminta;   // amplop pesan diketuk di widget
     private volatile String pesanDibuka;   // id pesan dari notifikasi yang diketuk saat aplikasi baru dibuka
 
     @Override
@@ -72,6 +73,7 @@ public class MainActivity extends Activity {
         if (simpanan == null) {
             pesanDibuka = getIntent().getStringExtra("pesan");
             tugasDiminta = getIntent().getBooleanExtra("tugas", false);
+            masukDiminta = getIntent().getBooleanExtra("masuk", false);
         }
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.meja));
@@ -122,6 +124,10 @@ public class MainActivity extends Activity {
         if (intent.getBooleanExtra("tugas", false)) {
             tugasDiminta = true;   // diambil halaman sekarang, atau nanti bila halamannya masih dimuat
             web.evaluateJavascript("window.bukaTugasWidget && bukaTugasWidget()", null);
+        }
+        if (intent.getBooleanExtra("masuk", false)) {
+            masukDiminta = true;   // diambil halaman sekarang, atau nanti bila halamannya masih dimuat
+            web.evaluateJavascript("window.bukaMasukWidget && bukaMasukWidget()", null);
         }
         String id = intent.getStringExtra("pesan");
         if (id == null) return;
@@ -461,6 +467,20 @@ public class MainActivity extends Activity {
             boolean ya = tugasDiminta;
             tugasDiminta = false;
             return ya;
+        }
+
+        /** Apakah aplikasi dibuka dari amplop pesan di widget; hanya benar sekali. */
+        @JavascriptInterface
+        public boolean masukDiminta() {
+            boolean ya = masukDiminta;
+            masukDiminta = false;
+            return ya;
+        }
+
+        /** Jumlah pesan belum dibaca, untuk lencana di widget. */
+        @JavascriptInterface
+        public void jumlahPesan(int n) {
+            WidgetTugas.jumlahPesan(getApplicationContext(), n);
         }
 
         /** Id pesan dari notifikasi yang membuka aplikasi; hanya diberikan sekali. */
