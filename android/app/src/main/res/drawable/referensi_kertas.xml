@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kertas kuning Referensi, sama dengan dialog.tempel di index.html -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#FFE98A" /><corners android:topLeftRadius="2dp" android:topRightRadius="2dp" android:bottomLeftRadius="2dp" android:bottomRightRadius="18dp" /></shape>

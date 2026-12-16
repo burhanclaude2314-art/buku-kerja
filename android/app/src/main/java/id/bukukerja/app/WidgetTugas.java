@@ -31,7 +31,8 @@ import java.util.List;
  * {id, selesai} = centang, {id, teks} = task baru.
  */
 public class WidgetTugas extends AppWidgetProvider {
-    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi", PESAN = "pesan_baru", TRANSPARAN = "transparan";
+    private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi", PESAN = "pesan_baru", TRANSPARAN = "transparan",
+            REF_BUKU = "ref_buku", REF_JUDUL = "ref_judul", REF_ISI = "ref_isi", REF_UBAH = "ref_ubah";
     private static final String CENTANG = "id.bukukerja.app.CENTANG";
 
     /** Salinan baru dari halaman: [{id, teks, selesai}]. */
@@ -64,6 +65,37 @@ public class WidgetTugas extends AppWidgetProvider {
     static synchronized void simpanAplikasi(Context c, List<String> paket) {
         simpanan(c).edit().putString(APLIKASI, new JSONArray(paket).toString()).commit();
         gambarUlang(c);
+    }
+
+    /** Salinan Referensi buku yang sedang dibuka di aplikasi. Diabaikan selama ada ubahan dari pop-up yang belum diambil. */
+    static synchronized void simpanReferensi(Context c, String buku, String judul, String isi) {
+        SharedPreferences s = simpanan(c);
+        if (s.getBoolean(REF_UBAH, false)) return;
+        s.edit().putString(REF_BUKU, buku).putString(REF_JUDUL, judul).putString(REF_ISI, isi).apply();
+    }
+
+    static String referensiJudul(Context c) { return simpanan(c).getString(REF_JUDUL, ""); }
+
+    static String referensiIsi(Context c) { return simpanan(c).getString(REF_ISI, ""); }
+
+    /** Ubahan dari pop-up: disimpan sebagai salinan baru dan ditandai untuk diambil halaman. */
+    static synchronized void ubahReferensi(Context c, String isi) {
+        simpanan(c).edit().putString(REF_ISI, isi).putBoolean(REF_UBAH, true).commit();
+    }
+
+    /** JSON {buku, isi} bila ada ubahan dari pop-up, atau "" bila tidak ada. */
+    static synchronized String ubahanReferensi(Context c) {
+        SharedPreferences s = simpanan(c);
+        if (!s.getBoolean(REF_UBAH, false)) return "";
+        try {
+            return new org.json.JSONObject().put("buku", s.getString(REF_BUKU, "")).put("isi", s.getString(REF_ISI, "")).toString();
+        } catch (org.json.JSONException e) {
+            return "";
+        }
+    }
+
+    static synchronized void referensiDiterima(Context c) {
+        simpanan(c).edit().putBoolean(REF_UBAH, false).apply();
     }
 
     /** Transparansi latar widget dalam persen (0 = penuh, 90 = hampir tembus), dari Setelan widget. */
@@ -193,8 +225,9 @@ public class WidgetTugas extends AppWidgetProvider {
         int tebal = Math.round(255 * (100 - transparan(c)) / 100f);
         v.setInt(R.id.widget_latar_atas, "setImageAlpha", tebal);
         v.setInt(R.id.widget_latar_bawah, "setImageAlpha", tebal);
-        v.setOnClickPendingIntent(R.id.widget_referensi, PendingIntent.getActivity(c, 16, new Intent(buka).putExtra("referensi", true),
-                bendera | PendingIntent.FLAG_IMMUTABLE));
+        // Referensi muncul sebagai pop-up di atas layar utama, aplikasi tidak dibuka
+        v.setOnClickPendingIntent(R.id.widget_referensi, PendingIntent.getActivity(c, 16, new Intent(c, PopupReferensi.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_masuk, PendingIntent.getActivity(c, 15, new Intent(buka).putExtra("masuk", true),
                 bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_tambah, PendingIntent.getActivity(c, 13, new Intent(c, TambahTugas.class)

@@ -1,1 +1,1 @@
-- Referensi: ukuran dan jenis hurufnya sekarang sama dengan halaman isi buku.
+- Widget: ketuk ikon Referensi untuk membuka pop-up Referensi langsung di layar utama, tanpa masuk aplikasi. Link bisa diketuk, dan isinya bisa diubah lewat tombol Ubah.

@@ -41,6 +41,8 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ikon_pesan" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/meja" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="pesan" />
+        <activity android:name=".PopupReferensi" android:label="@string/referensi" android:theme="@style/PopupReferensi" android:exported="false"
+            android:taskAffinity="" android:excludeFromRecents="true" android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name=".TambahTugas" android:label="@string/widget_tambah" android:theme="@style/PopupTugas" android:exported="false"
             android:taskAffinity="" android:excludeFromRecents="true" android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
         <receiver android:name=".WidgetTugas" android:label="@string/widget_tugas" android:exported="false">

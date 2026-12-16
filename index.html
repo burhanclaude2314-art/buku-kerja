@@ -417,7 +417,9 @@ function simpan() {
   clearTimeout(timerSimpan); timerSimpan = 0;
   const b = rak.buku.find(b => b.id === rak.aktif);
   if (b.judul !== data.judul) { b.judul = data.judul; tulis(KUNCI_RAK, rak); }
-  return tulis(kunciBuku(rak.aktif), data);
+  const jadi = tulis(kunciBuku(rak.aktif), data);
+  kirimReferensi();
+  return jadi;
 }
 function simpanNanti() { clearTimeout(timerSimpan); timerSimpan = setTimeout(simpan, 300); }
 const simpanSegera = () => { if (timerSimpan) simpan(); };
@@ -1165,7 +1167,7 @@ function mulaiKeTerakhir() { // dari daftar isi; bab yang sudah dihapus atau mil
   return true;
 }
 function tampil(i) {
-  selesaikanBalik(); tutupDaftar(); tutupUrgent(); ingatHalaman();
+  selesaikanBalik(); tutupDaftar(); tutupUrgent(); ingatHalaman(); kirimReferensi();
   const lama = halEl;
   kini = Math.max(0, Math.min(i, jumlahHal() - 1));
   halEl = bangun(kini);
@@ -1492,6 +1494,33 @@ function terimaUbahanTugas() { // centang dan task baru dari widget
   aturTugas(); gambarTugas?.();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) terimaUbahanTugas(); });
+/* Pop-up Referensi di widget memakai salinan Referensi buku yang sedang dibuka; ubahannya diambil di sini. */
+function kirimReferensi() {
+  const isi = isiTempel('referensi'), k = [rak.aktif, data.judul, isi].join('\u0000');
+  if (k === kirimReferensi.akhir || !window.Android?.simpanReferensi) return;
+  kirimReferensi.akhir = k;
+  Android.simpanReferensi(rak.aktif, data.judul, isi);
+}
+function terimaUbahanReferensi() {
+  let u = null;
+  try { u = JSON.parse(window.Android?.ubahanReferensi?.() || 'null'); } catch (e) { console.error(e); }
+  if (typeof u?.isi !== 'string') return;
+  const ke = rak.buku.some(b => b.id === u.buku) ? u.buku : rak.aktif;
+  if (ke === rak.aktif) {
+    data.referensi = u.isi;
+    if (!simpan()) return; // gagal disimpan: tetap di antrean widget
+  } else {
+    try {
+      const d = JSON.parse(localStorage.getItem(kunciBuku(ke)));
+      d.referensi = u.isi;
+      if (!tulis(kunciBuku(ke), d)) return;
+    } catch (e) { console.error(e); return; }
+  }
+  Android.referensiDiterima();
+  kirimReferensi.akhir = ''; kirimReferensi();
+  aturLampu();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) terimaUbahanReferensi(); });
 function bukaReferensiWidget() { // ikon referensi di widget diketuk: referensi buku yang sedang dibuka
   if (window.Android?.referensiDiminta?.()) bukaReferensi();
 }
@@ -1827,7 +1856,7 @@ tataLetak();
 tampil(0);
 $('pembuka').onanimationend = e => { if (e.target === e.currentTarget) e.target.remove(); };
 cekBerkala();
-aturMasuk(); terimaUbahanTugas(); aturTugas();
+aturMasuk(); terimaUbahanTugas(); aturTugas(); terimaUbahanReferensi(); kirimReferensi();
 if (kotak.kode) {
   window.Android?.sambungPesan(kotak.kode, true);
   pesanBaru(window.Android?.pesanDibuka());
