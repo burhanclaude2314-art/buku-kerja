@@ -219,6 +219,8 @@ dialog.tempel::before{content:"";position:absolute;z-index:-1;inset:0;background
 .tempel .judultempel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tempel [hidden]{display:none}
 .tempel textarea,.tempel .baca{flex:1;min-height:0;width:100%;padding:4px 12px 4px 0;border:0;outline:0;resize:none;background:none;font:16px/26px var(--huruf);overscroll-behavior:contain}
+/* Referensi: huruf sama dengan halaman isi buku */
+.referensi textarea,.referensi .baca{font:14px/24px Tanda,var(--huruf)}
 .tempel .baca{overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;cursor:text}
 .tempel textarea::placeholder{color:#6d5c1c}
 /* Pesan masuk: kertas yang sama, berwarna halaman buku */
@@ -1114,7 +1116,7 @@ function bukaTempel(kunci, nama, contoh) {
   ta.onblur = () => { if (ta.value && document.hasFocus()) tampilkan(false); }; // pindah aplikasi sebentar: tetap menulis
   bukaDialog(h('div', { className: 'judultempel' }, h('div', {}, h('h3', { textContent: nama, tabIndex: -1 }), h('small', { textContent: data.judul.trim() || 'Tanpa judul' })),
     tombolAlat('', 'Tutup', '<path d="M6 6l12 12M18 6L6 18"/>', tutup)), baca, ta);
-  $('dialog').className = 'tempel';
+  $('dialog').className = 'tempel' + (kunci === 'referensi' ? ' referensi' : '');
   tampilkan(!ta.value);
   (ta.value ? $('dialog').querySelector('h3') : ta).focus(); // sudah ada isinya: dibaca dulu, keyboard tidak langsung muncul
 }

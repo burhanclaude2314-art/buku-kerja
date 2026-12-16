@@ -1,1 +1,1 @@
-- Widget Work Task: ikon Referensi di kiri amplop pesan. Ketuk untuk langsung membuka Referensi buku yang sedang dibuka.
+- Referensi: ukuran dan jenis hurufnya sekarang sama dengan halaman isi buku.
