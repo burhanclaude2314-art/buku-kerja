@@ -1490,6 +1490,9 @@ function terimaUbahanTugas() { // centang dan task baru dari widget
   aturTugas(); gambarTugas?.();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) terimaUbahanTugas(); });
+function bukaReferensiWidget() { // ikon referensi di widget diketuk: referensi buku yang sedang dibuka
+  if (window.Android?.referensiDiminta?.()) bukaReferensi();
+}
 function bukaMasukWidget() { // amplop pesan di widget diketuk
   if (window.Android?.masukDiminta?.()) bukaMasuk();
 }
@@ -1778,7 +1781,7 @@ function cekBerkala() {
   cekTerakhir = Date.now(); Android.cekUpdate(false);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cekBerkala(); });
-Object.assign(window, { tombolKembali, infoUpdate, pesanBaru, bukaTugasWidget, bukaMasukWidget, terimaUbahanTugas, simpanSekarang: simpanSegera });
+Object.assign(window, { tombolKembali, infoUpdate, pesanBaru, bukaTugasWidget, bukaMasukWidget, bukaReferensiWidget, terimaUbahanTugas, simpanSekarang: simpanSegera });
 
 /* ---------- Ukuran layar & keyboard ---------- */
 let lebar = 0, tinggiPenuh = 0, skala = 1;
@@ -1828,7 +1831,7 @@ if (kotak.kode) {
   pesanBaru(window.Android?.pesanDibuka());
 }
 bukaUrgent(true); // halaman depan: yang urgent dari semua buku
-bukaTugasWidget(); bukaMasukWidget();
+bukaTugasWidget(); bukaMasukWidget(); bukaReferensiWidget();
 </script>
 </body>
 </html>

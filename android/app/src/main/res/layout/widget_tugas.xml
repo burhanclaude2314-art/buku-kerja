@@ -55,9 +55,15 @@
                         android:maxLines="1" android:ellipsize="end" android:text="@string/widget_tambah" android:textSize="14sp" android:textColor="#667085" />
                     <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/tugas_tambah" android:importantForAccessibility="no" />
                 </LinearLayout>
+                <!-- Referensi buku yang sedang dibuka -->
+                <FrameLayout android:id="@+id/widget_referensi"
+                    android:layout_width="40dp" android:layout_height="48dp" android:layout_marginStart="2dp" android:contentDescription="@string/referensi">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+                        android:src="@drawable/widget_referensi" android:importantForAccessibility="no" />
+                </FrameLayout>
                 <!-- Pesan masuk, seperti tombol amplop di aplikasi -->
                 <FrameLayout android:id="@+id/widget_masuk"
-                    android:layout_width="44dp" android:layout_height="48dp" android:layout_marginStart="2dp" android:contentDescription="@string/pesan_masuk">
+                    android:layout_width="44dp" android:layout_height="48dp" android:contentDescription="@string/pesan_masuk">
                     <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
                         android:src="@drawable/widget_pesan" android:importantForAccessibility="no" />
                     <TextView android:id="@+id/widget_masuk_jumlah"

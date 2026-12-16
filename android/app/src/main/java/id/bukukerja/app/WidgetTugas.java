@@ -193,6 +193,8 @@ public class WidgetTugas extends AppWidgetProvider {
         int tebal = Math.round(255 * (100 - transparan(c)) / 100f);
         v.setInt(R.id.widget_latar_atas, "setImageAlpha", tebal);
         v.setInt(R.id.widget_latar_bawah, "setImageAlpha", tebal);
+        v.setOnClickPendingIntent(R.id.widget_referensi, PendingIntent.getActivity(c, 16, new Intent(buka).putExtra("referensi", true),
+                bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_masuk, PendingIntent.getActivity(c, 15, new Intent(buka).putExtra("masuk", true),
                 bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_tambah, PendingIntent.getActivity(c, 13, new Intent(c, TambahTugas.class)

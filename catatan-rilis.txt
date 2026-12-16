@@ -1,2 +1,1 @@
-- Halaman depan Urgent: semua sub bab urgent dari semua buku terkumpul di satu halaman saat aplikasi dibuka. Ketuk untuk langsung ke sub babnya.
-- Halaman Urgent juga bisa dibuka lewat tombol rumah, paling atas di daftar buku.
+- Widget Work Task: ikon Referensi di kiri amplop pesan. Ketuk untuk langsung membuka Referensi buku yang sedang dibuka.
