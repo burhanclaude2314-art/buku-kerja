@@ -175,6 +175,12 @@ button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
 .kartuurgent .bab{font:12px/18px var(--ui);color:#8a6b72}
 .kartuurgent .lanjut{font:13px/20px var(--huruf);color:#4a4f5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .grupbab.angkat{position:relative;z-index:2;background:#fffdf7;box-shadow:0 6px 18px #0005;transition:none}
+.baris.sub.angkat{position:relative;z-index:2;background:#fffdf7;box-shadow:0 6px 18px #0005;border-radius:4px}
+.baris.sub.urgent.angkat{background:#ffe1e8;box-shadow:inset 3px 0 #d9506a,0 6px 18px #0005}
+.pilihtambah{display:grid;gap:8px}
+.pilihtambah button{display:flex;flex-direction:column;align-items:flex-start;min-height:52px;padding:7px 14px;border:1px solid #c9c2ad;border-radius:8px;text-align:left;font:700 15px/22px var(--huruf)}
+.pilihtambah button:hover{background:#0000000a}
+.pilihtambah small{font:12px/17px var(--ui);color:var(--pudar)}
 .no{flex:none;min-width:24px;padding-right:8px;font-variant-numeric:tabular-nums}
 .teks{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .titik{flex:1;min-width:18px;margin:0 6px;border-bottom:2px dotted #a7a08d;transform:translateY(-4px)}
@@ -966,7 +972,7 @@ function bangunDaftar() {
   urutanBab(isi);
   return h('section', { className: 'hal daftar' }, judul, isi,
     h('div', { className: 'nomor', textContent: '1' }),
-    tombolAlat('tambah', 'Tambah bab', '<path d="M12 5v14M5 12h14"/>', dialogTambah), tombolLampu());
+    tombolAlat('tambah', 'Tambah bab atau sub bab', '<path d="M12 5v14M5 12h14"/>', dialogTambah), tombolLampu());
 }
 
 /* ---------- Sub bab urgent: tahan baris sub bab di daftar isi ----------
@@ -985,17 +991,45 @@ function menuUrgent(i, id) {
     }, 'ya');
 }
 
+/* ---------- Urutan sub bab: tahan baris sub bab lalu geser, hanya di dalam babnya ----------
+   Satu sub bab = baris judulnya sampai sebelum baris judul sub bab berikutnya (atau akhir bab).
+   Tulisan sebelum sub bab pertama tetap di atas. Gaya dan penanda sub bab ikut pindah bersama tulisannya. */
+function urutSub(b, ids) {
+  const subs = subTampil(b).sort((x, y) => x.m - y.m);
+  const awal = subs.map(s => awalBaris(b.isi, s.m));
+  const blok = subs.map((s, k) => ({ id: s.id, m: awal[k], e: k + 1 < subs.length ? awal[k + 1] : b.isi.length }));
+  const urut = ids.map(id => blok.find(x => x.id === id));
+  if (blok.length < 2 || urut.length !== blok.length || urut.some(x => !x) || new Set(urut).size !== blok.length ||
+    urut.every((x, k) => x === blok[k])) return false;
+  const lama = b.isi, potong = [{ m: 0, e: blok[0].m, d: 0 }];
+  let isi = lama.slice(0, blok[0].m);
+  for (const x of urut) {
+    potong.push({ m: x.m, e: x.e, d: isi.length - x.m });
+    isi += lama.slice(x.m, x.e);
+    if (!isi.endsWith('\n')) isi += '\n\n'; // sub bab terakhir lama pindah ke tengah: beri jarak dari judul berikutnya
+  }
+  if (!lama.endsWith('\n')) isi = isi.replace(/\n+$/, '');
+  const n = isi.length, tempat = m => potong.find(x => m >= x.m && (m < x.e || (x.e === lama.length && m === x.e)));
+  b.sub = b.sub.map(s => { const d = tempat(s.m)?.d || 0; return { ...s, m: Math.min(s.m + d, n), e: Math.min(s.e + d, n) }; })
+    .sort((x, y) => x.m - y.m);
+  b.gaya = gayaSah(b).flatMap(g => potong.map(x => ({ ...g, m: Math.min(Math.max(g.m, x.m) + x.d, n), e: Math.min(Math.min(g.e, x.e) + x.d, n) })))
+    .filter(g => g.m < g.e);
+  b.isi = isi;
+  return true;
+}
+
 /* ---------- Urutan bab di daftar isi: tahan baris bab lalu geser; sub babnya ikut ---------- */
 function urutanBab(isi) {
   let g = null, gerakTerakhir = -1e4;
-  const pindah = () => { // sama dengan menggeser task: tetangganya yang bergeser
-    const { grup } = g, atas = g.atas + g.y - g.y0 + isi.scrollTop - g.gulir;
-    for (let n; (n = grup.nextElementSibling) && atas + grup.offsetHeight > n.offsetTop + n.offsetHeight / 2;) grup.before(n);
-    for (let n; (n = grup.previousElementSibling) && atas < n.offsetTop + n.offsetHeight / 2;) grup.after(n);
-    grup.style.transform = `translateY(${atas - grup.offsetTop}px)`;
+  const pindah = () => { // sama dengan menggeser task: tetangganya yang bergeser. Sub bab hanya di antara sub bab babnya
+    const el = g.baris || g.grup, boleh = n => n && (!g.baris || n.classList.contains('sub'));
+    const atas = g.atas + g.y - g.y0 + isi.scrollTop - g.gulir;
+    for (let n; boleh(n = el.nextElementSibling) && atas + el.offsetHeight > n.offsetTop + n.offsetHeight / 2;) el.before(n);
+    for (let n; boleh(n = el.previousElementSibling) && atas < n.offsetTop + n.offsetHeight / 2;) el.after(n);
+    el.style.transform = `translateY(${atas - el.offsetTop}px)`;
   };
   const gulirTepi = () => {
-    if (!g?.angkat || !g.grup.isConnected) return;
+    if (!g?.angkat || !(g.baris || g.grup).isConnected) return;
     const k = isi.getBoundingClientRect(), v = g.y < k.top + 40 ? -6 : g.y > k.bottom - 40 ? 6 : 0;
     if (v) { isi.scrollTop += v; pindah(); }
     requestAnimationFrame(gulirTepi);
@@ -1009,11 +1043,22 @@ function urutanBab(isi) {
     halEl.querySelector('.isi').scrollTop = kertas;
     pesan('Urutan bab disimpan.');
   };
+  const simpanUrutanSub = grup => {
+    const b = data.bagian[+grup.dataset.i], ids = [...grup.querySelectorAll('.baris.sub')].map(x => x.dataset.sub);
+    const kertas = isi.scrollTop, jadi = b && urutSub(b, ids);
+    if (jadi) simpan();
+    tampil(0); // juga mengembalikan susunan bila tidak jadi disimpan
+    halEl.querySelector('.isi').scrollTop = kertas;
+    if (jadi) pesan('Urutan sub bab disimpan.');
+  };
   isi.addEventListener('pointerdown', e => {
     const sub = e.target.closest('.baris.sub');
-    if (sub && e.isPrimary && !e.button) { // tahan sub bab: menu urgent
-      g = { grup: sub.parentElement, angkat: false, x: e.clientX, y: e.clientY, y0: e.clientY, pid: e.pointerId };
-      g.jam = setTimeout(() => { g.menu = true; sentuh = null; navigator.vibrate?.(15); menuUrgent(+sub.parentElement.dataset.i, sub.dataset.sub); }, TEKAN_LAMA);
+    if (sub && e.isPrimary && !e.button) { // tahan sub bab: geser = pindah urutan, lepas tanpa digeser = menu urgent
+      g = { grup: sub.parentElement, baris: sub, angkat: false, x: e.clientX, y: e.clientY, y0: e.clientY, pid: e.pointerId };
+      g.jam = setTimeout(() => {
+        g.angkat = true; g.atas = sub.offsetTop; g.gulir = isi.scrollTop; sentuh = null;
+        sub.classList.add('angkat'); sub.setPointerCapture(g.pid); navigator.vibrate?.(15); gulirTepi();
+      }, TEKAN_LAMA);
       return;
     }
     const bab = e.target.closest('.baris.bab');
@@ -1026,17 +1071,22 @@ function urutanBab(isi) {
     }, TEKAN_LAMA);
   });
   isi.addEventListener('pointermove', e => {
-    if (!g || e.pointerId !== g.pid || g.menu) return;
+    if (!g || e.pointerId !== g.pid) return;
     if (!g.angkat) { if (Math.hypot(e.clientX - g.x, e.clientY - g.y0) > 8) { clearTimeout(g.jam); g = null; } return; } // menggulir
+    if (Math.abs(e.clientY - g.y0) > 8) g.geser = true;
     g.y = e.clientY; pindah();
   });
   const lepasBab = e => {
     if (!g || e.pointerId !== g.pid) return;
     clearTimeout(g.jam);
-    const { grup, angkat, menu } = g; g = null;
-    if (menu) gerakTerakhir = performance.now(); // lepas setelah menu muncul bukan ketukan
+    const { grup, angkat, baris, geser } = g; g = null;
     if (!angkat) return;
-    gerakTerakhir = performance.now();
+    gerakTerakhir = performance.now(); // lepas setelah ditahan bukan ketukan
+    if (baris) {
+      baris.classList.remove('angkat'); baris.style.transform = '';
+      if (geser) simpanUrutanSub(grup); else menuUrgent(+grup.dataset.i, baris.dataset.sub);
+      return;
+    }
     grup.classList.remove('angkat'); grup.style.transform = '';
     simpanUrutan();
   };
@@ -1045,7 +1095,18 @@ function urutanBab(isi) {
   isi.addEventListener('touchmove', e => { if (g?.angkat && e.cancelable) e.preventDefault(); }, { passive: false });
   isi.addEventListener('contextmenu', e => { if (e.target.closest('.baris')) e.preventDefault(); });
   isi.addEventListener('click', e => { if (performance.now() - gerakTerakhir < 350) e.stopPropagation(); }, true); // lepas bukan ketukan
-  isi.addEventListener('keydown', e => { // tanpa layar sentuh: Alt+panah di baris bab
+  isi.addEventListener('keydown', e => { // tanpa layar sentuh: Alt+panah di baris bab atau sub bab
+    const sub = e.target.closest('.baris.sub');
+    if (sub && e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      e.preventDefault();
+      const tujuan = e.key === 'ArrowUp' ? sub.previousElementSibling : sub.nextElementSibling;
+      if (!tujuan?.classList.contains('sub')) return;
+      if (e.key === 'ArrowUp') tujuan.before(sub); else tujuan.after(sub);
+      const id = sub.dataset.sub;
+      simpanUrutanSub(sub.parentElement);
+      halEl.querySelector(`.baris.sub[data-sub="${CSS.escape(id)}"]`)?.focus();
+      return;
+    }
     const grup = e.target.closest('.baris.bab')?.parentElement;
     if (!grup || !e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
@@ -1132,7 +1193,44 @@ $('dialog').addEventListener('pointerdown', e => { // ketuk di luar kertas
 });
 const batal = () => h('button', { type: 'button', textContent: 'Batal', onclick: tutup });
 
-function dialogTambah() {
+function dialogTambah() { // tombol + di daftar isi: pilih bab atau sub bab; buku kosong langsung bab
+  if (!data.bagian.length) return dialogTambahBab();
+  const pilih = (judul, ket, aksi) => h('button', { type: 'button', onclick: aksi }, judul, h('small', { textContent: ket }));
+  bukaDialog(h('h3', { textContent: 'Tambah' }),
+    h('div', { className: 'pilihtambah' },
+      pilih('Tambah bab', 'Bab baru di akhir buku', dialogTambahBab),
+      pilih('Tambah sub bab', 'Sub bab baru di akhir bab yang dipilih', dialogTambahSub)),
+    h('div', { className: 'tombol' }, batal()));
+}
+function dialogTambahSub() {
+  const k = data.bagian.indexOf(terakhir?.b), i0 = k >= 0 ? k : data.bagian.length - 1; // bab yang terakhir dibuka
+  const bab = h('select', {}, ...data.bagian.map((b, i) => h('option', { value: i, textContent: `${i + 1}. ${b.judul}`, selected: i === i0 })));
+  const nama = h('input', { required: true, maxLength: 80, autocomplete: 'off' });
+  const f = h('form', {}, h('h3', { textContent: 'Tambah sub bab' }), h('label', {}, 'Bab', bab), h('label', {}, 'Nama sub bab', nama),
+    h('div', { className: 'tombol' }, batal(), h('button', { className: 'ya', textContent: 'Tambah' })));
+  f.onsubmit = e => {
+    e.preventDefault();
+    const teks = nama.value.replace(/\s+/g, ' ').trim(), i = +bab.value, b = data.bagian[i];
+    if (!teks) { nama.value = ''; return nama.reportValidity(); }
+    if (!b) return;
+    tambahSub(b, teks);
+    const kertas = halEl.querySelector('.isi')?.scrollTop || 0;
+    simpan(); tutup(); tampil(0);
+    halEl.querySelector('.isi').scrollTop = kertas;
+    pesan(`Sub bab ditambahkan di akhir Bab ${i + 1}.`);
+  };
+  bukaDialog(f); nama.focus();
+}
+function tambahSub(b, teks) { // ditulis di baris baru di akhir bab, bergaya sub bab seperti "Jadikan sub bab"
+  b.gaya = gayaSah(b); b.sub = subTampil(b);
+  if (!b.subBergaya) { for (const s of b.sub) gayaSubBab(b, s); b.subBergaya = true; }
+  let isi = b.isi;
+  if (isi.trim()) { if (!isi.endsWith('\n')) isi += '\n'; if (!isi.endsWith('\n\n')) isi += '\n'; } else isi = '';
+  const s = { id: idBaru(), m: isi.length, e: isi.length + teks.length };
+  b.isi = isi + teks; b.sub.push(s);
+  gayaSubBab(b, s);
+}
+function dialogTambahBab() {
   const judul = h('input', { required: true, maxLength: 80, autocomplete: 'off' });
   const f = h('form', {}, h('h3', { textContent: 'Tambah bab' }), h('label', {}, 'Judul', judul),
     h('div', { className: 'tombol' }, batal(), h('button', { className: 'ya', textContent: 'Tambah' })));
