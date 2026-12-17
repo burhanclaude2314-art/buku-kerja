@@ -2,3 +2,4 @@
 - Widget Catatan: ikon buku catatan kuning, ketuk 2x tulisan untuk mulai menulis, blok kata tidak lagi memblok semuanya, dan tombol koma kembali muncul di keyboard.
 - Daftar isi: tahan bab lalu lepas tanpa digeser untuk membuka menu Buka bab / Hapus bab.
 - Work Task: jarak antar baris task lebih rapat, di aplikasi dan di pop-up widget.
+- Tema gelap Neon Emas: pilih lewat Menu > Tema (Terang, Neon Emas, atau Ikuti HP). Bilah status HP ikut gelap.

@@ -295,7 +295,76 @@ dialog.surat::before{background:var(--kertas);border-radius:4px}
   #cetak .baris{font-size:11.5pt;line-height:18pt;break-inside:avoid}
 }
 @media (prefers-reduced-motion:reduce){#pembuka{display:none}#atas #menu,#atas #masuk,#atas #tugas{animation:none}.hal.luncur{transition:none}.lapis b.tuju{animation:none}}
+/* ---------- Tema gelap "Neon Emas": html.gelap (Menu > Tema). Cetak PDF tetap terang. ---------- */
+@media screen{
+html.gelap{
+  --meja:#08080a; --sampul:#141210; --pita:#ffb000; --kertas:#111013; --tepi:#3a2f12;
+  --garis:#262117; --tinta:#f6efdc; --pudar:#9a8f78; --terang:#f6efdc;
+  --aksen:#ffc93c; --gelap:#08080a; --panel:#18161a; --nyala:0 0 12px #ffc93c88;
+  color-scheme:dark;
+}
+.gelap #home .logo{color:var(--aksen);filter:drop-shadow(0 0 4px #ffc93c88)}
+.gelap #home .logo .work,.gelap #pembuka .gores{stroke:#8a7a52}
+.gelap #pembuka{color:var(--aksen)}
+.gelap #masuk span,.gelap .alat .selesai,.gelap #daftarBuku [aria-current]::before{color:var(--gelap)}
+.gelap #daftarBuku [aria-current]::before{color:var(--aksen)}
+.gelap #daftarBuku,.gelap #daftarMenu,.gelap dialog,.gelap .pilihan{background:var(--panel);box-shadow:0 0 0 1px #ffc93c33,0 12px 36px #000c}
+.gelap #daftarBuku button:hover,.gelap #daftarMenu button:hover,.gelap .alat button:hover,.gelap .pilihtambah button:hover{background:#ffffff12}
+.gelap #daftarBuku .urgent{color:#ff6f91;background:#2e1218}
+.gelap #daftarBuku .urgent em,.gelap .jumlahurgent{background:#ff5577;box-shadow:0 0 8px #ff557788}
+.gelap #tumpukan{background:repeating-linear-gradient(90deg,var(--tepi) 0 1px,#1a1815 1px 2px)}
+.gelap #sampul{box-shadow:0 0 0 1px #ffc93c22,0 10px 26px #000}
+.gelap .hal::after{background:linear-gradient(90deg,#0009,#0004 14px,transparent 34px)}
+.gelap #sampul::before{box-shadow:0 0 10px #ffb000aa}
+.gelap .gulung{scrollbar-color:#4a3c18 transparent}
+.gelap .lapis :is(.kuning,.hijau,.merah,.biru){color:var(--gelap);--tinta:var(--gelap);-webkit-text-stroke-color:var(--gelap)} /* tulisan gelap di atas stabilo */
+.gelap .kuning{background:#ffc93c}.gelap .hijau{background:#8fe38a}.gelap .merah{background:#ff8fab}.gelap .biru{background:#8fd0ff}
+.gelap .tautan{color:var(--aksen);text-shadow:0 0 6px #ffc93c66}
+.gelap .lapis b.tuju{--tinta:var(--gelap);color:var(--gelap)}
+.gelap .hal textarea::selection{background:#ffc93c55}
+.gelap .alat button[aria-expanded=true]{background:#ffffff1a}
+:is(.gelap .tombol .ya,.gelap #jadikanSub,.gelap .pilihan button[aria-pressed=true],.gelap .alat button[aria-pressed=true],.gelap .surat .tambahtugas button){background:var(--aksen);color:var(--gelap)}
+.gelap .tambah,.gelap .alat .selesai{background:var(--aksen);color:var(--gelap);box-shadow:var(--nyala)}
+.gelap .tambah:hover,.gelap .alat .selesai:hover{background:#ffd76a}
+.gelap .lampu{background:var(--panel);color:var(--aksen);box-shadow:0 0 0 1.5px var(--aksen),var(--nyala)}
+.gelap .lampu:hover,.gelap .alat .lampu:hover{background:#221e14}
+.gelap .alat .lampu{box-shadow:none;background:none}
+.gelap .lampu.nyala{background:var(--aksen);color:var(--gelap)}
+.gelap .lampu.nyala .bohlam{fill:#08080a40}
+.gelap .baris.sub.urgent,.gelap .baris.sub.urgent.angkat{background:#2e1218;box-shadow:inset 3px 0 #ff5577,0 0 10px #ff557744}
+.gelap .grupbab.angkat,.gelap .baris.sub.angkat{background:#1d1a14;box-shadow:0 0 0 1px #ffc93c55,0 6px 18px #000}
+.gelap .titik{border-color:#4a3c18}
+.gelap .urgentdepan h2{color:#ff6f91}
+.gelap .urgentdepan .ringkas,.gelap .kartuurgent small,.gelap .kartuurgent .bab{color:#b08a92}
+.gelap .kartuurgent{background:#1d1015;border-color:#5a2030;box-shadow:inset 3px 0 #ff5577}
+.gelap .kartuurgent b{background:#ff8fab;color:var(--gelap)}
+.gelap .kartuurgent .lanjut{color:var(--pudar)}
+.gelap .pilihtambah button{border-color:var(--tepi)}
+.gelap .pilihtambah .bahaya,.gelap .surat .kaki .bahaya{color:#ff6b6b;border-color:#5a2020}
+.gelap dialog input,.gelap dialog select,.gelap .surat .tambahtugas input{background:#0d0c0f;border-color:#4a3c18;color:var(--tinta)}
+.gelap dialog::backdrop{background:#000b}
+.gelap dialog.tempel,.gelap dialog.surat{box-shadow:none;background:none}
+.gelap dialog.tempel::before{background:#1a160b;box-shadow:0 0 0 1px #ffc93c66,0 0 22px #ffc93c33}
+.gelap dialog.surat::before{background:var(--kertas)}
+.gelap .tempel small,.gelap .tempel textarea::placeholder{color:#b39a5c}
+.gelap .daftartugas [aria-checked=true] svg{border-color:var(--aksen);background:var(--aksen);stroke:var(--gelap);box-shadow:0 0 8px #ffc93c88}
+.gelap .daftartugas .ubahtugas,.gelap .daftartugas .angkat .tugas{background:#1d1a14}
+.gelap .logotugas .tipis{stroke:#8a7a52}
+.gelap #pesan{background:#1d1a14;box-shadow:0 0 0 1px #ffc93c55}
+}
 </style>
+<script>
+/* Tema dipasang sebelum halaman tergambar supaya tidak berkedip terang. 'terang' | 'gelap' | 'otomatis' (ikuti HP) */
+function pakaiTema(t) {
+  const gelap = t === 'gelap' || (t === 'otomatis' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('gelap', gelap);
+  try { window.Android?.warnaLatar?.(gelap ? '#08080a' : '#20373d'); } catch (e) { console.error(e); }
+}
+let tema = 'terang';
+try { tema = localStorage.getItem('buku-kerja-tema') || 'terang'; } catch (e) { console.error(e); }
+pakaiTema(tema);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (tema === 'otomatis') pakaiTema(tema); });
+</script>
 </head>
 <body>
 <div id="pembuka" aria-hidden="true"><svg viewBox="0 0 148 28"><use class="gores" href="#logoWork"/><use class="gores dua" href="#logoBook"/><use class="akhir" href="#logoPanah"/></svg></div>
@@ -1816,6 +1885,7 @@ $('menu').onclick = () => {
     item('Referensi', bukaReferensi),
     window.Android?.pintasanApp ? item('Pintasan app', () => Android.pintasanApp()) : null,
     item('Cetak PDF halaman ini', cetakPdf),
+    item(`Tema: ${NAMA_TEMA[tema]}`, dialogTema),
     kini > 1 ? item('Pindahkan bab ini ke atas', () => pindahBab(-1)) : null,
     kini && kini < n ? item('Pindahkan bab ini ke bawah', () => pindahBab(1)) : null,
     kini ? item('Hapus bab ini', () => hapusBab()) : null,
@@ -1827,6 +1897,24 @@ $('menu').onclick = () => {
   $('daftarMenu').hidden = false;
   $('menu').setAttribute('aria-expanded', 'true');
 };
+const NAMA_TEMA = { terang: 'Terang', gelap: 'Neon Emas (gelap)', otomatis: 'Ikuti HP' };
+function dialogTema() {
+  const pilih = (t, ket) => {
+    const b = h('button', { type: 'button', onclick: () => {
+      tema = t; pakaiTema(t);
+      try { localStorage.setItem('buku-kerja-tema', t); } catch (e) { console.error(e); }
+      tutup(); pesan(`Tema: ${NAMA_TEMA[t]}.`);
+    } }, (tema === t ? '✓ ' : '') + NAMA_TEMA[t], h('small', { textContent: ket }));
+    if (tema === t) b.setAttribute('aria-current', 'true');
+    return b;
+  };
+  bukaDialog(h('h3', { textContent: 'Tema' }),
+    h('div', { className: 'pilihtambah' },
+      pilih('terang', 'Kertas krem di meja hijau, seperti biasa'),
+      pilih('gelap', 'Hitam pekat dengan aksen emas menyala'),
+      pilih('otomatis', 'Gelap saat mode gelap HP menyala')),
+    h('div', { className: 'tombol' }, batal()));
+}
 function namaCadangan() {
   const t = new Date(), dua = n => String(n).padStart(2, '0');
   return `buku-kerja-${t.getFullYear()}-${dua(t.getMonth() + 1)}-${dua(t.getDate())}.json`;

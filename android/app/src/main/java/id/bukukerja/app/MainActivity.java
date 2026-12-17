@@ -78,7 +78,9 @@ public class MainActivity extends Activity {
             referensiDiminta = getIntent().getBooleanExtra("referensi", false);
         }
         web = new WebView(this);
-        web.setBackgroundColor(getColor(R.color.meja));
+        int latar = getSharedPreferences("tampilan", MODE_PRIVATE).getInt("latar", getColor(R.color.meja));
+        web.setBackgroundColor(latar);
+        aturBilah(latar);
         setContentView(web);
 
         WebSettings s = web.getSettings();
@@ -376,7 +378,30 @@ public class MainActivity extends Activity {
     }
 
     /** Dipanggil dari index.html lewat window.Android. */
+    /** Warna bilah status, bilah navigasi, dan latar mengikuti tema halaman (terang = hijau meja, gelap = hitam). */
+    private void aturBilah(int warna) {
+        getWindow().setStatusBarColor(warna);
+        getWindow().setNavigationBarColor(warna);
+        getWindow().getDecorView().setBackgroundColor(warna);
+    }
+
     private class Jembatan {
+        /** Dipanggil halaman setiap tema dipasang; diingat supaya aplikasi berikutnya langsung berwarna sama. */
+        @JavascriptInterface
+        public void warnaLatar(String hex) {
+            int w;
+            try {
+                w = android.graphics.Color.parseColor(hex);
+            } catch (IllegalArgumentException e) {
+                return;
+            }
+            getSharedPreferences("tampilan", MODE_PRIVATE).edit().putInt("latar", w).apply();
+            runOnUiThread(() -> {
+                web.setBackgroundColor(w);
+                aturBilah(w);
+            });
+        }
+
         @JavascriptInterface
         public String versi() {
             try {
