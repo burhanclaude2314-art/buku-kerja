@@ -180,6 +180,7 @@ button.baris:hover .teks{text-decoration:underline;text-underline-offset:3px}
 .pilihtambah{display:grid;gap:8px}
 .pilihtambah button{display:flex;flex-direction:column;align-items:flex-start;min-height:52px;padding:7px 14px;border:1px solid #c9c2ad;border-radius:8px;text-align:left;font:700 15px/22px var(--huruf)}
 .pilihtambah button:hover{background:#0000000a}
+.pilihtambah .bahaya{color:#a12c28;border-color:#e3b3b0}
 .pilihtambah small{font:12px/17px var(--ui);color:var(--pudar)}
 .no{flex:none;min-width:24px;padding-right:8px;font-variant-numeric:tabular-nums}
 .teks{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -1088,7 +1089,7 @@ function urutanBab(isi) {
       return;
     }
     grup.classList.remove('angkat'); grup.style.transform = '';
-    simpanUrutan();
+    if (geser) simpanUrutan(); else menuBab(+grup.dataset.i); // ditahan lalu dilepas tanpa digeser: menu bab
   };
   isi.addEventListener('pointerup', lepasBab);
   isi.addEventListener('pointercancel', lepasBab);
@@ -1126,11 +1127,25 @@ function pindahBab(arah) {
   simpan(); tampil(kini + arah);
   pesan(`Sekarang menjadi Bab ${kini}.`);
 }
-function hapusBab() {
-  const b = data.bagian[kini - 1];
+function hapusBab(i = kini - 1) { // dari Menu saat bab dibuka, atau dari menu tahan bab di daftar isi
+  const b = data.bagian[i];
+  if (!b) return;
   konfirmasi(`Hapus bab "${b.judul}"?`, b.isi.trim() ? 'Semua tulisan dan sub bab di dalamnya akan hilang.' : 'Bab ini masih kosong.', 'Hapus bab', () => {
-    data.bagian.splice(kini - 1, 1); simpan(); tampil(0);
+    const kertas = kini ? 0 : halEl.querySelector('.isi')?.scrollTop || 0;
+    data.bagian.splice(data.bagian.indexOf(b), 1); simpan(); tampil(0);
+    halEl.querySelector('.isi').scrollTop = kertas;
+    pesan('Bab dihapus.');
   });
+}
+function menuBab(i) { // tahan baris bab di daftar isi lalu lepas tanpa digeser
+  const b = data.bagian[i];
+  if (!b) return;
+  const pilih = (judul, ket, aksi, kelas = '') => h('button', { type: 'button', className: kelas, onclick: aksi }, judul, h('small', { textContent: ket }));
+  bukaDialog(h('h3', { textContent: `${i + 1}. ${b.judul}` }),
+    h('div', { className: 'pilihtambah' },
+      pilih('Buka bab', 'Ke halaman bab ini', () => { tutup(); buka(i + 1); }),
+      pilih('Hapus bab', 'Beserta semua tulisan dan sub babnya', () => hapusBab(i), 'bahaya')),
+    h('div', { className: 'tombol' }, batal()));
 }
 
 /* ---------- Dialog ---------- */
@@ -1803,7 +1818,7 @@ $('menu').onclick = () => {
     item('Cetak PDF halaman ini', cetakPdf),
     kini > 1 ? item('Pindahkan bab ini ke atas', () => pindahBab(-1)) : null,
     kini && kini < n ? item('Pindahkan bab ini ke bawah', () => pindahBab(1)) : null,
-    kini ? item('Hapus bab ini', hapusBab) : null,
+    kini ? item('Hapus bab ini', () => hapusBab()) : null,
     item('Cadangkan semua buku', cadangkan),
     item('Pulihkan dari cadangan', () => $('berkas').click()),
     !kini && rak.buku.length > 1 ? item('Hapus buku ini', hapusBuku) : null,

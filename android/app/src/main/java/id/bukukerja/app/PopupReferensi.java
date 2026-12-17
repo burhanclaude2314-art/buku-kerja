@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.text.method.LinkMovementMethod;
 import android.text.util.Linkify;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -43,7 +45,17 @@ public class PopupReferensi extends Activity {
         String isi = isiTersimpan();
         tulis.setText(isi);
         tampilBaca(isi);
-        ubah.setOnClickListener(v -> { if (menulis) simpan(); else mulaiTulis(); });
+        ubah.setOnClickListener(v -> { if (menulis) simpan(); else mulaiTulis(-1); });
+        // ketuk 2x di tulisan = mulai menulis, kursor di tempat yang diketuk. Ketukan biasa tetap membuka link
+        GestureDetector ketuk = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDoubleTap(MotionEvent e) {
+                boolean kosong = tulis.length() == 0;
+                mulaiTulis(kosong ? -1 : baca.getOffsetForPosition(e.getX(), e.getY()));
+                return true;
+            }
+        });
+        baca.setOnTouchListener((v, e) -> ketuk.onTouchEvent(e));
         findViewById(R.id.referensi_tutup).setOnClickListener(v -> { if (menulis) simpan(); finish(); });
     }
 
@@ -57,12 +69,12 @@ public class PopupReferensi extends Activity {
         ubah.setText(R.string.ubah);
     }
 
-    private void mulaiTulis() {
+    private void mulaiTulis(int kursor) {
         menulis = true;
         gulung.setVisibility(View.GONE);
         tulis.setVisibility(View.VISIBLE);
         tulis.requestFocus();
-        tulis.setSelection(tulis.length());
+        tulis.setSelection(kursor < 0 || kursor > tulis.length() ? tulis.length() : kursor);
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         ubah.setText(R.string.simpan);
     }

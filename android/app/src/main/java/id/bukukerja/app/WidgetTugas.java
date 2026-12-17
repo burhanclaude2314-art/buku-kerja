@@ -56,6 +56,20 @@ public class WidgetTugas extends AppWidgetProvider {
         }
     }
 
+    /** Salinan daftar untuk pop-up Work Task: [{id, teks, selesai}]. */
+    static synchronized JSONArray daftar(Context c) { return larik(c, KUNCI); }
+
+    /** Sudah pernah dikirim halaman (aplikasi sudah dibuka sejak widget dipasang). */
+    static boolean dimuat(Context c) { return baca(c) != null; }
+
+    static void centang(Context c, String id, boolean selesai) {
+        try {
+            ubah(c, new JSONObject().put("id", id).put("selesai", selesai));
+        } catch (JSONException e) {
+            Log.e("BukuKerja", "Centang tidak tersimpan", e);
+        }
+    }
+
     /** Teks task diubah dari pop-up (ketuk 2x di daftar widget). */
     static void ubahTeks(Context c, String id, String teks) {
         try {
@@ -283,8 +297,11 @@ public class WidgetTugas extends AppWidgetProvider {
         Intent tugas = new Intent(buka).putExtra("tugas", true);
         int bendera = PendingIntent.FLAG_UPDATE_CURRENT;
         v.setOnClickPendingIntent(R.id.widget_logo, PendingIntent.getActivity(c, 10, buka, bendera | PendingIntent.FLAG_IMMUTABLE));
-        // hanya bagian kertas yang membuka Work Task; latar gelap di bawah sengaja tidak bisa diketuk
-        v.setOnClickPendingIntent(R.id.widget_kertas_atas, PendingIntent.getActivity(c, 11, tugas, bendera | PendingIntent.FLAG_IMMUTABLE));
+        // hanya bagian kertas yang membuka Work Task, sebagai pop-up di layar utama; latar gelap di bawah sengaja tidak bisa diketuk.
+        // Sebelum aplikasi pernah dibuka belum ada daftarnya, jadi aplikasinya yang dibuka untuk memuat
+        Intent popup = new Intent(c, DaftarTugas.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        v.setOnClickPendingIntent(R.id.widget_kertas_atas, PendingIntent.getActivity(c, 11, baca(c) == null ? tugas : popup,
+                bendera | PendingIntent.FLAG_IMMUTABLE));
         int tebal = Math.round(255 * (100 - transparan(c)) / 100f);
         v.setInt(R.id.widget_latar_atas, "setImageAlpha", tebal);
         v.setInt(R.id.widget_latar_bawah, "setImageAlpha", tebal);

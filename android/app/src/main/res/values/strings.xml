@@ -15,11 +15,11 @@
     <string name="transparansi">Transparansi latar</string>
     <string name="transparansi_ket">Geser ke kanan supaya wallpaper terlihat di balik widget. Tulisan dan ikon tetap jelas.</string>
     <string name="referensi">Referensi</string>
-    <string name="referensi_kosong">Belum ada referensi. Ketuk Ubah untuk menulis atau menempel link.</string>
+    <string name="referensi_kosong">Belum ada referensi. Ketuk 2x atau Ubah untuk menulis atau menempel link.</string>
     <string name="referensi_contoh">Tulis atau tempel link referensi di sini…</string>
     <string name="catatan_bebas">Catatan bebas</string>
     <string name="catatan">Catatan</string>
-    <string name="bebas_kosong">Belum ada catatan. Ketuk Ubah untuk menulis apa saja.</string>
+    <string name="bebas_kosong">Belum ada catatan. Ketuk 2x atau Ubah untuk menulis apa saja.</string>
     <string name="bebas_contoh">Tulis apa saja di sini…</string>
     <string name="ubah">Ubah</string>
     <string name="simpan">Simpan</string>

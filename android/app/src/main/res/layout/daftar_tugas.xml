@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pop-up Work Task dari widget: daftar seperti Work Task di aplikasi, tanpa membuka aplikasi -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingStart="18dp" android:paddingTop="16dp" android:paddingEnd="18dp" android:paddingBottom="14dp">
+    <ImageView android:layout_width="128dp" android:layout_height="28dp" android:src="@drawable/tulisan_work_task" android:contentDescription="@string/widget_tugas" />
+    <TextView android:id="@+id/daftar_hitung"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="12sp" android:textColor="#667085" />
+    <ScrollView android:id="@+id/daftar_gulung"
+        android:layout_width="match_parent" android:layout_height="320dp" android:layout_marginTop="6dp">
+        <LinearLayout android:id="@+id/daftar_isi"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+    <TextView android:id="@+id/daftar_kosong"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+        android:fontFamily="serif" android:textSize="14sp" android:textColor="#667085" />
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <EditText android:id="@+id/daftar_teks"
+            android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:background="@drawable/widget_kolom" android:paddingStart="12dp" android:paddingEnd="12dp"
+            android:hint="@string/task_baru" android:textColorHint="#667085" android:textColor="#1F2D47"
+            android:fontFamily="serif" android:textSize="14sp"
+            android:inputType="textCapSentences" android:imeOptions="actionDone" android:maxLength="200" android:importantForAutofill="no" />
+        <Button android:id="@+id/daftar_tambah" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="8dp"
+            android:background="@drawable/tombol_tinta" android:paddingStart="16dp" android:paddingEnd="16dp" android:text="@string/tambah"
+            android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="15sp" />
+    </LinearLayout>
+</LinearLayout>
