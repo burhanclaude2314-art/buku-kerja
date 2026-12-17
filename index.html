@@ -236,6 +236,12 @@ dialog.surat::before{background:var(--kertas);border-radius:4px}
 .surat .judultempel{gap:4px}
 .surat .judultempel>div{flex:1}
 .surat h3{overflow-wrap:anywhere}
+/* Pesan masuk: satu halaman penuh, huruf sama dengan halaman isi buku */
+dialog.tempel.pesan{position:fixed;inset:0;margin:0;width:100vw;height:var(--terlihat,100vh);padding:12px 8px 12px 18px}
+dialog.pesan::before{border-radius:0}
+dialog.pesan .teks-pesan{font:14px/24px Tanda,var(--huruf)}
+dialog.pesan .barispesan b{font-size:14px;line-height:24px}
+dialog.pesan h3{font-size:16px;line-height:24px} /* seperti judul bab */
 .surat .isisurat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding-right:12px}
 .surat .ket{font-size:14px;line-height:21px}
 .surat .barispesan{display:block;width:100%;padding:10px 0 10px 18px;border-bottom:1px solid var(--tepi);text-align:left;position:relative}
@@ -1564,6 +1570,7 @@ function waktuPesan(w, lengkap) {
   const tanggal = t.toLocaleDateString('id-ID', { day: 'numeric', month: lengkap ? 'long' : 'short', ...(t.getFullYear() !== new Date().getFullYear() || lengkap ? { year: 'numeric' } : {}) });
   return lengkap ? `${tanggal}, ${jam}` : hari === 0 ? jam : hari === 1 ? 'Kemarin' : tanggal;
 }
+const halamanPesan = () => $('dialog').classList.add('pesan'); // Pesan masuk memenuhi layar
 function kertasSurat(kepala, ...isi) {
   bukaDialog(h('div', { className: 'judultempel' }, ...kepala, tombolAlat('', 'Tutup', '<path d="M6 6l12 12M18 6L6 18"/>', tutup)), ...isi);
   $('dialog').className = 'tempel surat';
@@ -1584,7 +1591,7 @@ function gambarMasuk() { // daftar pesan
     }) : [h('p', { className: 'ket', textContent: 'Belum ada pesan. Laporan yang dikirim ke kotak ini akan muncul di sini.' })])),
     h('div', { className: 'kaki' }, h('span', { textContent: sedangAmbil ? 'Memeriksa pesan…' : ambilGagal ? 'Tidak bisa memeriksa. Cek internet.' : 'Tersambung' }),
       h('button', { textContent: 'Ganti kode', onclick: dialogKode })));
-  $('dialog').classList.add('daftarsurat');
+  $('dialog').classList.add('daftarsurat'); halamanPesan();
 }
 const daftarTerbuka = () => $('dialog').open && $('dialog').classList.contains('daftarsurat');
 async function segarkan() { // ambil, lalu perbarui daftar bila sedang dilihat
@@ -1611,7 +1618,7 @@ function bukaPesan(p) {
   kertasSurat([tombolAlat('', 'Kembali ke daftar pesan', '<path d="M15 5l-7 7 7 7"/>', gambarMasuk), kepalaSurat(p.judul, [p.pengirim, waktuPesan(p.waktu, true)].filter(Boolean).join(' · '))],
     h('div', { className: 'isisurat teks-pesan' }, ...bertautan(p.isi)),
     h('div', { className: 'kaki' }, h('span'), hapus));
-  kembaliDialog = gambarMasuk;
+  kembaliDialog = gambarMasuk; halamanPesan();
 }
 function dialogKode() {
   const kode = h('input', { required: true, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, maxLength: 40, placeholder: 'XXXX-XXXX-XXXX-XXXX' });
@@ -1634,7 +1641,7 @@ function dialogKode() {
     window.Android?.sambungPesan(k, true); window.Android?.izinNotifikasi();
     if (f.isConnected) bukaMasuk(); else segarkan();
   };
-  kertasSurat([kepalaSurat('Pesan masuk')], f);
+  kertasSurat([kepalaSurat('Pesan masuk')], f); halamanPesan();
   kode.focus();
 }
 async function pesanBaru(id) { // dari MainActivity: ada pesan baru, atau notifikasinya diketuk (id)
