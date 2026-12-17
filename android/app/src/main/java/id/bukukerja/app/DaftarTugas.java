@@ -92,18 +92,20 @@ public class DaftarTugas extends Activity {
         LinearLayout b = new LinearLayout(this);
         b.setOrientation(LinearLayout.HORIZONTAL);
         b.setGravity(Gravity.TOP);
-        b.setMinimumHeight(Math.round(48 * dp));
-        b.setPadding(Math.round(2 * dp), Math.round(12 * dp), Math.round(8 * dp), Math.round(11 * dp));
+        b.setMinimumHeight(Math.round(36 * dp));
+        b.setPadding(Math.round(2 * dp), Math.round(7 * dp), Math.round(8 * dp), Math.round(6 * dp));
         b.setBackgroundResource(R.drawable.daftar_garis);
         ImageView c = new ImageView(this);
         c.setImageResource(beres ? R.drawable.tugas_selesai : R.drawable.tugas_belum);
         c.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        b.addView(c, new LinearLayout.LayoutParams(Math.round(24 * dp), Math.round(24 * dp)));
+        LinearLayout.LayoutParams pc = new LinearLayout.LayoutParams(Math.round(20 * dp), Math.round(20 * dp));
+        pc.topMargin = Math.round(1 * dp);
+        b.addView(c, pc);
         TextView x = new TextView(this);
         x.setText(teks);
         x.setTypeface(Typeface.SERIF);
-        x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);   // sama dengan task di aplikasi: 14px, tinggi baris 24px
-        x.setLineSpacing(Math.round(5 * dp), 1);
+        x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);   // sama dengan task di aplikasi: 14px, tinggi baris 22px
+        x.setLineSpacing(Math.round(3 * dp), 1);
         x.setTextColor(beres ? 0xFF667085 : 0xFF1F2D47);
         x.setPaintFlags(x.getPaintFlags() | (beres ? Paint.STRIKE_THRU_TEXT_FLAG : 0));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
