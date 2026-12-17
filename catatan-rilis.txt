@@ -1,2 +1,1 @@
-- Daftar isi: tombol + sekarang bisa Tambah bab atau Tambah sub bab. Sub bab baru ditulis di akhir bab yang dipilih.
-- Daftar isi: tahan sub bab lalu geser untuk mengatur urutannya di dalam babnya; isinya ikut pindah. Tahan lalu lepas tanpa digeser tetap membuka menu urgent.
+- Widget: ikon lampu sekarang membuka Catatan milik widget sendiri, terpisah dari Catatan bebas di buku.

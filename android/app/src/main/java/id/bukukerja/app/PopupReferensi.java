@@ -11,9 +11,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * Pop-up Referensi atau Catatan bebas dari widget (extra "jenis"), tanpa membuka aplikasi. Isinya salinan tulisan
- * buku yang terakhir dibuka (dikirim halaman lewat Jembatan.simpanTempel). Ubahan disimpan ke antrean dan diambil
- * halaman saat aplikasi dibuka.
+ * Pop-up dari widget tanpa membuka aplikasi (extra "jenis").
+ * "referensi": salinan Referensi buku yang terakhir dibuka (dikirim halaman lewat Jembatan.simpanTempel); ubahan disimpan
+ * ke antrean dan diambil halaman saat aplikasi dibuka.
+ * "catatan": catatan milik widget sendiri, tidak ikut buku mana pun.
  */
 public class PopupReferensi extends Activity {
     private TextView baca;
@@ -32,13 +33,14 @@ public class PopupReferensi extends Activity {
         gulung = findViewById(R.id.referensi_gulung);
         ubah = findViewById(R.id.referensi_ubah);
         jenis = getIntent().getStringExtra("jenis");
-        if (!WidgetTugas.jenisSah(jenis)) jenis = "referensi";
-        boolean bebas = "bebas".equals(jenis);
-        ((TextView) findViewById(R.id.referensi_judul)).setText(bebas ? R.string.catatan_bebas : R.string.referensi);
-        if (bebas) tulis.setHint(R.string.bebas_contoh);
-        String judul = WidgetTugas.tempelJudul(getApplicationContext());
-        ((TextView) findViewById(R.id.referensi_buku)).setText(judul.isEmpty() ? "" : judul);
-        String isi = WidgetTugas.tempelIsi(getApplicationContext(), jenis);
+        if (!"catatan".equals(jenis)) jenis = "referensi";
+        boolean sendiri = sendiri();
+        ((TextView) findViewById(R.id.referensi_judul)).setText(sendiri ? R.string.catatan : R.string.referensi);
+        if (sendiri) tulis.setHint(R.string.bebas_contoh);
+        TextView buku = findViewById(R.id.referensi_buku);
+        if (sendiri) buku.setVisibility(View.GONE);   // tidak ikut buku mana pun
+        else buku.setText(WidgetTugas.tempelJudul(getApplicationContext()));
+        String isi = isiTersimpan();
         tulis.setText(isi);
         tampilBaca(isi);
         ubah.setOnClickListener(v -> { if (menulis) simpan(); else mulaiTulis(); });
@@ -47,7 +49,7 @@ public class PopupReferensi extends Activity {
 
     private void tampilBaca(String isi) {
         menulis = false;
-        baca.setText(isi.trim().isEmpty() ? getString("bebas".equals(jenis) ? R.string.bebas_kosong : R.string.referensi_kosong) : isi);
+        baca.setText(isi.trim().isEmpty() ? getString(sendiri() ? R.string.bebas_kosong : R.string.referensi_kosong) : isi);
         Linkify.addLinks(baca, Linkify.WEB_URLS);   // link bisa diketuk, dibuka di browser
         baca.setMovementMethod(LinkMovementMethod.getInstance());
         gulung.setVisibility(View.VISIBLE);
@@ -65,18 +67,27 @@ public class PopupReferensi extends Activity {
         ubah.setText(R.string.simpan);
     }
 
+    private boolean sendiri() { return "catatan".equals(jenis); }
+
+    private String isiTersimpan() {
+        return sendiri() ? WidgetTugas.catatan(getApplicationContext()) : WidgetTugas.tempelIsi(getApplicationContext(), jenis);
+    }
+
+    private void simpanIsi(String isi) {
+        if (isi.equals(isiTersimpan())) return;
+        if (sendiri()) WidgetTugas.simpanCatatan(getApplicationContext(), isi);
+        else WidgetTugas.ubahTempel(getApplicationContext(), jenis, isi);
+    }
+
     private void simpan() {
         String isi = tulis.getText().toString();
-        if (!isi.equals(WidgetTugas.tempelIsi(getApplicationContext(), jenis))) WidgetTugas.ubahTempel(getApplicationContext(), jenis, isi);
+        simpanIsi(isi);
         tampilBaca(isi);
     }
 
     @Override
     protected void onPause() {   // ditutup dengan tombol kembali atau ketuk di luar: tulisannya tetap tersimpan
         super.onPause();
-        if (menulis) {
-            String isi = tulis.getText().toString();
-            if (!isi.equals(WidgetTugas.tempelIsi(getApplicationContext(), jenis))) WidgetTugas.ubahTempel(getApplicationContext(), jenis, isi);
-        }
+        if (menulis) simpanIsi(tulis.getText().toString());
     }
 }

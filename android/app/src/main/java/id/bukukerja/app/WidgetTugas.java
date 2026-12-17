@@ -34,7 +34,7 @@ import java.util.List;
 public class WidgetTugas extends AppWidgetProvider {
     private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi", PESAN = "pesan_baru", TRANSPARAN = "transparan",
             REF_BUKU = "ref_buku", REF_JUDUL = "ref_judul",
-            KETUK_ID = "ketuk_id", KETUK_JAM = "ketuk_jam";
+            KETUK_ID = "ketuk_id", CATATAN = "catatan_widget", KETUK_JAM = "ketuk_jam";
     private static final String CENTANG = "id.bukukerja.app.CENTANG";
 
     /** Salinan baru dari halaman: [{id, teks, selesai}]. */
@@ -125,6 +125,13 @@ public class WidgetTugas extends AppWidgetProvider {
         SharedPreferences.Editor e = simpanan(c).edit().putBoolean(jenis + "_ubah", false);
         if ("referensi".equals(jenis)) e.putBoolean("ref_ubah", false);
         e.apply();
+    }
+
+    /** Catatan widget: milik widget sendiri, tidak ikut buku mana pun dan tidak dikirim ke halaman. */
+    static String catatan(Context c) { return simpanan(c).getString(CATATAN, ""); }
+
+    static synchronized void simpanCatatan(Context c, String isi) {
+        simpanan(c).edit().putString(CATATAN, isi).commit();
     }
 
     /** Transparansi latar widget dalam persen (0 = penuh, 90 = hampir tembus), dari Setelan widget. */
@@ -286,7 +293,7 @@ public class WidgetTugas extends AppWidgetProvider {
                 .setData(android.net.Uri.fromParts("tempel", "referensi", null)).putExtra("jenis", "referensi")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_bebas, PendingIntent.getActivity(c, 17, new Intent(c, PopupReferensi.class)
-                .setData(android.net.Uri.fromParts("tempel", "bebas", null)).putExtra("jenis", "bebas")
+                .setData(android.net.Uri.fromParts("tempel", "catatan", null)).putExtra("jenis", "catatan")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), bendera | PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.widget_masuk, PendingIntent.getActivity(c, 15, new Intent(buka).putExtra("masuk", true),
                 bendera | PendingIntent.FLAG_IMMUTABLE));
