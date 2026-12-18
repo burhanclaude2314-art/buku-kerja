@@ -304,6 +304,7 @@ public class WidgetTugas extends AppWidgetProvider {
                 bendera | PendingIntent.FLAG_IMMUTABLE));
         int tebal = Math.round(255 * (100 - transparan(c)) / 100f);
         v.setInt(R.id.widget_latar_atas, "setImageAlpha", tebal);
+        v.setInt(R.id.widget_latar_kepala, "setImageAlpha", tebal);
         v.setInt(R.id.widget_latar_bawah, "setImageAlpha", tebal);
         // Referensi muncul sebagai pop-up di atas layar utama, aplikasi tidak dibuka
         v.setOnClickPendingIntent(R.id.widget_referensi, PendingIntent.getActivity(c, 16, new Intent(c, PopupReferensi.class)

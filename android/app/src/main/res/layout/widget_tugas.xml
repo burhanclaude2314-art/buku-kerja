@@ -11,16 +11,24 @@
             android:scaleType="fitXY" android:src="@drawable/widget_kertas_atas" android:importantForAccessibility="no" />
         <LinearLayout
             android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-            <LinearLayout
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="8dp" android:layout_marginEnd="14dp"
-                android:gravity="center_vertical" android:orientation="horizontal">
-                <ImageView
-                    android:layout_width="110dp" android:layout_height="24dp"
-                    android:src="@drawable/tulisan_work_task" android:contentDescription="@string/widget_tugas" />
-                <TextView android:id="@+id/widget_hitung"
-                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
-                    android:gravity="end" android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#667085" />
-            </LinearLayout>
+            <!-- Header hijau: tulisan Work Task dan hitungan selesai -->
+            <FrameLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content">
+                <ImageView android:id="@+id/widget_latar_kepala"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:scaleType="fitXY" android:src="@drawable/widget_kepala" android:importantForAccessibility="no" />
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:paddingStart="16dp" android:paddingTop="9dp" android:paddingEnd="14dp" android:paddingBottom="8dp"
+                    android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView
+                        android:layout_width="110dp" android:layout_height="24dp"
+                        android:src="@drawable/tulisan_work_task_terang" android:contentDescription="@string/widget_tugas" />
+                    <TextView android:id="@+id/widget_hitung"
+                        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+                        android:gravity="end" android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#C9D8D5" />
+                </LinearLayout>
+            </FrameLayout>
             <ListView android:id="@+id/widget_daftar"
                 android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                 android:clipToPadding="false" android:divider="@null" android:dividerHeight="0dp"

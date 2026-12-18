@@ -4,14 +4,15 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_kertas" android:orientation="vertical">
     <LinearLayout
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="8dp" android:layout_marginEnd="14dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/widget_kepala"
+        android:paddingStart="16dp" android:paddingTop="9dp" android:paddingEnd="14dp" android:paddingBottom="8dp"
         android:gravity="center_vertical" android:orientation="horizontal">
         <ImageView
             android:layout_width="110dp" android:layout_height="24dp"
-            android:src="@drawable/tulisan_work_task" android:contentDescription="@string/widget_tugas" />
+            android:src="@drawable/tulisan_work_task_terang" android:contentDescription="@string/widget_tugas" />
         <TextView
             android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
-            android:gravity="end" android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#667085" android:text="@string/widget_contoh_hitung" />
+            android:gravity="end" android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#C9D8D5" android:text="@string/widget_contoh_hitung" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" android:paddingTop="2dp">
 <LinearLayout 
