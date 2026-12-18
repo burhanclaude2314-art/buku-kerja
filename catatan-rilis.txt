@@ -1,3 +1,1 @@
-- Pesan masuk: tampil satu halaman penuh, huruf sama dengan halaman isi buku.
-- Pesan masuk: lampiran gambar tampil langsung di pesan; file lain (PDF, Excel, dll.) bisa disimpan dengan sekali ketuk.
-- Kata bertautan: tulisan [kata](link) tampil sebagai kata biru yang bisa diketuk. Link TikTok dan aplikasi lain yang terverifikasi langsung terbuka di aplikasinya.
+- Pesan masuk: geser pesan ke kiri untuk memunculkan tombol Hapus.

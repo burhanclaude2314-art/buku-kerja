@@ -255,6 +255,12 @@ dialog.pesan h3{font-size:16px;line-height:24px} /* seperti judul bab */
 .surat .isisurat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding-right:12px}
 .surat .ket{font-size:14px;line-height:21px}
 .surat .barispesan{display:block;width:100%;padding:10px 0 10px 18px;border-bottom:1px solid var(--tepi);text-align:left;position:relative}
+.geserpesan{position:relative;overflow:hidden;border-bottom:1px solid var(--tepi)}
+.surat .geserpesan .barispesan{border-bottom:0;background:var(--kertas);transition:transform .18s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.geserpesan .hapuspesan{position:absolute;top:0;right:0;bottom:0;width:88px;background:#a12c28;color:#fff;font-weight:500;visibility:hidden}
+.geserpesan.terbuka .hapuspesan,.geserpesan.digeser .hapuspesan{visibility:visible}
+.geserpesan.terbuka .barispesan{transform:translateX(-88px)}
+.geserpesan.digeser .barispesan{transition:none}
 .barispesan div{display:flex;gap:10px;align-items:baseline}
 .barispesan b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 15px/22px var(--huruf)}
 .barispesan time{flex:none;font-size:12px;color:var(--pudar)}
@@ -1615,11 +1621,12 @@ function gambarMasuk() { // daftar pesan
         h('div', {}, h('b', { textContent: p.judul }), h('time', { textContent: waktuPesan(p.waktu) })),
         h('p', { textContent: (p.lampiran ? `📎 ${p.lampiran.length} · ` : '') + [p.pengirim, tanpaTautan(p.isi).replace(/\s+/g, ' ').slice(0, 120)].filter(Boolean).join(': ') }));
       if (!p.dibaca) t.setAttribute('aria-label', `Belum dibaca: ${p.judul}, ${waktuPesan(p.waktu)}`);
-      return t;
+      return h('div', { className: 'geserpesan' }, h('button', { type: 'button', className: 'hapuspesan', textContent: 'Hapus', onclick: () => hapusPesan(p) }), t);
     }) : [h('p', { className: 'ket', textContent: 'Belum ada pesan. Laporan yang dikirim ke kotak ini akan muncul di sini.' })])),
     h('div', { className: 'kaki' }, h('span', { textContent: sedangAmbil ? 'Memeriksa pesan…' : ambilGagal ? 'Tidak bisa memeriksa. Cek internet.' : 'Tersambung' }),
       h('button', { textContent: 'Ganti kode', onclick: dialogKode })));
   $('dialog').classList.add('daftarsurat'); halamanPesan();
+  aturGeserPesan($('dialog').querySelector('.isisurat'));
 }
 const daftarTerbuka = () => $('dialog').open && $('dialog').classList.contains('daftarsurat');
 async function segarkan() { // ambil, lalu perbarui daftar bila sedang dilihat
@@ -1636,16 +1643,63 @@ function bukaMasuk() {
   return selesai;
 }
 $('masuk').onclick = bukaMasuk;
+function hapusPesan(p) { // dari halaman pesan, atau geser ke kiri di daftar pesan
+  kotak.pesan = kotak.pesan.filter(x => x !== p); kotak.hapus.push(p.id);
+  for (const l of p.lampiran || []) {
+    (kotak.hapusBerkas ||= []).push(l.id);
+    window.caches?.open('lampiran').then(c => c.delete(`${ALAMAT_KOTAK}${kotak.kode}/berkas/${l.id}`)).catch(() => {});
+  }
+  const gulir = daftarTerbuka() ? $('dialog').querySelector('.isisurat')?.scrollTop || 0 : 0;
+  simpanKotak(); aturMasuk(); gambarMasuk(); Promise.resolve(sedangAmbil).then(segarkan); // yang sedang berjalan belum tahu pesan ini dihapus
+  const d = $('dialog').querySelector('.isisurat'); if (d) d.scrollTop = gulir;
+  pesan('Pesan dihapus.');
+}
+function aturGeserPesan(daftar) { // geser baris pesan ke kiri: muncul tombol Hapus, seperti di Work Task
+  let g = null, gerakTerakhir = -1e4;
+  const tutupLain = x => daftar.querySelectorAll('.geserpesan.terbuka').forEach(y => y !== x && y.classList.remove('terbuka'));
+  daftar.addEventListener('pointerdown', e => {
+    const baris = e.target.closest('.barispesan');
+    if (!baris || !e.isPrimary || e.button) return;
+    const w = baris.parentElement;
+    tutupLain(w);
+    g = { w, baris, x: e.clientX, y: e.clientY, pid: e.pointerId, mode: '', awal: w.classList.contains('terbuka') ? -LEBAR_HAPUS : 0 };
+  });
+  daftar.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.pid) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.mode) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dx) < Math.abs(dy)) { g = null; return; } // menggulir
+      g.mode = 'geser'; g.w.classList.add('digeser'); g.baris.setPointerCapture(g.pid);
+    }
+    g.kini = Math.max(-LEBAR_HAPUS, Math.min(0, g.awal + dx));
+    g.baris.style.transform = `translateX(${g.kini}px)`;
+  });
+  const lepas = e => {
+    if (!g || e.pointerId !== g.pid) return;
+    const { w, baris, mode, kini, awal } = g; g = null;
+    if (!mode) return;
+    gerakTerakhir = performance.now();
+    w.classList.remove('digeser'); baris.style.transform = '';
+    w.classList.toggle('terbuka', awal ? kini < -LEBAR_HAPUS * .7 : kini < -LEBAR_HAPUS * .3);
+  };
+  daftar.addEventListener('pointerup', lepas);
+  daftar.addEventListener('pointercancel', lepas);
+  daftar.addEventListener('touchmove', e => { if (g?.mode && e.cancelable) e.preventDefault(); }, { passive: false });
+  daftar.addEventListener('click', e => { // lepas setelah menggeser bukan ketukan; ketukan di baris terbuka menutupnya
+    const w = e.target.closest('.geserpesan');
+    if (!w || !e.target.closest('.barispesan')) return;
+    const gerak = performance.now() - gerakTerakhir < 350, terbuka = w.classList.contains('terbuka');
+    if (!gerak && !terbuka) return;
+    e.stopPropagation();
+    if (!gerak) w.classList.remove('terbuka');
+  }, true);
+}
 function bukaPesan(p) {
   if (!p.dibaca) { p.dibaca = true; simpanKotak(); aturMasuk(); }
   const hapus = h('button', { className: 'bahaya', textContent: 'Hapus pesan', onclick: () => {
     if (!hapus.dataset.yakin) { hapus.dataset.yakin = 1; hapus.textContent = 'Ketuk lagi untuk menghapus'; return; }
-    kotak.pesan = kotak.pesan.filter(x => x !== p); kotak.hapus.push(p.id);
-    for (const l of p.lampiran || []) {
-      (kotak.hapusBerkas ||= []).push(l.id);
-      window.caches?.open('lampiran').then(c => c.delete(`${ALAMAT_KOTAK}${kotak.kode}/berkas/${l.id}`)).catch(() => {});
-    }
-    simpanKotak(); aturMasuk(); gambarMasuk(); Promise.resolve(sedangAmbil).then(segarkan); // yang sedang berjalan belum tahu pesan ini dihapus
+    hapusPesan(p);
   } });
   kertasSurat([tombolAlat('', 'Kembali ke daftar pesan', '<path d="M15 5l-7 7 7 7"/>', gambarMasuk), kepalaSurat(p.judul, [p.pengirim, waktuPesan(p.waktu, true)].filter(Boolean).join(' · '))],
     h('div', { className: 'isisurat teks-pesan' }, ...bertautan(p.isi), ...(p.lampiran?.length ? [h('div', { className: 'lampiran' }, ...p.lampiran.map(tampilLampiran))] : [])),
