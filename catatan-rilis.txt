@@ -1,1 +1,1 @@
-- Widget: di kanan atas, tulisan "Work Book" (gaya sama dengan tulisan Work Task) menggantikan ikon aplikasi; ketuk untuk membuka aplikasi.
+- Widget: teks task yang panjang kini berlanjut ke baris berikutnya, tidak terpotong.
