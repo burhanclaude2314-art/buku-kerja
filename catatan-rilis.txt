@@ -1,2 +1,1 @@
-- Pesan masuk: geser pesan ke kiri untuk memunculkan tombol Hapus.
-- Widget: header Work Task berwarna hijau, sama dengan bar bawah widget.
+- Widget: hitungan tugas selesai di kanan atas diganti logo Work Book; ketuk logo untuk membuka aplikasi.

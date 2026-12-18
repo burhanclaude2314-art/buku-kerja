@@ -11,7 +11,7 @@
             android:scaleType="fitXY" android:src="@drawable/widget_kertas_atas" android:importantForAccessibility="no" />
         <LinearLayout
             android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-            <!-- Header hijau: tulisan Work Task dan hitungan selesai -->
+            <!-- Header hijau: tulisan Work Task, dan di kanan logo Work Book (ketuk = buka aplikasi) -->
             <FrameLayout
                 android:layout_width="match_parent" android:layout_height="wrap_content">
                 <ImageView android:id="@+id/widget_latar_kepala"
@@ -24,9 +24,12 @@
                     <ImageView
                         android:layout_width="110dp" android:layout_height="24dp"
                         android:src="@drawable/tulisan_work_task_terang" android:contentDescription="@string/widget_tugas" />
-                    <TextView android:id="@+id/widget_hitung"
-                        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
-                        android:gravity="end" android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#C9D8D5" />
+                    <View
+                        android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                    <ImageView android:id="@+id/widget_logo_atas"
+                        android:layout_width="40dp" android:layout_height="40dp" android:layout_marginTop="-8dp" android:layout_marginBottom="-8dp" android:layout_marginEnd="-6dp"
+                        android:padding="6dp" android:scaleType="fitCenter"
+                        android:src="@mipmap/ic_launcher" android:contentDescription="@string/widget_buka" />
                 </LinearLayout>
             </FrameLayout>
             <ListView android:id="@+id/widget_daftar"

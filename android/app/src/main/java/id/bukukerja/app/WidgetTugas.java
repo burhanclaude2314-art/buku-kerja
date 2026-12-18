@@ -278,12 +278,7 @@ public class WidgetTugas extends AppWidgetProvider {
     }
 
     private static void perbarui(Context c, AppWidgetManager m, int[] id) {
-        JSONArray d = larik(c, KUNCI);
-        int n = 0;
-        for (int i = 0; i < d.length(); i++) if (selesai(d, i)) n++;
-
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_tugas);
-        v.setTextViewText(R.id.widget_hitung, d.length() == 0 ? "" : n + " dari " + d.length() + " selesai");
         v.setTextViewText(R.id.widget_kosong, baca(c) == null ? "Ketuk untuk memuat task" : "Belum ada task. Ketuk kolom di bawah.");
         v.setRemoteAdapter(R.id.widget_daftar, new Intent(c, Baris.class));
         v.setEmptyView(R.id.widget_daftar, R.id.widget_kosong);
@@ -297,6 +292,7 @@ public class WidgetTugas extends AppWidgetProvider {
         Intent tugas = new Intent(buka).putExtra("tugas", true);
         int bendera = PendingIntent.FLAG_UPDATE_CURRENT;
         v.setOnClickPendingIntent(R.id.widget_logo, PendingIntent.getActivity(c, 10, buka, bendera | PendingIntent.FLAG_IMMUTABLE));
+        v.setOnClickPendingIntent(R.id.widget_logo_atas, PendingIntent.getActivity(c, 10, buka, bendera | PendingIntent.FLAG_IMMUTABLE));
         // hanya bagian kertas yang membuka Work Task, sebagai pop-up di layar utama; latar gelap di bawah sengaja tidak bisa diketuk.
         // Sebelum aplikasi pernah dibuka belum ada daftarnya, jadi aplikasinya yang dibuka untuk memuat
         Intent popup = new Intent(c, DaftarTugas.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
