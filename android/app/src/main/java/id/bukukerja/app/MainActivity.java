@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> callbackFile;
     private String isiCadangan;
+    private byte[] isiBerkas;   // lampiran pesan yang sedang disimpan; menggantikan isiCadangan bila ada
     private volatile JSONObject rilisBaru;
     private volatile boolean sedangUpdate;
     private volatile boolean tugasDiminta;   // Work Task diketuk di widget
@@ -187,20 +188,24 @@ public class MainActivity extends Activity {
 
     private void tulisCadangan(Uri uri) {
         String isi = isiCadangan;
+        byte[] berkas = isiBerkas;
         isiCadangan = null;
+        isiBerkas = null;
         kerja.execute(() -> {
             boolean jadi = false;
-            if (isi != null) {
+            byte[] tulis = berkas != null ? berkas : isi != null ? isi.getBytes(StandardCharsets.UTF_8) : null;
+            if (tulis != null) {
                 try (OutputStream o = getContentResolver().openOutputStream(uri, "wt")) {
                     if (o != null) {
-                        o.write(isi.getBytes(StandardCharsets.UTF_8));
+                        o.write(tulis);
                         jadi = true;
                     }
                 } catch (Exception e) {
-                    Log.e(TAG, "Cadangan gagal ditulis", e);
+                    Log.e(TAG, "File gagal ditulis", e);
                 }
             }
-            pesan(jadi ? "Cadangan tersimpan." : "Cadangan gagal disimpan. Coba lagi.");
+            if (berkas != null) pesan(jadi ? "Lampiran tersimpan." : "Lampiran gagal disimpan. Coba lagi.");
+            else pesan(jadi ? "Cadangan tersimpan." : "Cadangan gagal disimpan. Coba lagi.");
         });
     }
 
@@ -547,12 +552,25 @@ public class MainActivity extends Activity {
             return id == null ? "" : id;
         }
 
-        /** Link di dalam catatan. Hanya http/https, dan selalu ke browser (bukan aplikasi lain yang mengaku bisa membukanya). */
+        /**
+         * Link di dalam catatan dan pesan. Hanya http/https. Bila ada aplikasi yang terverifikasi pemilik situsnya
+         * (misalnya link tiktok.com dan aplikasi TikTok), link langsung dibuka di aplikasi itu; selain itu selalu ke
+         * browser, bukan ke aplikasi lain yang sekadar mengaku bisa membukanya.
+         */
         @JavascriptInterface
         public void bukaLink(String alamat) {
             Uri uri = Uri.parse(alamat);
             if (!"https".equals(uri.getScheme()) && !"http".equals(uri.getScheme())) return;
             runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 30) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER));
+                        return;
+                    } catch (android.content.ActivityNotFoundException e) {
+                        // tidak ada aplikasi terverifikasi: ke browser
+                    }
+                }
                 Intent browser = new Intent(Intent.ACTION_VIEW, uri);
                 browser.setSelector(new Intent(Intent.ACTION_VIEW, Uri.fromParts("http", "", null))
                         .addCategory(Intent.CATEGORY_BROWSABLE));
@@ -589,8 +607,28 @@ public class MainActivity extends Activity {
         public void simpanFile(String isi, String nama) {
             runOnUiThread(() -> {
                 isiCadangan = isi;
+                isiBerkas = null;
                 bukaAtauBatal(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                         .setType("application/json").putExtra(Intent.EXTRA_TITLE, nama), SIMPAN_FILE);
+            });
+        }
+
+        /** Lampiran pesan (base64) disimpan ke tempat pilihan pengguna. */
+        @JavascriptInterface
+        public void simpanBerkas(String base64, String nama, String jenis) {
+            byte[] isi;
+            try {
+                isi = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+            } catch (IllegalArgumentException e) {
+                pesan("Lampiran rusak.");
+                return;
+            }
+            runOnUiThread(() -> {
+                isiCadangan = null;
+                isiBerkas = isi;
+                bukaAtauBatal(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType(jenis == null || jenis.isEmpty() ? "application/octet-stream" : jenis)
+                        .putExtra(Intent.EXTRA_TITLE, nama), SIMPAN_FILE);
             });
         }
     }

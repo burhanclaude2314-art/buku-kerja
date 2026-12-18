@@ -242,6 +242,16 @@ dialog.pesan::before{border-radius:0}
 dialog.pesan .teks-pesan{font:14px/24px Tanda,var(--huruf)}
 dialog.pesan .barispesan b{font-size:14px;line-height:24px}
 dialog.pesan h3{font-size:16px;line-height:24px} /* seperti judul bab */
+.lampiran{display:grid;gap:10px;margin:14px 0 6px;white-space:normal}
+.lampirangambar{margin:0;border:1px solid var(--tepi);border-radius:8px;overflow:hidden;background:#0000000a}
+.lampirangambar>span{display:block;padding:22px 12px;text-align:center;font:13px/18px var(--ui);color:var(--pudar)}
+.lampirangambar img{display:block;width:100%;height:auto}
+.lampirangambar figcaption{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 10px;font:12px/16px var(--ui);color:var(--pudar)}
+.lampirangambar figcaption span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lampirangambar figcaption button{min-height:36px;padding:0 12px;border-radius:6px;font-weight:500;color:var(--tinta)}
+.lampiranfile{display:flex;flex-direction:column;align-items:flex-start;width:100%;padding:10px 12px;border:1px solid var(--tepi);border-radius:8px;text-align:left}
+.lampiranfile b{font:700 14px/22px var(--huruf);overflow-wrap:anywhere}
+.lampiranfile small{font:12px/16px var(--ui);color:var(--pudar)}
 .surat .isisurat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding-right:12px}
 .surat .ket{font-size:14px;line-height:21px}
 .surat .barispesan{display:block;width:100%;padding:10px 0 10px 18px;border-bottom:1px solid var(--tepi);text-align:left;position:relative}
@@ -619,14 +629,25 @@ function cariTautan(t) { // [{ m, e, url }]
 function bukaTautan(url) {
   if (window.Android) Android.bukaLink(url); else window.open(url, '_blank', 'noopener');
 }
-function bertautan(t) { // tulisan biasa menjadi potongan berisi link
+const aTautan = (teks, url) => h('a', { className: 'tautan', href: url, textContent: teks, onclick: x => { x.preventDefault(); bukaTautan(url); } });
+function tautanPolos(t) { // alamat web di tulisan biasa
   const isi = [];
   let pos = 0;
-  for (const { m, e, url } of cariTautan(t)) {
-    isi.push(t.slice(pos, m), h('a', { className: 'tautan', href: url, textContent: t.slice(m, e), onclick: x => { x.preventDefault(); bukaTautan(url); } }));
-    pos = e;
-  }
+  for (const { m, e, url } of cariTautan(t)) { isi.push(t.slice(pos, m), aTautan(t.slice(m, e), url)); pos = e; }
   return [...isi, t.slice(pos)];
+}
+/* Kata yang disisipi link ditulis [kata](https://...), misalnya [7312345678](https://www.tiktok.com/@toko/video/7312345678):
+   yang tampil hanya katanya, biru dan bisa diketuk. */
+const POLA_KATA_TAUTAN = /\[([^\[\]\n]{1,200})\]\((https?:\/\/[^\s()]+)\)/g;
+const tanpaTautan = t => t.replace(POLA_KATA_TAUTAN, '$1'); // untuk ringkasan satu baris
+function bertautan(t) { // tulisan menjadi potongan berisi link
+  const isi = [];
+  let pos = 0;
+  for (const x of t.matchAll(POLA_KATA_TAUTAN)) {
+    isi.push(...tautanPolos(t.slice(pos, x.index)), aTautan(x[1], x[2]));
+    pos = x.index + x[0].length;
+  }
+  return [...isi, ...tautanPolos(t.slice(pos))];
 }
 function tautanKena({ lapis }, e) { // link di bawah jari, dengan sedikit kelonggaran atas-bawah
   return [...lapis.querySelectorAll('.tautan')].find(t => [...t.getClientRects()].some(r =>
@@ -1524,10 +1545,10 @@ function hapusBuku() {
    Kode kotak dimasukkan pengguna sekali; tidak pernah ditulis di sini. Satu kotak untuk seluruh aplikasi. */
 const ALAMAT_KOTAK = 'https://buku-kerja-default-rtdb.asia-southeast1.firebasedatabase.app/kotak/';
 const KUNCI_PESAN = 'buku-kerja-pesan', POLA_KODE = /^[A-Z2-9]{16}$/, MAKS_PESAN = 200;
-let kotak = { kode: '', pesan: [], hapus: [] }, ambilGagal = false, sedangAmbil = null;
+let kotak = { kode: '', pesan: [], hapus: [], hapusBerkas: [] }, ambilGagal = false, sedangAmbil = null;
 try {
   const k = JSON.parse(localStorage.getItem(KUNCI_PESAN));
-  if (POLA_KODE.test(k?.kode) && Array.isArray(k.pesan) && Array.isArray(k.hapus)) kotak = k;
+  if (POLA_KODE.test(k?.kode) && Array.isArray(k.pesan) && Array.isArray(k.hapus)) kotak = { ...k, hapusBerkas: Array.isArray(k.hapusBerkas) ? k.hapusBerkas : [] };
 } catch (e) { console.error(e); }
 const simpanKotak = () => tulis(KUNCI_PESAN, kotak);
 const belumDibaca = () => kotak.pesan.filter(p => !p.dibaca).length;
@@ -1552,12 +1573,19 @@ async function ambil(k) {
       await minta(`${k.kode}/pesan/${id}.json`, { method: 'DELETE' }).catch(e => { if (e.message !== 'HTTP 401') throw e; }); // 401: sudah tidak ada
       k.hapus = k.hapus.filter(x => x !== id);
     }
+    for (const id of [...(k.hapusBerkas || [])]) { // lampiran pesan yang sudah dihapus
+      await minta(`${k.kode}/berkas/${id}.json`, { method: 'DELETE' }).catch(e => { if (e.message !== 'HTTP 401') throw e; });
+      k.hapusBerkas = k.hapusBerkas.filter(x => x !== id);
+    }
     const isi = await minta(`${k.kode}/pesan.json?orderBy="$key"&limitToLast=${MAKS_PESAN}`) || {};
     if (k !== kotak) return; // kodenya diganti saat menunggu
     const ada = new Set([...k.pesan.map(p => p.id), ...k.hapus]), teks = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
     for (const [id, p] of Object.entries(isi)) {
       if (ada.has(id) || !/^[\w-]+$/.test(id) || !p || typeof p !== 'object') continue;
-      k.pesan.push({ id, judul: teks(p.judul, 200).trim() || 'Tanpa judul', isi: teks(p.isi, 100000), pengirim: teks(p.pengirim, 80), waktu: Number.isFinite(p.waktu) ? p.waktu : Date.now() });
+      const lampiran = (Array.isArray(p.lampiran) ? p.lampiran : []).filter(l => typeof l?.id === 'string' && /^[\w-]+$/.test(l.id)).slice(0, 10)
+        .map(l => ({ id: l.id, nama: teks(l.nama, 120) || 'lampiran', jenis: teks(l.jenis, 100), ukuran: Number.isFinite(l.ukuran) ? l.ukuran : 0 }));
+      k.pesan.push({ id, judul: teks(p.judul, 200).trim() || 'Tanpa judul', isi: teks(p.isi, 100000), pengirim: teks(p.pengirim, 80), waktu: Number.isFinite(p.waktu) ? p.waktu : Date.now(),
+        ...(lampiran.length ? { lampiran } : {}) });
     }
     k.pesan.sort((a, b) => b.waktu - a.waktu);
     k.pesan.length = Math.min(k.pesan.length, MAKS_PESAN);
@@ -1585,7 +1613,7 @@ function gambarMasuk() { // daftar pesan
     h('div', { className: 'isisurat' }, ...(kotak.pesan.length ? kotak.pesan.map(p => {
       const t = h('button', { className: 'barispesan' + (p.dibaca ? '' : ' baru'), onclick: () => bukaPesan(p) },
         h('div', {}, h('b', { textContent: p.judul }), h('time', { textContent: waktuPesan(p.waktu) })),
-        h('p', { textContent: [p.pengirim, p.isi.replace(/\s+/g, ' ').slice(0, 120)].filter(Boolean).join(': ') }));
+        h('p', { textContent: (p.lampiran ? `📎 ${p.lampiran.length} · ` : '') + [p.pengirim, tanpaTautan(p.isi).replace(/\s+/g, ' ').slice(0, 120)].filter(Boolean).join(': ') }));
       if (!p.dibaca) t.setAttribute('aria-label', `Belum dibaca: ${p.judul}, ${waktuPesan(p.waktu)}`);
       return t;
     }) : [h('p', { className: 'ket', textContent: 'Belum ada pesan. Laporan yang dikirim ke kotak ini akan muncul di sini.' })])),
@@ -1613,12 +1641,58 @@ function bukaPesan(p) {
   const hapus = h('button', { className: 'bahaya', textContent: 'Hapus pesan', onclick: () => {
     if (!hapus.dataset.yakin) { hapus.dataset.yakin = 1; hapus.textContent = 'Ketuk lagi untuk menghapus'; return; }
     kotak.pesan = kotak.pesan.filter(x => x !== p); kotak.hapus.push(p.id);
+    for (const l of p.lampiran || []) {
+      (kotak.hapusBerkas ||= []).push(l.id);
+      window.caches?.open('lampiran').then(c => c.delete(`${ALAMAT_KOTAK}${kotak.kode}/berkas/${l.id}`)).catch(() => {});
+    }
     simpanKotak(); aturMasuk(); gambarMasuk(); Promise.resolve(sedangAmbil).then(segarkan); // yang sedang berjalan belum tahu pesan ini dihapus
   } });
   kertasSurat([tombolAlat('', 'Kembali ke daftar pesan', '<path d="M15 5l-7 7 7 7"/>', gambarMasuk), kepalaSurat(p.judul, [p.pengirim, waktuPesan(p.waktu, true)].filter(Boolean).join(' · '))],
-    h('div', { className: 'isisurat teks-pesan' }, ...bertautan(p.isi)),
+    h('div', { className: 'isisurat teks-pesan' }, ...bertautan(p.isi), ...(p.lampiran?.length ? [h('div', { className: 'lampiran' }, ...p.lampiran.map(tampilLampiran))] : [])),
     h('div', { className: 'kaki' }, h('span'), hapus));
   kembaliDialog = gambarMasuk; halamanPesan();
+}
+/* ---------- Lampiran pesan ----------
+   Isi file ada di kotak/<kode>/berkas/<id> = { potongan: [base64, ...] }, terpisah dari pesannya supaya daftar pesan tetap ringan.
+   Diambil saat pesannya dibuka, lalu disimpan di Cache Storage supaya bisa dibuka lagi tanpa internet. */
+const GAMBAR = /^image\/(png|jpeg|gif|webp)$/;
+const ukuranBerkas = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+async function ambilBerkas(l) {
+  const alamat = `${ALAMAT_KOTAK}${kotak.kode}/berkas/${l.id}`, gudang = await window.caches?.open('lampiran').catch(() => null);
+  const ada = await gudang?.match(alamat);
+  if (ada) return ada.blob();
+  const d = await minta(`${kotak.kode}/berkas/${l.id}.json`);
+  if (!Array.isArray(d?.potongan)) throw new Error('Lampiran tidak ada');
+  const biner = atob(d.potongan.join('')), b = new Uint8Array(biner.length);
+  for (let i = 0; i < biner.length; i++) b[i] = biner.charCodeAt(i);
+  const blob = new Blob([b], { type: l.jenis || 'application/octet-stream' });
+  await gudang?.put(alamat, new Response(blob)).catch(() => {});
+  return blob;
+}
+const keBase64 = blob => new Promise((jadi, gagal) => {
+  const r = new FileReader(); r.onload = () => jadi(String(r.result).split(',')[1] || ''); r.onerror = gagal; r.readAsDataURL(blob);
+});
+function tampilLampiran(l) {
+  const ket = `${l.nama} · ${ukuranBerkas(l.ukuran)}`;
+  if (GAMBAR.test(l.jenis)) {
+    const kotakGambar = h('figure', { className: 'lampirangambar' }, h('span', { textContent: 'Memuat gambar…' }));
+    ambilBerkas(l).then(blob => {
+      const img = h('img', { src: URL.createObjectURL(blob), alt: l.nama });
+      kotakGambar.replaceChildren(img, h('figcaption', {}, h('span', { textContent: ket }), h('button', { type: 'button', textContent: 'Simpan', onclick: () => simpanLampiran(l) })));
+    }).catch(e => { console.warn(e); kotakGambar.firstChild.textContent = `Gambar tidak bisa dimuat. Cek internet. (${l.nama})`; });
+    return kotakGambar;
+  }
+  return h('button', { type: 'button', className: 'lampiranfile', onclick: () => simpanLampiran(l) },
+    h('b', { textContent: '📎 ' + l.nama }), h('small', { textContent: ukuranBerkas(l.ukuran) + ' · ketuk untuk menyimpan' }));
+}
+async function simpanLampiran(l) {
+  try {
+    pesan('Mengambil lampiran…');
+    const blob = await ambilBerkas(l);
+    if (window.Android?.simpanBerkas) return Android.simpanBerkas(await keBase64(blob), l.nama, l.jenis || '');
+    const a = h('a', { href: URL.createObjectURL(blob), download: l.nama });
+    document.body.append(a); a.click(); a.remove();
+  } catch (e) { console.warn(e); pesan('Lampiran tidak bisa diambil. Cek internet.'); }
 }
 function dialogKode() {
   const kode = h('input', { required: true, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, maxLength: 40, placeholder: 'XXXX-XXXX-XXXX-XXXX' });
