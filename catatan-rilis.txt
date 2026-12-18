@@ -1,3 +1,1 @@
 - Widget: perbaikan "tidak dapat memuat widget" di v1.0.37.
-- Widget: hitungan tugas selesai di kanan atas diganti logo Work Book; ketuk logo untuk membuka aplikasi.
-- Pintasan app bisa dikelompokkan seperti folder di layar utama HP: di Atur pintasan, tahan ikon lalu jatuhkan di atas ikon lain. Satu grup berisi paling banyak 9 aplikasi. Di widget, ketuk grup untuk membuka isinya sebagai pop-up; nama grup bisa diubah di pop-up itu atau di Atur pintasan.
