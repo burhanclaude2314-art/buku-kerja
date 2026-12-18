@@ -184,7 +184,8 @@ public class PintasanApp extends Activity {
     private void tulisHitung() {
         hitung.setText(dipilih.isEmpty() ? "Ketuk aplikasi untuk memasangnya di widget Work Task."
                 : dipilih.size() + " ikon di widget. Ketuk ikon untuk melepas, tahan lalu geser untuk mengatur urutan, "
-                + "jatuhkan di atas ikon lain untuk membuat grup. Ketuk grup untuk mengubahnya.");
+                + "jatuhkan di atas ikon lain untuk membuat grup (paling banyak " + WidgetTugas.Pintasan.MAKS_GRUP
+                + " aplikasi). Ketuk grup untuk mengubahnya.");
     }
 
     /** Posisi baris di daftar sebagai indeks di dipilih, atau -1 bila bukan sel "Di widget". */
@@ -204,9 +205,11 @@ public class PintasanApp extends Activity {
         return new BitmapDrawable(getResources(), WidgetTugas.gambarGrup(d));
     }
 
-    /** Ikon a dijatuhkan di atas ikon b. Grup tidak bisa masuk ke grup lain. */
+    /** Ikon a dijatuhkan di atas ikon b. Grup tidak bisa masuk ke grup lain, dan grup yang sudah berisi 9 aplikasi penuh. */
     private boolean bolehGabung(int a, int b) {
-        return a >= 0 && b >= 0 && a != b && !(dipilih.get(a).grup() && dipilih.get(b).grup());
+        if (a < 0 || b < 0 || a == b) return false;
+        WidgetTugas.Pintasan x = dipilih.get(a), y = dipilih.get(b);
+        return !(x.grup() && y.grup()) && !x.penuh() && !y.penuh();
     }
 
     private void gabung(WidgetTugas.Pintasan x, WidgetTugas.Pintasan y) {

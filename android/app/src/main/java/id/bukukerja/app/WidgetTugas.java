@@ -85,6 +85,7 @@ public class WidgetTugas extends AppWidgetProvider {
      * Tersimpan di APLIKASI sebagai larik JSON: "nama.paket" atau {"id", "grup": nama, "isi": [paket, ...]}.
      */
     static final class Pintasan {
+        static final int MAKS_GRUP = 9;   // isi paling banyak satu grup
         final String paket, id;
         String nama;
         final List<String> isi;
@@ -93,6 +94,7 @@ public class WidgetTugas extends AppWidgetProvider {
         Pintasan(String id, String nama, List<String> isi) { paket = null; this.id = id; this.nama = nama; this.isi = isi; }
         static Pintasan grupBaru(String nama, List<String> isi) { return new Pintasan(Long.toString(System.currentTimeMillis(), 36), nama, isi); }
         boolean grup() { return isi != null; }
+        boolean penuh() { return grup() && isi.size() >= MAKS_GRUP; }
     }
 
     /** Isi baris pintasan widget, urut sesuai dipasang. */
@@ -145,19 +147,19 @@ public class WidgetTugas extends AppWidgetProvider {
         simpanPintasan(c, d);
     }
 
-    /** Ikon grup: kotak membulat transparan berisi sampai 4 ikon kecil, seperti folder di layar utama HP. */
+    /** Ikon grup: kotak membulat transparan berisi ikon kecil (2x2, atau 3x3 bila lebih dari 4), seperti folder di layar utama HP. */
     static Bitmap gambarGrup(List<Drawable> ikon) {
-        int s = 144, tepi = 22, sela = 8, u = (s - 2 * tepi - sela) / 2;
+        int n = ikon.size() > 4 ? 3 : 2, s = 144, tepi = n == 3 ? 18 : 22, sela = n == 3 ? 6 : 8, u = (s - 2 * tepi - (n - 1) * sela) / n;
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas k = new Canvas(b);
         Paint cat = new Paint(Paint.ANTI_ALIAS_FLAG);
         cat.setColor(0x47FFFFFF);
         k.drawRoundRect(new RectF(4, 4, s - 4, s - 4), 38, 38, cat);
-        for (int i = 0; i < Math.min(4, ikon.size()); i++) {
+        for (int i = 0; i < Math.min(n * n, ikon.size()); i++) {
             Drawable d = ikon.get(i);
             Drawable.ConstantState salin = d.getConstantState();
             if (salin != null) d = salin.newDrawable().mutate();   // jangan mengubah batas ikon yang sedang dipakai ImageView lain
-            int x = tepi + (i % 2) * (u + sela), y = tepi + (i / 2) * (u + sela);
+            int x = tepi + (i % n) * (u + sela), y = tepi + (i / n) * (u + sela);
             d.setBounds(x, y, x + u, y + u);
             d.draw(k);
         }

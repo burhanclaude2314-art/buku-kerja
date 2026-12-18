@@ -23,7 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
  * Ketuk ikon = buka aplikasinya. Ketuk nama grup untuk mengubahnya; tersimpan saat pop-up ditutup.
  */
 public class PopupGrup extends Activity {
-    private static final int KOLOM = 4;
+    private static final int KOLOM = 3;   // isi paling banyak 9: 3x3
     private WidgetTugas.Pintasan grup;
     private EditText nama;
 
@@ -51,7 +51,7 @@ public class PopupGrup extends Activity {
 
         PackageManager pm = getPackageManager();
         RecyclerView daftar = findViewById(R.id.grup_daftar);
-        daftar.setLayoutManager(new GridLayoutManager(this, Math.min(KOLOM, Math.max(3, grup.isi.size()))));
+        daftar.setLayoutManager(new GridLayoutManager(this, KOLOM));
         daftar.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             @Override public int getItemCount() { return grup.isi.size(); }
 
