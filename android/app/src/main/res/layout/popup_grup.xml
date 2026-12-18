@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pop-up isi grup pintasan dari widget: nama grup (bisa diubah) lalu ikon-ikonnya, di latar gelap seperti baris pintasan widget -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingStart="12dp" android:paddingTop="14dp" android:paddingEnd="12dp" android:paddingBottom="12dp">
+    <EditText android:id="@+id/grup_nama"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@null" android:gravity="center" android:padding="6dp"
+        android:textSize="19sp" android:textStyle="bold" android:textColor="#FFFFFF" android:hint="@string/nama_grup" android:textColorHint="#93A5A9"
+        android:inputType="textCapSentences" android:imeOptions="actionDone" android:maxLines="1" android:maxLength="40" android:importantForAutofill="no" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/grup_daftar"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:overScrollMode="never" />
+</LinearLayout>

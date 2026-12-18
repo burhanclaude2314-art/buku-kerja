@@ -16,5 +16,8 @@
     <style name="PopupReferensi" parent="PopupTugas">
         <item name="android:windowBackground">@drawable/referensi_kertas</item>
     </style>
+    <style name="PopupGrup" parent="PopupTugas">
+        <item name="android:windowBackground">@drawable/popup_grup</item>
+    </style>
     <color name="meja">#20373D</color>
 </resources>

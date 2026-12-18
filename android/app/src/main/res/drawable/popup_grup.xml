@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latar pop-up grup pintasan: warna bar widget, sudut membulat seperti folder di layar utama -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="16dp">
+    <shape><solid android:color="@color/meja" /><corners android:radius="26dp" /></shape>
+</inset>

@@ -11,6 +11,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.SystemClock;
@@ -79,17 +80,100 @@ public class WidgetTugas extends AppWidgetProvider {
         }
     }
 
-    /** Nama paket aplikasi di baris pintasan widget, urut sesuai dipasang. */
-    static synchronized List<String> aplikasi(Context c) {
+    /**
+     * Satu isi baris pintasan widget: aplikasi (paket), atau grup seperti folder di layar utama HP (id, nama, isi paket).
+     * Tersimpan di APLIKASI sebagai larik JSON: "nama.paket" atau {"id", "grup": nama, "isi": [paket, ...]}.
+     */
+    static final class Pintasan {
+        final String paket, id;
+        String nama;
+        final List<String> isi;
+
+        Pintasan(String paket) { this.paket = paket; id = null; isi = null; }
+        Pintasan(String id, String nama, List<String> isi) { paket = null; this.id = id; this.nama = nama; this.isi = isi; }
+        static Pintasan grupBaru(String nama, List<String> isi) { return new Pintasan(Long.toString(System.currentTimeMillis(), 36), nama, isi); }
+        boolean grup() { return isi != null; }
+    }
+
+    /** Isi baris pintasan widget, urut sesuai dipasang. */
+    static synchronized List<Pintasan> pintasan(Context c) {
         JSONArray a = larik(c, APLIKASI);
-        List<String> hasil = new ArrayList<>();
-        for (int i = 0; i < a.length(); i++) hasil.add(a.optString(i));
+        List<Pintasan> hasil = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) {
+            Object o = a.opt(i);
+            if (o instanceof String) hasil.add(new Pintasan((String) o));
+            else if (o instanceof JSONObject) {
+                JSONObject g = (JSONObject) o;
+                JSONArray x = g.optJSONArray("isi");
+                List<String> isi = new ArrayList<>();
+                if (x != null) for (int k = 0; k < x.length(); k++) isi.add(x.optString(k));
+                hasil.add(new Pintasan(g.optString("id", "g" + i), g.optString("grup", "Grup"), isi));
+            }
+        }
         return hasil;
     }
 
-    static synchronized void simpanAplikasi(Context c, List<String> paket) {
-        simpanan(c).edit().putString(APLIKASI, new JSONArray(paket).toString()).commit();
+    static synchronized void simpanPintasan(Context c, List<Pintasan> d) {
+        JSONArray a = new JSONArray();
+        for (Pintasan p : d) {
+            if (!p.grup()) { a.put(p.paket); continue; }
+            try {
+                a.put(new JSONObject().put("id", p.id).put("grup", p.nama).put("isi", new JSONArray(p.isi)));
+            } catch (JSONException e) {
+                Log.e("WidgetTugas", "Grup pintasan gagal disimpan", e);
+            }
+        }
+        simpanan(c).edit().putString(APLIKASI, a.toString()).commit();
         gambarUlang(c);
+    }
+
+    /** Grup dengan id itu, hanya berisi aplikasi yang masih terpasang; null bila tidak ada. */
+    static Pintasan grup(Context c, String id) {
+        PackageManager pm = c.getPackageManager();
+        for (Pintasan p : pintasan(c)) {
+            if (!p.grup() || !p.id.equals(id)) continue;
+            List<String> ada = new ArrayList<>();
+            for (String q : p.isi) if (pm.getLaunchIntentForPackage(q) != null) ada.add(q);
+            return new Pintasan(p.id, p.nama, ada);
+        }
+        return null;
+    }
+
+    static void ubahNamaGrup(Context c, String id, String nama) {
+        List<Pintasan> d = pintasan(c);
+        for (Pintasan p : d) if (p.grup() && p.id.equals(id)) p.nama = nama;
+        simpanPintasan(c, d);
+    }
+
+    /** Ikon grup: kotak membulat transparan berisi sampai 4 ikon kecil, seperti folder di layar utama HP. */
+    static Bitmap gambarGrup(List<Drawable> ikon) {
+        int s = 144, tepi = 22, sela = 8, u = (s - 2 * tepi - sela) / 2;
+        Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
+        Canvas k = new Canvas(b);
+        Paint cat = new Paint(Paint.ANTI_ALIAS_FLAG);
+        cat.setColor(0x47FFFFFF);
+        k.drawRoundRect(new RectF(4, 4, s - 4, s - 4), 38, 38, cat);
+        for (int i = 0; i < Math.min(4, ikon.size()); i++) {
+            Drawable d = ikon.get(i);
+            Drawable.ConstantState salin = d.getConstantState();
+            if (salin != null) d = salin.newDrawable().mutate();   // jangan mengubah batas ikon yang sedang dipakai ImageView lain
+            int x = tepi + (i % 2) * (u + sela), y = tepi + (i / 2) * (u + sela);
+            d.setBounds(x, y, x + u, y + u);
+            d.draw(k);
+        }
+        return b;
+    }
+
+    static List<Drawable> ikonAplikasi(PackageManager pm, List<String> paket) {
+        List<Drawable> hasil = new ArrayList<>();
+        for (String p : paket) {
+            try {
+                hasil.add(pm.getApplicationIcon(p));
+            } catch (PackageManager.NameNotFoundException e) {
+                // sudah dihapus dari HP
+            }
+        }
+        return hasil;
     }
 
     /* Pop-up tulisan dari widget. jenis = "referensi" atau "bebas" (catatan bebas), sama dengan kunci di index.html.
@@ -363,8 +447,16 @@ public class WidgetTugas extends AppWidgetProvider {
      */
     private static void pasangPintasan(Context c, RemoteViews v) {
         PackageManager pm = c.getPackageManager();
-        List<String> d = new ArrayList<>();
-        for (String p : aplikasi(c)) if (pm.getLaunchIntentForPackage(p) != null) d.add(p);   // yang sudah dihapus dari HP dilewati
+        List<Pintasan> d = new ArrayList<>();
+        for (Pintasan p : pintasan(c)) {   // yang sudah dihapus dari HP dilewati; grup yang tinggal 1 aplikasi tampil sebagai aplikasi itu
+            if (!p.grup()) {
+                if (pm.getLaunchIntentForPackage(p.paket) != null) d.add(p);
+                continue;
+            }
+            Pintasan g = grup(c, p.id);
+            if (g == null || g.isi.isEmpty()) continue;
+            d.add(g.isi.size() == 1 ? new Pintasan(g.isi.get(0)) : g);
+        }
         v.removeAllViews(R.id.widget_aplikasi);
         int jumlah = d.size() + 1;
         for (int awal = 0; awal < jumlah; awal += KOLOM) {
@@ -374,7 +466,7 @@ public class WidgetTugas extends AppWidgetProvider {
         }
     }
 
-    private static RemoteViews sel(Context c, PackageManager pm, List<String> d, int k) {
+    private static RemoteViews sel(Context c, PackageManager pm, List<Pintasan> d, int k) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_ikon);
         int kunci = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         if (k > d.size()) {
@@ -385,8 +477,16 @@ public class WidgetTugas extends AppWidgetProvider {
             v.setContentDescription(R.id.widget_ikon_akar, c.getString(R.string.pintasan_atur));
             v.setOnClickPendingIntent(R.id.widget_ikon_akar, PendingIntent.getActivity(c, 14, new Intent(c, PintasanApp.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), kunci));
+        } else if (d.get(k).grup()) {
+            Pintasan g = d.get(k);
+            v.setImageViewBitmap(R.id.widget_ikon, gambarGrup(ikonAplikasi(pm, g.isi)));
+            v.setTextViewText(R.id.widget_ikon_nama, g.nama);
+            v.setContentDescription(R.id.widget_ikon_akar, "Grup " + g.nama + ", " + g.isi.size() + " aplikasi");
+            v.setOnClickPendingIntent(R.id.widget_ikon_akar, PendingIntent.getActivity(c, 40 + k, new Intent(c, PopupGrup.class)
+                    .setData(android.net.Uri.fromParts("grup", g.id, null)).putExtra("grup", g.id)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), kunci));
         } else {
-            String p = d.get(k);
+            String p = d.get(k).paket;
             try {
                 CharSequence nama = pm.getApplicationLabel(pm.getApplicationInfo(p, 0));
                 v.setImageViewBitmap(R.id.widget_ikon, gambar(pm.getApplicationIcon(p)));

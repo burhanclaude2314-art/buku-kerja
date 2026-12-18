@@ -63,6 +63,8 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+        <activity android:name=".PopupGrup" android:label="@string/pintasan_app" android:theme="@style/PopupGrup" android:exported="false"
+            android:taskAffinity="" android:excludeFromRecents="true" android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name=".BukaPintasan" android:theme="@android:style/Theme.NoDisplay" android:exported="false"
             android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
         <receiver android:name=".HasilPasang" android:exported="false" />

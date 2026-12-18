@@ -28,7 +28,8 @@
     <string name="cari_aplikasi">Cari aplikasi</string>
     <string name="memuat_aplikasi">Memuat aplikasi…</string>
     <string name="selesai">Selesai</string>
-    <string name="di_widget">DI WIDGET · TAHAN LALU GESER UNTUK MENGATUR URUTAN</string>
+    <string name="di_widget">DI WIDGET · TAHAN LALU GESER; JATUHKAN DI ATAS IKON LAIN = GRUP</string>
+    <string name="nama_grup">Nama grup</string>
     <string name="semua_aplikasi">SEMUA APLIKASI</string>
     <string name="geser_urutan">Seret untuk mengubah urutan</string>
 </resources>
