@@ -1,1 +1,1 @@
-- Widget: perbaikan "tidak dapat memuat widget" di v1.0.37.
+- Widget: di kanan atas, tulisan "Work Book" (gaya sama dengan tulisan Work Task) menggantikan ikon aplikasi; ketuk untuk membuka aplikasi.

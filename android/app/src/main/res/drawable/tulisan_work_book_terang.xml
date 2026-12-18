@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="134dp" android:height="28dp" android:viewportWidth="134" android:viewportHeight="28">
+    <!-- tulisan Work Book untuk latar hijau: sama dengan logo di header aplikasi (#logoWork dan #logoBook di index.html) -->
+    <path android:strokeColor="#93A5A9" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M2,5l5,19 5.5,-15.5L18,24l5,-19M42,24V11.5M42,17.5c0,-4 2.4,-6.2 6,-6.2M53,3v21M61.5,11.3L53,18.8M56.2,16l6,8M25.6,17.6a6.4,6.4 0 1,1 12.8,0a6.4,6.4 0 1,1 -12.8,0z" />
+    <path android:strokeColor="#EEF3F1" android:strokeWidth="2.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M69.5,10.5V24h7.4a5.3,5.3 0 0,0 0,-10.6h-7.4M76,4h0.7a4.7,4.7 0 0,1 0,9.4M122.8,3v21M131.4,11.3l-8.6,7.5M126.1,16l6,8M87.6,17.6a6.4,6.4 0 1,1 12.8,0a6.4,6.4 0 1,1 -12.8,0zM104.4,17.6a6.4,6.4 0 1,1 12.8,0a6.4,6.4 0 1,1 -12.8,0z" />
+    <path android:strokeColor="#EEF3F1" android:strokeWidth="1.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M69.5,9.9L75.4,4v5.9z" />
+</vector>
