@@ -10,7 +10,7 @@
         <ImageView
             android:layout_width="110dp" android:layout_height="24dp"
             android:src="@drawable/tulisan_work_task_terang" android:contentDescription="@string/widget_tugas" />
-        <View
+        <FrameLayout
             android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         <ImageView
             android:layout_width="28dp" android:layout_height="28dp" android:layout_marginTop="-2dp" android:layout_marginBottom="-2dp"

@@ -24,7 +24,7 @@
                     <ImageView
                         android:layout_width="110dp" android:layout_height="24dp"
                         android:src="@drawable/tulisan_work_task_terang" android:contentDescription="@string/widget_tugas" />
-                    <View
+                    <FrameLayout
                         android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
                     <ImageView android:id="@+id/widget_logo_atas"
                         android:layout_width="40dp" android:layout_height="40dp" android:layout_marginTop="-8dp" android:layout_marginBottom="-8dp" android:layout_marginEnd="-6dp"
