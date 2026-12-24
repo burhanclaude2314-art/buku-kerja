@@ -35,7 +35,7 @@ import java.util.List;
 public class WidgetTugas extends AppWidgetProvider {
     private static final String SIMPANAN = "widget", KUNCI = "tugas", UBAHAN = "ubahan", APLIKASI = "aplikasi", PESAN = "pesan_baru", TRANSPARAN = "transparan",
             REF_BUKU = "ref_buku", REF_JUDUL = "ref_judul",
-            KETUK_ID = "ketuk_id", CATATAN = "catatan_widget", KETUK_JAM = "ketuk_jam";
+            KETUK_ID = "ketuk_id", CATATAN = "catatan_widget", CATATAN_LAIN = "catatan_lain", KETUK_JAM = "ketuk_jam";
     private static final String CENTANG = "id.bukukerja.app.CENTANG";
 
     /** Salinan baru dari halaman: [{id, teks, selesai}]. */
@@ -227,11 +227,72 @@ public class WidgetTugas extends AppWidgetProvider {
         e.apply();
     }
 
-    /** Catatan widget: milik widget sendiri, tidak ikut buku mana pun dan tidak dikirim ke halaman. */
-    static String catatan(Context c) { return simpanan(c).getString(CATATAN, ""); }
+    /* Catatan widget: milik widget sendiri, tidak ikut buku mana pun dan tidak dikirim ke halaman.
+       id "" = catatan bawaan (kunci CATATAN); yang lain ada di CATATAN_LAIN: [{id, judul, isi}]. */
+    static JSONArray catatanLain(Context c) { return larik(c, CATATAN_LAIN); }
 
-    static synchronized void simpanCatatan(Context c, String isi) {
-        simpanan(c).edit().putString(CATATAN, isi).commit();
+    private static JSONObject cariCatatan(JSONArray d, String id) {
+        for (int i = 0; i < d.length(); i++) {
+            JSONObject t = d.optJSONObject(i);
+            if (t != null && id.equals(t.optString("id"))) return t;
+        }
+        return null;
+    }
+
+    /** Judul catatan, atau null bila id-nya bawaan atau sudah dihapus. */
+    static String judulCatatan(Context c, String id) {
+        JSONObject t = cariCatatan(catatanLain(c), id);
+        return t == null ? null : t.optString("judul");
+    }
+
+    static String catatan(Context c, String id) {
+        if (id.isEmpty()) return simpanan(c).getString(CATATAN, "");
+        JSONObject t = cariCatatan(catatanLain(c), id);
+        return t == null ? "" : t.optString("isi");
+    }
+
+    static synchronized void simpanCatatan(Context c, String id, String isi) {
+        if (id.isEmpty()) simpanan(c).edit().putString(CATATAN, isi).commit();
+        else ubahCatatan(c, id, "isi", isi);
+    }
+
+    static synchronized void namaiCatatan(Context c, String id, String judul) { ubahCatatan(c, id, "judul", judul); }
+
+    private static void ubahCatatan(Context c, String id, String kunci, String nilai) {
+        JSONArray d = catatanLain(c);
+        JSONObject t = cariCatatan(d, id);
+        if (t == null) return;
+        try {
+            t.put(kunci, nilai);
+        } catch (JSONException e) {
+            Log.e("BukuKerja", "Catatan tidak tersimpan", e);
+            return;
+        }
+        simpanan(c).edit().putString(CATATAN_LAIN, d.toString()).commit();
+    }
+
+    /** Catatan baru yang masih kosong. Mengembalikan id-nya. */
+    static synchronized String buatCatatan(Context c, String judul) {
+        String id = Long.toString(System.currentTimeMillis(), 36);
+        JSONArray d = catatanLain(c);
+        while (cariCatatan(d, id) != null) id += "a";
+        try {
+            d.put(new JSONObject().put("id", id).put("judul", judul).put("isi", ""));
+        } catch (JSONException e) {
+            Log.e("BukuKerja", "Catatan tidak tersimpan", e);
+            return "";
+        }
+        simpanan(c).edit().putString(CATATAN_LAIN, d.toString()).commit();
+        return id;
+    }
+
+    static synchronized void hapusCatatan(Context c, String id) {
+        JSONArray d = catatanLain(c), sisa = new JSONArray();
+        for (int i = 0; i < d.length(); i++) {
+            JSONObject t = d.optJSONObject(i);
+            if (t != null && !id.equals(t.optString("id"))) sisa.put(t);
+        }
+        simpanan(c).edit().putString(CATATAN_LAIN, sisa.toString()).commit();
     }
 
     /** Transparansi latar widget dalam persen (0 = penuh, 90 = hampir tembus), dari Setelan widget. */

@@ -1,1 +1,1 @@
-- Widget: teks task yang panjang kini berlanjut ke baris berikutnya, tidak terpotong.
+- Widget: pop-up Catatan kini bisa berisi banyak catatan. Ketuk judul “Catatan” untuk melihat daftar judul atau membuat catatan baru.

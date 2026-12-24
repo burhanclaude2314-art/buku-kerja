@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- garis bawah tiap judul catatan, untuk kertas kuning -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><selector><item android:state_pressed="true"><color android:color="#0D000000" /></item><item><color android:color="#00000000" /></item></selector></item>
+    <item android:gravity="bottom" android:height="1dp"><color android:color="#401F2D47" /></item>
+</layer-list>

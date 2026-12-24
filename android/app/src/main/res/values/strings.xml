@@ -18,6 +18,14 @@
     <string name="referensi_contoh">Tulis atau tempel link referensi di sini…</string>
     <string name="catatan_bebas">Catatan bebas</string>
     <string name="catatan">Catatan</string>
+    <string name="catatan_baru">+ Catatan baru</string>
+    <string name="catatan_pilih">pilih catatan lain</string>
+    <string name="judul_catatan">Judul catatan</string>
+    <string name="judul_kosong">Tulis judulnya dulu</string>
+    <string name="ganti_judul">Ganti judul</string>
+    <string name="hapus">Hapus</string>
+    <string name="hapus_catatan">Hapus “%1$s”?</string>
+    <string name="hapus_catatan_ket">Isinya ikut terhapus dan tidak bisa dikembalikan.</string>
     <string name="bebas_kosong">Belum ada catatan. Ketuk 2x atau Ubah untuk menulis apa saja.</string>
     <string name="bebas_contoh">Tulis apa saja di sini…</string>
     <string name="ubah">Ubah</string>
