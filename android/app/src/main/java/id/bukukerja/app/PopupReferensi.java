@@ -2,7 +2,6 @@ package id.bukukerja.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.InputType;
@@ -17,6 +16,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.ScrollView;
@@ -37,7 +37,9 @@ public class PopupReferensi extends Activity {
     private TextView baca;
     private EditText tulis;
     private ScrollView gulung;
+    private HorizontalScrollView gulungJudul;
     private LinearLayout deretJudul;
+    private boolean perluGeser;
     private Button ubah;
     private boolean menulis;
     private String jenis, id = "";   // id = catatan yang sedang tampil
@@ -53,7 +55,9 @@ public class PopupReferensi extends Activity {
         jenis = getIntent().getStringExtra("jenis");
         if (!"catatan".equals(jenis)) jenis = "referensi";
         boolean sendiri = sendiri();
+        gulungJudul = findViewById(R.id.catatan_gulung);
         deretJudul = findViewById(R.id.catatan_judul);
+        gulungJudul.addOnLayoutChangeListener((v, a, b, c, d, e, f, g, h) -> geserKeJudul());
         if (sendiri) {
             String lama = simpanan == null ? null : simpanan.getString("id");   // layar diputar: tetap di catatan yang sama
             if (lama != null && WidgetTugas.judulCatatan(getApplicationContext(), lama) != null) id = lama;
@@ -101,12 +105,26 @@ public class PopupReferensi extends Activity {
     }
 
     private void tampilJudul() {
+        perluGeser = true;
         deretJudul.removeAllViews();
         tambahJudul("", getString(R.string.catatan));
         JSONArray d = WidgetTugas.catatanLain(getApplicationContext());
         for (int i = 0; i < d.length(); i++) {
             JSONObject t = d.optJSONObject(i);
             if (t != null) tambahJudul(t.optString("id"), t.optString("judul"));
+        }
+    }
+
+    /** Judul yang dibuka selalu terlihat, dengan sedikit judul di sebelahnya. Dipanggil setelah deretan selesai ditata. */
+    private void geserKeJudul() {
+        int lebar = gulungJudul.getWidth(), x = gulungJudul.getScrollX(), sela = px(28);
+        if (!perluGeser || lebar == 0) return;
+        perluGeser = false;
+        for (int i = 0; i < deretJudul.getChildCount(); i++) {
+            View t = deretJudul.getChildAt(i);
+            if (!t.isSelected()) continue;
+            x = Math.max(x, t.getRight() + sela - lebar);
+            gulungJudul.scrollTo(Math.min(x, Math.max(0, t.getLeft() - sela)), 0);
         }
     }
 
@@ -138,8 +156,6 @@ public class PopupReferensi extends Activity {
             return true;
         });
         deretJudul.addView(x, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT));
-        // judul yang dibuka selalu terlihat, dengan sedikit judul di sebelahnya
-        if (dibuka) x.post(() -> x.requestRectangleOnScreen(new Rect(-px(28), 0, x.getWidth() + px(28), x.getHeight())));
     }
 
     /** idBaris null = catatan baru, langsung dibuka untuk ditulis. */

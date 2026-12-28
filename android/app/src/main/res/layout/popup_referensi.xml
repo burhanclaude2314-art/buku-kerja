@@ -10,7 +10,7 @@
     <!-- Deretan judul yang bisa digeser menyamping, hanya untuk Catatan widget -->
     <LinearLayout android:id="@+id/catatan_deret"
         android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:visibility="gone">
-        <HorizontalScrollView
+        <HorizontalScrollView android:id="@+id/catatan_gulung"
             android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
             android:scrollbars="none" android:requiresFadingEdge="horizontal" android:fadingEdgeLength="20dp">
             <LinearLayout android:id="@+id/catatan_judul"
