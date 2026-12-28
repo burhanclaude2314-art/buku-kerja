@@ -29,6 +29,17 @@ adb("logcat", "-G", "16M")
 atexit.register(simpan_log)
 
 
+def cetak_foto():
+    import base64, glob
+    for f in sorted(glob.glob("layar/*.png")):
+        b = base64.b64encode(open(f, "rb").read()).decode()
+        for k in range(0, len(b), 4000):
+            print("FOTO", os.path.basename(f), b[k:k + 4000])
+
+
+atexit.register(cetak_foto)
+
+
 def foto(nama):
     global urut
     urut += 1
@@ -216,11 +227,6 @@ if kandidat:
         gagal("deretan judul muncul di pop-up Referensi")
     foto("popup-referensi")
     print("OK pop-up Catatan")
-    import base64, glob
-    for f in sorted(glob.glob("layar/*.png")):
-        b = base64.b64encode(open(f, "rb").read()).decode()
-        for k in range(0, len(b), 4000):
-            print("FOTO", os.path.basename(f), b[k:k + 4000])
     sys.exit(0)
 print(adb("install", "BukuKerja.apk").decode())
 lama = versi()
