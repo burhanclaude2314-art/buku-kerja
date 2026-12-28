@@ -26,6 +26,7 @@ def simpan_log():
 
 
 adb("logcat", "-G", "16M")
+sh("settings put global hide_error_dialogs 1")  # "Pixel Launcher isn't responding" menutupi aplikasi di emulator lambat
 atexit.register(simpan_log)
 
 
