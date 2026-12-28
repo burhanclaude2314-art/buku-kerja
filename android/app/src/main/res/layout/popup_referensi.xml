@@ -7,6 +7,20 @@
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:gravity="center_vertical" android:drawablePadding="4dp" android:maxLines="1" android:ellipsize="end"
         android:text="@string/referensi" android:textSize="18sp" android:textStyle="bold" android:textColor="#1F2D47" android:fontFamily="serif" />
+    <!-- Deretan judul yang bisa digeser menyamping, hanya untuk Catatan widget -->
+    <LinearLayout android:id="@+id/catatan_deret"
+        android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:visibility="gone">
+        <HorizontalScrollView android:id="@+id/catatan_gulung"
+            android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:scrollbars="none" android:requiresFadingEdge="horizontal" android:fadingEdgeLength="20dp">
+            <LinearLayout android:id="@+id/catatan_judul"
+                android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal" />
+        </HorizontalScrollView>
+        <TextView android:id="@+id/catatan_tambah"
+            android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center"
+            android:background="?android:attr/selectableItemBackground" android:contentDescription="@string/catatan_baru"
+            android:text="+" android:textSize="26sp" android:textColor="#1F2D47" />
+    </LinearLayout>
     <TextView android:id="@+id/referensi_buku"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:maxLines="1" android:ellipsize="end" android:textSize="12sp" android:textColor="#6D5C1C" />
@@ -16,12 +30,6 @@
             android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="340dp"
             android:paddingEnd="6dp" android:fontFamily="serif" android:textSize="14sp" android:lineSpacingExtra="7sp"
             android:textColor="#1F2D47" android:textColorLink="#1F4FA0" android:textIsSelectable="false" />
-    </ScrollView>
-    <!-- Daftar judul, hanya untuk Catatan widget -->
-    <ScrollView android:id="@+id/catatan_gulung"
-        android:layout_width="match_parent" android:layout_height="340dp" android:layout_marginTop="8dp" android:visibility="gone">
-        <LinearLayout android:id="@+id/catatan_daftar"
-            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
     </ScrollView>
     <EditText android:id="@+id/referensi_tulis"
         android:layout_width="match_parent" android:layout_height="340dp" android:layout_marginTop="8dp" android:visibility="gone"

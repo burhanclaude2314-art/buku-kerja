@@ -26,6 +26,7 @@ def simpan_log():
 
 
 adb("logcat", "-G", "16M")
+sh("settings put global hide_error_dialogs 1")  # "Pixel Launcher isn't responding" menutupi aplikasi di emulator lambat
 atexit.register(simpan_log)
 
 
@@ -164,6 +165,59 @@ def update_lewat_aplikasi(lama):
 
 
 kandidat = os.path.exists("Kandidat.apk")
+if kandidat:
+    # Pop-up Catatan dari widget: judul berjajar menyamping. Tidak diekspor, jadi dibuka sebagai root
+    print(adb("install", "Kandidat.apk").decode())
+    adb("root")
+    time.sleep(3)
+    adb("wait-for-device")
+    sh(f"am start -W -n {PAKET}/.PopupReferensi --es jenis catatan")
+    tunggu("^Catatan$")
+    foto("popup-catatan-awal")
+    JUDUL = ["Belanja", "SupplierMakanan", "IdeKontenVideo", "JadwalKirim"]
+    for j in JUDUL:
+        ketuk(tunggu(r"^\+$"))
+        sh(f"input text {j}")
+        ketuk(tunggu("^Simpan$"))
+        tunggu(f"^{j}$")
+        sh(f"input text Isi{j}")
+    foto("popup-catatan-menulis")
+    if cari("^Catatan$") is not None:
+        gagal("deretan judul tidak bergeser ke judul yang dibuka")
+    kiri, kanan = batas(tunggu("^IdeKontenVideo$")), batas(tunggu("^JadwalKirim$"))
+    if kiri[1] != kanan[1] or kiri[2] > kanan[0]:
+        gagal(f"judul tidak berjajar menyamping: {kiri} {kanan}")
+    ketuk(tunggu("^IdeKontenVideo$"))  # pindah saat menulis: tulisan tersimpan
+    tunggu("^IsiIdeKontenVideo$")
+    foto("popup-catatan-pindah")
+    ketuk(tunggu("^JadwalKirim$"))
+    tunggu("^IsiJadwalKirim$")
+    print("OK pindah judul saat menulis, tulisan tersimpan")
+    y = (batas(tunggu("^JadwalKirim$"))[1] + batas(tunggu("^JadwalKirim$"))[3]) // 2
+    for _ in range(3):
+        sh(f"input swipe 300 {y} 800 {y} 300")
+        time.sleep(1)
+    tunggu("^Catatan$", 5)
+    tunggu("^IsiJadwalKirim$", 5)  # menggeser judul tidak mengganti catatan
+    foto("popup-catatan-digeser")
+    print("OK deretan judul bisa digeser")
+    x1, y1, x2, y2 = batas(tunggu("^Belanja$"))
+    sh(f"input swipe {(x1 + x2) // 2} {y} {(x1 + x2) // 2} {y} 900")
+    tunggu("^Ganti judul$")
+    foto("popup-catatan-menu")
+    ketuk(tunggu("^Hapus$"))
+    ketuk(tunggu("(?i)^hapus$"))
+    tunggu("^IsiJadwalKirim$")
+    if cari("^Belanja$") is not None:
+        gagal("catatan tidak terhapus")
+    ketuk(tunggu("^Tutup$"))
+    sh(f"am start -W -n {PAKET}/.PopupReferensi --es jenis referensi")
+    tunggu("^Referensi$")
+    if cari(r"^\+$") is not None:
+        gagal("deretan judul muncul di pop-up Referensi")
+    foto("popup-referensi")
+    print("OK pop-up Catatan")
+    adb("uninstall", PAKET)
 print(adb("install", "BukuKerja.apk").decode())
 lama = versi()
 print("terpasang", lama)

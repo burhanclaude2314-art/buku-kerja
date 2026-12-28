@@ -18,8 +18,7 @@
     <string name="referensi_contoh">Tulis atau tempel link referensi di sini…</string>
     <string name="catatan_bebas">Catatan bebas</string>
     <string name="catatan">Catatan</string>
-    <string name="catatan_baru">+ Catatan baru</string>
-    <string name="catatan_pilih">pilih catatan lain</string>
+    <string name="catatan_baru">Catatan baru</string>
     <string name="judul_catatan">Judul catatan</string>
     <string name="judul_kosong">Tulis judulnya dulu</string>
     <string name="ganti_judul">Ganti judul</string>
