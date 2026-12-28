@@ -1,1 +1,1 @@
-- Widget: pop-up Catatan kini bisa berisi banyak catatan. Ketuk judul “Catatan” untuk melihat daftar judul atau membuat catatan baru.
+- Widget: di pop-up Catatan, judul kini berjajar menyamping dan bisa digeser. Ketuk judul untuk membuka, tahan untuk ganti judul atau hapus, dan ketuk + untuk catatan baru.

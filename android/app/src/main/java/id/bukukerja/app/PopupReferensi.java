@@ -2,6 +2,7 @@ package id.bukukerja.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.InputType;
@@ -28,14 +29,15 @@ import org.json.JSONObject;
  * Pop-up dari widget tanpa membuka aplikasi (extra "jenis").
  * "referensi": salinan Referensi buku yang terakhir dibuka (dikirim halaman lewat Jembatan.simpanTempel); ubahan disimpan
  * ke antrean dan diambil halaman saat aplikasi dibuka.
- * "catatan": catatan milik widget sendiri, tidak ikut buku mana pun. Bisa lebih dari satu: judul di atas diketuk = daftar judul.
+ * "catatan": catatan milik widget sendiri, tidak ikut buku mana pun. Bisa lebih dari satu: deretan judul di atas digeser menyamping,
+ * diketuk = buka, ditahan = ganti judul atau hapus.
  * Pop-up selalu dibuka pada catatan bawaan "Catatan" (id "").
  */
 public class PopupReferensi extends Activity {
-    private TextView baca, judul;
+    private TextView baca;
     private EditText tulis;
-    private ScrollView gulung, gulungJudul;
-    private LinearLayout daftarJudul;
+    private ScrollView gulung;
+    private LinearLayout deretJudul;
     private Button ubah;
     private boolean menulis;
     private String jenis, id = "";   // id = catatan yang sedang tampil
@@ -51,17 +53,14 @@ public class PopupReferensi extends Activity {
         jenis = getIntent().getStringExtra("jenis");
         if (!"catatan".equals(jenis)) jenis = "referensi";
         boolean sendiri = sendiri();
-        judul = findViewById(R.id.referensi_judul);
-        gulungJudul = findViewById(R.id.catatan_gulung);
-        daftarJudul = findViewById(R.id.catatan_daftar);
-        judul.setText(R.string.referensi);
+        deretJudul = findViewById(R.id.catatan_judul);
         if (sendiri) {
             String lama = simpanan == null ? null : simpanan.getString("id");   // layar diputar: tetap di catatan yang sama
             if (lama != null && WidgetTugas.judulCatatan(getApplicationContext(), lama) != null) id = lama;
             tulis.setHint(R.string.bebas_contoh);
-            judul.setMinHeight(px(44));
-            judul.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.catatan_panah, 0);
-            judul.setOnClickListener(v -> { if (memilih()) buka(id); else tampilDaftar(); });
+            findViewById(R.id.referensi_judul).setVisibility(View.GONE);
+            findViewById(R.id.catatan_deret).setVisibility(View.VISIBLE);
+            findViewById(R.id.catatan_tambah).setOnClickListener(v -> tanyaJudul(null, ""));
             tampilJudul();
         }
         TextView buku = findViewById(R.id.referensi_buku);
@@ -70,7 +69,7 @@ public class PopupReferensi extends Activity {
         String isi = isiTersimpan();
         tulis.setText(isi);
         tampilBaca(isi);
-        ubah.setOnClickListener(v -> { if (memilih()) tanyaJudul(null, ""); else if (menulis) simpan(); else mulaiTulis(-1); });
+        ubah.setOnClickListener(v -> { if (menulis) simpan(); else mulaiTulis(-1); });
         // ketuk 2x di tulisan = mulai menulis, kursor di tempat yang diketuk. Ketukan biasa tetap membuka link
         GestureDetector ketuk = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
@@ -84,80 +83,63 @@ public class PopupReferensi extends Activity {
         findViewById(R.id.referensi_tutup).setOnClickListener(v -> { if (menulis) simpan(); finish(); });
     }
 
-    /* ---- daftar judul catatan ---- */
+    /* ---- deretan judul catatan ---- */
 
     private int px(int dp) { return Math.round(dp * getResources().getDisplayMetrics().density); }
 
-    private boolean memilih() { return gulungJudul.getVisibility() == View.VISIBLE; }
-
-    private void tampilJudul() {
-        String j = WidgetTugas.judulCatatan(getApplicationContext(), id);
-        judul.setText(j == null ? getString(R.string.catatan) : j);
-        judul.setContentDescription(judul.getText() + ", " + getString(R.string.catatan_pilih));
-    }
-
     private void buka(String idBaru) {
+        if (menulis) {   // tulisan di catatan lama disimpan dulu
+            simpan();
+            getSystemService(android.view.inputmethod.InputMethodManager.class).hideSoftInputFromWindow(tulis.getWindowToken(), 0);
+        }
         id = idBaru;
         String isi = isiTersimpan();
         tulis.setText(isi);
-        gulungJudul.setVisibility(View.GONE);
         tampilJudul();
         tampilBaca(isi);
         gulung.scrollTo(0, 0);
     }
 
-    private void tampilDaftar() {
-        if (menulis) {
-            simpan();
-            getSystemService(android.view.inputmethod.InputMethodManager.class).hideSoftInputFromWindow(tulis.getWindowToken(), 0);
-        }
-        daftarJudul.removeAllViews();
-        daftarJudul.addView(barisJudul("", getString(R.string.catatan)));
+    private void tampilJudul() {
+        deretJudul.removeAllViews();
+        tambahJudul("", getString(R.string.catatan));
         JSONArray d = WidgetTugas.catatanLain(getApplicationContext());
         for (int i = 0; i < d.length(); i++) {
             JSONObject t = d.optJSONObject(i);
-            if (t != null) daftarJudul.addView(barisJudul(t.optString("id"), t.optString("judul")));
+            if (t != null) tambahJudul(t.optString("id"), t.optString("judul"));
         }
-        gulung.setVisibility(View.GONE);
-        tulis.setVisibility(View.GONE);
-        gulungJudul.setVisibility(View.VISIBLE);
-        ubah.setText(R.string.catatan_baru);
     }
 
-    private View barisJudul(String idBaris, String nama) {
-        LinearLayout b = new LinearLayout(this);
-        b.setGravity(Gravity.CENTER_VERTICAL);
-        b.setBackgroundResource(R.drawable.catatan_garis);
+    private void tambahJudul(String idJudul, String nama) {
+        boolean dibuka = idJudul.equals(id);
         TextView x = new TextView(this);
         x.setText(nama);
-        x.setTypeface(Typeface.SERIF, idBaris.equals(id) ? Typeface.BOLD : Typeface.NORMAL);   // tebal = sedang dibuka
-        x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        x.setTypeface(Typeface.SERIF, dibuka ? Typeface.BOLD : Typeface.NORMAL);
+        x.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         x.setTextColor(0xFF1F2D47);
         x.setSingleLine(true);
         x.setEllipsize(TextUtils.TruncateAt.END);
-        x.setGravity(Gravity.CENTER_VERTICAL);
-        x.setMinHeight(px(48));
-        x.setOnClickListener(v -> buka(idBaris));
-        b.addView(x, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        if (idBaris.isEmpty()) return b;   // catatan bawaan tidak bisa diganti nama atau dihapus
-        TextView m = new TextView(this);
-        m.setText("⋮");
-        m.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        m.setTextColor(0xFF1F2D47);
-        m.setGravity(Gravity.CENTER);
-        m.setContentDescription("Menu " + nama);
-        m.setOnClickListener(v -> {
-            PopupMenu p = new PopupMenu(this, m);
+        x.setMaxWidth(px(180));
+        x.setMinWidth(px(48));
+        x.setGravity(Gravity.CENTER);
+        x.setPadding(px(10), 0, px(10), 0);
+        x.setBackgroundResource(R.drawable.catatan_garis);
+        x.setSelected(dibuka);   // garis bawah
+        x.setOnClickListener(v -> { if (!dibuka) buka(idJudul); });
+        if (!idJudul.isEmpty()) x.setOnLongClickListener(v -> {   // catatan bawaan tidak bisa diganti nama atau dihapus
+            PopupMenu p = new PopupMenu(this, x);
             p.getMenu().add(0, 1, 0, R.string.ganti_judul);
             p.getMenu().add(0, 2, 1, R.string.hapus);
             p.setOnMenuItemClickListener(i -> {
-                if (i.getItemId() == 1) tanyaJudul(idBaris, nama); else tanyaHapus(idBaris, nama);
+                if (i.getItemId() == 1) tanyaJudul(idJudul, nama); else tanyaHapus(idJudul, nama);
                 return true;
             });
             p.show();
+            return true;
         });
-        b.addView(m, new LinearLayout.LayoutParams(px(48), px(48)));
-        return b;
+        deretJudul.addView(x, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        // judul yang dibuka selalu terlihat, dengan sedikit judul di sebelahnya
+        if (dibuka) x.post(() -> x.requestRectangleOnScreen(new Rect(-px(28), 0, x.getWidth() + px(28), x.getHeight())));
     }
 
     /** idBaris null = catatan baru, langsung dibuka untuk ditulis. */
@@ -189,7 +171,6 @@ public class PopupReferensi extends Activity {
             } else {
                 WidgetTugas.namaiCatatan(getApplicationContext(), idBaris, j);
                 tampilJudul();
-                tampilDaftar();
             }
         });
     }
@@ -199,9 +180,10 @@ public class PopupReferensi extends Activity {
                 .setNegativeButton(R.string.batal, null)
                 .setPositiveButton(R.string.hapus, (d, w) -> {
                     WidgetTugas.hapusCatatan(getApplicationContext(), idBaris);
-                    if (idBaris.equals(id)) id = "";
-                    tampilJudul();
-                    tampilDaftar();
+                    if (idBaris.equals(id)) {
+                        menulis = false;   // tulisannya ikut terhapus
+                        buka("");
+                    } else tampilJudul();
                 }).show();
     }
 
